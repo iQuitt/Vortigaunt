@@ -35,6 +35,7 @@ This Project Main Purpose is Convert game assets from various engines to GoldSrc
 ### Game Archive Files
 - **REZ File** - Extract and browse LithTech REZ archives
 - **PAK File** - Extract and browse PAK files from Counter Strike Online
+- **NAR File** - Extract and browse the NAR archives of the first Counter Strike Online releases, together with PAK files
 - **XFS File** - Extract and browse XFS files from Wolfteam (it May work other Softynx games etc: Rakion) [Watch Video](https://youtu.be/lNnPhTMf2fs)
 - **GMA File** - Extract and browse Garry's Mod GMA files
 - **VPK File** - Extract and browse Valve VPK files
@@ -116,6 +117,7 @@ Special Thanks To:
 - SamVanheer for HLAM (https://github.com/SamVanheer/HalfLifeAssetManager)
 	- Khada for League of Legends Model Viewer (https://modelviewer.lol/)
 - aap for librw, used to read GTA DFF and TXD files (https://github.com/aap/librw)
+- SmilexGamer for NARTools, and Da_FileServer for the original NARTools, the Counter Strike Online NAR format (https://github.com/SmilexGamer/NARTools)
 
 ## License
 

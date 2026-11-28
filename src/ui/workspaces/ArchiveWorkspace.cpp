@@ -280,7 +280,7 @@ int ArchiveWorkspace::openArchives(const QStringList& paths)
 void ArchiveWorkspace::openArchiveDialog()
 {
     const QStringList files = QFileDialog::getOpenFileNames(this, tr("Open Archives"), QString(),
-        tr("Archives (*.rez *.pak *.xfs *.vpk *.gma *.img);;All files (*.*)"));
+        tr("Archives (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;All files (*.*)"));
     if (!files.isEmpty())
         openArchives(files);
 }

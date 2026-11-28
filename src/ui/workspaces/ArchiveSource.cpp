@@ -5,6 +5,7 @@
 
 #include "core/extractors/gma/GmaFile.h"
 #include "core/extractors/img/ImgFile.h"
+#include "core/extractors/nar/NarFile.h"
 #include "core/extractors/pak/PakFile.h"
 #include "core/extractors/rez/RezExtractor.h"
 #include "core/extractors/vpk/VpkFile.h"
@@ -191,6 +192,31 @@ private:
     ImgFile m_img;
 };
 
+class NarSource : public ArchiveSource
+{
+public:
+    bool load(const QString& path)
+    {
+        if (!m_nar.Load(path.toStdString()))
+            return false;
+        for (const NarEntry& e : m_nar.GetEntries())
+            m_entries.push_back({ QString::fromStdString(e.path), e.size });
+        return true;
+    }
+    QString typeName() const override { return QCoreApplication::translate("ArchiveSource", "NAR (Counter-Strike Online)"); }
+    bool read(size_t index, QByteArray& data) const override
+    {
+        std::vector<uint8_t> bytes;
+        if (index >= m_nar.GetEntries().size() || !m_nar.Read(m_nar.GetEntries()[index], bytes))
+            return false;
+        data = QByteArray(reinterpret_cast<const char*>(bytes.data()), static_cast<qsizetype>(bytes.size()));
+        return true;
+    }
+
+private:
+    NarFile m_nar;
+};
+
 template <typename Source>
 std::unique_ptr<ArchiveSource> load(const QString& path)
 {
@@ -205,7 +231,7 @@ std::unique_ptr<ArchiveSource> load(const QString& path)
 bool ArchiveSource::isArchive(const QString& path)
 {
     const QString ext = QFileInfo(path).suffix().toLower();
-    return ext == "rez" || ext == "pak" || ext == "xfs" || ext == "vpk" || ext == "gma" || ext == "img";
+    return ext == "rez" || ext == "pak" || ext == "nar" || ext == "xfs" || ext == "vpk" || ext == "gma" || ext == "img";
 }
 
 std::unique_ptr<ArchiveSource> ArchiveSource::open(const QString& path, QString& error)
@@ -220,6 +246,10 @@ std::unique_ptr<ArchiveSource> ArchiveSource::open(const QString& path, QString&
     else if (ext == "pak") // CSO
     {
         source = load<PakSource>(path);
+    }
+    else if (ext == "nar") // CSO, the first releases
+    {
+        source = load<NarSource>(path);
     }
     else if (ext == "xfs") // Xenesis File System (etc. Wolfteam)
     {

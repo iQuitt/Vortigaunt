@@ -63,6 +63,10 @@
         <translation>PAK (Counter-Strike Online)</translation>
     </message>
     <message>
+        <source>NAR (Counter-Strike Online)</source>
+        <translation>NAR (Counter-Strike Online)</translation>
+    </message>
+    <message>
         <source>XFS (Xenesis)</source>
         <translation>XFS (Xenesis)</translation>
     </message>
@@ -182,8 +186,8 @@
         <translation>Otwórz archiwa</translation>
     </message>
     <message>
-        <source>Archives (*.rez *.pak *.xfs *.vpk *.gma *.img);;All files (*.*)</source>
-        <translation>Archiwa (*.rez *.pak *.xfs *.vpk *.gma *.img);;Wszystkie pliki (*.*)</translation>
+        <source>Archives (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;All files (*.*)</source>
+        <translation>Archiwa (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
         <source>Open an archive from the ribbon, or drop one here.</source>
@@ -1982,8 +1986,8 @@ Operacja jest wybierana według typu pliku.</translation>
         <translation>Model GTA. Konwersja zapisuje SMD, tekstury i QC; TXD o tej samej nazwie jest czytany z jego folderu.</translation>
     </message>
     <message>
-        <source>Open REZ, PAK, XFS, VPK, GMA or IMG archives</source>
-        <translation>Otwórz archiwa REZ, PAK, XFS, VPK, GMA lub IMG</translation>
+        <source>Open REZ, PAK, NAR, XFS, VPK, GMA or IMG archives</source>
+        <translation>Otwórz archiwa REZ, PAK, NAR, XFS, VPK, GMA lub IMG</translation>
     </message>
     <message>
         <source>Extract

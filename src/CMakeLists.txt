@@ -20,6 +20,7 @@ set(VORTIGAUNT_CORE_HEADERS
     core/converters/DffConverter.h
     core/converters/IfpAnimation.h
     core/extractors/img/ImgFile.h
+    core/extractors/nar/NarFile.h
     core/mdl/StudioModel.h
     core/mdl/StudioSimplify.h
     core/mdl/StudioSplit.h
@@ -140,6 +141,7 @@ set(VORTIGAUNT_CORE
     core/extractors/gma/GmaFile.cpp
     core/extractors/gma/GmaExtractor.cpp
     core/extractors/img/ImgFile.cpp
+    core/extractors/nar/NarFile.cpp
     core/VortigauntLog.cpp
     core/extractors/unity/UnityAssetParser.cpp
     core/extractors/unity/UnityDataResolver.cpp
@@ -225,7 +227,7 @@ target_include_directories(VortigauntCore PUBLIC
     ./utils
 )
 target_link_libraries(VortigauntCore PUBLIC
-    assimp_includes rapidjson_headers zlib_headers lzma lz4
+    assimp_includes rapidjson_headers zlib_headers lzma lz4 bz2
     gcl_headers audio_headers libimagequant librw
     unordered_dense::unordered_dense
 )
@@ -290,7 +292,7 @@ if(BUILD_GUI)
         ./utils
     )
     target_link_libraries(VortigauntTool_gui PRIVATE
-        assimp_includes rapidjson_headers zlib_headers lzma lz4 discord_partner_sdk
+        assimp_includes rapidjson_headers zlib_headers lzma lz4 bz2 discord_partner_sdk
         gcl_headers audio_headers libimagequant vtflib librw
         Qt6::Widgets Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Multimedia
         unordered_dense::unordered_dense

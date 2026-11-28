@@ -314,7 +314,7 @@ void MainWindow::setupRibbon()
     connect(m_outputFolderAction, &QAction::triggered, this, &MainWindow::onBrowseOutput);
     connect(m_openOutputAction, &QAction::triggered, this, &MainWindow::onOpenOutputFolder);
 
-    QAction* openArchiveAction = command(tr("Open\narchive"), tr("Open REZ, PAK, XFS, VPK, GMA or IMG archives"), kIconArchive);
+    QAction* openArchiveAction = command(tr("Open\narchive"), tr("Open REZ, PAK, NAR, XFS, VPK, GMA or IMG archives"), kIconArchive);
     QAction* closeArchiveAction = command(tr("Close\narchive"), tr("Close the archive shown"), kIconClose);
     QAction* extractSelectedAction = command(tr("Extract\nselected"), tr("Extract the selected files to the output folder"), kIconExtract);
     QAction* extractAllAction = command(tr("Extract\nall"), tr("Extract every file of the archive to the output folder"), kIconExtractAll);

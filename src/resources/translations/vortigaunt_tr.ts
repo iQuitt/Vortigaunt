@@ -63,6 +63,10 @@
         <translation>PAK (Counter-Strike Online)</translation>
     </message>
     <message>
+        <source>NAR (Counter-Strike Online)</source>
+        <translation>NAR (Counter-Strike Online)</translation>
+    </message>
+    <message>
         <source>XFS (Xenesis)</source>
         <translation>XFS (Xenesis)</translation>
     </message>
@@ -182,8 +186,8 @@
         <translation>Arşivleri Aç</translation>
     </message>
     <message>
-        <source>Archives (*.rez *.pak *.xfs *.vpk *.gma *.img);;All files (*.*)</source>
-        <translation>Arşivler (*.rez *.pak *.xfs *.vpk *.gma *.img);;Tüm dosyalar (*.*)</translation>
+        <source>Archives (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;All files (*.*)</source>
+        <translation>Arşivler (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
         <source>Open an archive from the ribbon, or drop one here.</source>
@@ -1980,8 +1984,8 @@ The operation is picked from the file type.</source>
         <translation>GTA modeli. Dönüştür; SMD, doku ve QC dosyalarını yazar; aynı adlı TXD kendi klasöründen okunur.</translation>
     </message>
     <message>
-        <source>Open REZ, PAK, XFS, VPK, GMA or IMG archives</source>
-        <translation>REZ, PAK, XFS, VPK, GMA veya IMG arşivlerini aç</translation>
+        <source>Open REZ, PAK, NAR, XFS, VPK, GMA or IMG archives</source>
+        <translation>REZ, PAK, NAR, XFS, VPK, GMA veya IMG arşivlerini aç</translation>
     </message>
     <message>
         <source>Extract

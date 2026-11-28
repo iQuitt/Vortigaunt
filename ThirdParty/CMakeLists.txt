@@ -93,6 +93,22 @@ if(MSVC)
     target_compile_definitions(vtflib PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE)
 endif()
 
+# bzip2 1.0.8, for the file list of Nexon archives
+add_library(bz2 STATIC
+    bzip2/blocksort.c
+    bzip2/huffman.c
+    bzip2/crctable.c
+    bzip2/randtable.c
+    bzip2/compress.c
+    bzip2/decompress.c
+    bzip2/bzlib.c
+)
+target_include_directories(bz2 PUBLIC bzip2)
+if(MSVC)
+    target_compile_options(bz2 PRIVATE /wd4244 /wd4267 /wd4996)
+endif()
+set_property(TARGET bz2 PROPERTY FOLDER "ThirdParty")
+
 # lz4
 add_library(lz4 STATIC
     lz4/lib/lz4.c
