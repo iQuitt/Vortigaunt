@@ -231,7 +231,7 @@ target_include_directories(VortigauntCore PUBLIC
 )
 target_link_libraries(VortigauntCore PUBLIC
     assimp_includes rapidjson_headers zlib_headers lzma lz4 bz2
-    gcl_headers audio_headers libimagequant librw
+    audio_headers libimagequant librw
     unordered_dense::unordered_dense
 )
 if(ENABLE_LITHTECH)
@@ -294,7 +294,7 @@ if(BUILD_GUI)
     )
     target_link_libraries(VortigauntTool_gui PRIVATE
         assimp_includes rapidjson_headers zlib_headers lzma lz4 bz2 discord_partner_sdk
-        gcl_headers audio_headers libimagequant vtflib librw
+        audio_headers libimagequant vtflib librw
         Qt6::Widgets Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Multimedia
         unordered_dense::unordered_dense
     )

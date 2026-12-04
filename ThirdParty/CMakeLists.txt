@@ -121,10 +121,6 @@ set_property(TARGET lz4 PROPERTY FOLDER "ThirdParty")
 
 # the Granny2 SDK belongs to the GR2 plugin: plugins/gr2
 
-# gcl (header-only)
-add_library(gcl_headers INTERFACE)
-target_include_directories(gcl_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/gcl")
-
 # audio (header-only: dr_mp3, dr_wav, stb_vorbis) 
 add_library(audio_headers INTERFACE)
 target_include_directories(audio_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/audio")
