@@ -74,7 +74,16 @@
 
 #include "core/converters/LtbConverter.h"
 #include "core/VortigauntVersion.h"
-#include "core/converters/Gr2Converter.h"
+#include "core/plugins/ModelPlugin.h"
+
+// "*.xyz" for every extension the plugins read
+static QString pluginModelPatterns()
+{
+    QStringList patterns;
+    for (const std::string& extension : ModelPlugin::AllExtensions())
+        patterns << QStringLiteral("*") + QString::fromStdString(extension);
+    return patterns.join(QLatin1Char(' '));
+}
 #include "core/converters/FbxGlbConverter.h"
 #include "core/converters/DffConverter.h"
 #include "core/converters/WeaponModelConverter.h"
@@ -86,9 +95,6 @@
 #include "widgets/GLBViewer.h"
 #include "widgets/RibbonBar.h"
 
-#ifdef ENABLE_GRANNY2
-#include <granny.h>
-#endif
 #include "workspaces/ArchiveSource.h"
 #include "workspaces/ArchiveWorkspace.h"
 #include "workspaces/TextureWorkspace.h"
@@ -393,8 +399,8 @@ void MainWindow::setupRibbon()
     tool(m_audioConvertAction, tr("Audio\nto WAV"), kIconAudio);
     connect(m_audioConvertAction, &QAction::triggered, this, &MainWindow::onOpenAudioConverter);
 #ifdef ENABLE_MAPPORT
-    m_mapPortAction = new QAction(QStringLiteral("Port a GR2 room to a GoldSrc map of brushes..."), this);
-    tool(m_mapPortAction, QStringLiteral("GR2 to\nmap"), kIconMap);
+    m_mapPortAction = new QAction(QStringLiteral("Port a room model to a GoldSrc map of brushes..."), this);
+    tool(m_mapPortAction, QStringLiteral("Room to\nmap"), kIconMap);
     connect(m_mapPortAction, &QAction::triggered, this, &MainWindow::onOpenMapPorter);
 #endif
     m_retargetAction = new QAction(tr("Retarget motions onto a GoldSrc model's skeleton..."), this);
@@ -790,13 +796,13 @@ void MainWindow::setupDocks()
     connect(m_showOnPlayerButton, &QPushButton::clicked, this, &MainWindow::showSelectedOnPlayer);
     propertiesLayout->addWidget(m_weaponGroup);
 
-    // GR2 animations
-    m_gr2AnimGroup = new QGroupBox(tr("GR2 Animation Files"), properties);
-    auto* animLayout = new QVBoxLayout(m_gr2AnimGroup);
-    auto* animHint = new QLabel(tr("Animations (will be exported to {filename}_anims folder):\nDrag and drop animation files here or use the browse button."), m_gr2AnimGroup);
+    // animations of a model a plugin reads
+m_animationGroup = new QGroupBox(tr("Animation Files"), properties);
+    auto* animLayout = new QVBoxLayout(m_animationGroup);
+    auto* animHint = new QLabel(tr("Animations (will be exported to {filename}_anims folder):\nDrag and drop animation files here or use the browse button."), m_animationGroup);
     animHint->setWordWrap(true);
     animLayout->addWidget(animHint);
-    m_animationListWidget = new QListWidget(m_gr2AnimGroup);
+    m_animationListWidget = new QListWidget(m_animationGroup);
     m_animationListWidget->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_animationListWidget->setAcceptDrops(true);
     m_animationListWidget->setDragDropMode(QAbstractItemView::DropOnly);
@@ -804,11 +810,11 @@ void MainWindow::setupDocks()
     m_animationListWidget->viewport()->installEventFilter(this);
     m_animationListWidget->setMinimumHeight(90);
     animLayout->addWidget(m_animationListWidget);
-    auto* browseAnimButton = new QPushButton(tr("Browse Animation Files..."), m_gr2AnimGroup);
+    auto* browseAnimButton = new QPushButton(tr("Browse Animation Files..."), m_animationGroup);
     animLayout->addWidget(browseAnimButton, 0, Qt::AlignLeft);
     connect(browseAnimButton, &QPushButton::clicked, this, [this]() {
         const QStringList files = QFileDialog::getOpenFileNames(this, tr("Select Animation Files"), QString(),
-                                                                tr("Animation files (*.smd *.gr2);;All files (*.*)"));
+                                                                tr("Animation files (%1);;All files (*.*)").arg(QStringLiteral("*.smd ") + pluginModelPatterns()));
         for (const QString& file : files)
         {
             const QString fileName = QFileInfo(file).fileName();
@@ -819,19 +825,19 @@ void MainWindow::setupDocks()
                 found = existingItem->text() == fileName || existingItem->data(Qt::UserRole).toString() == file;
             }
             if (!found)
-                gr2AddAnimationItem(fileName, file);
+                addAnimationItem(fileName, file);
         }
     });
-    // When you export the GR2 to Smd or another format, the texture UV Y axis is flipped.
+    // Some formats store the texture V the other way up than SMD.
     // Generally you need this option enabled for correct texture orientation.
-    m_mirrorUVYCheck = new QCheckBox(tr("Mirror UV Y-axis"), m_gr2AnimGroup);
-    m_mirrorUVYCheck->setToolTip(tr("Mirror UV Y-axis for GR2 to SMD conversion (fixes texture orientation)"));
+    m_mirrorUVYCheck = new QCheckBox(tr("Mirror UV Y-axis"), m_animationGroup);
+    m_mirrorUVYCheck->setToolTip(tr("Mirror UV Y-axis when converting to SMD (fixes texture orientation)"));
     m_mirrorUVYCheck->setChecked(SettingsDialog::getMirrorUVY());
     connect(m_mirrorUVYCheck, &QCheckBox::toggled, this, [](bool checked) {
         SettingsDialog::setMirrorUVY(checked);
     });
     animLayout->addWidget(m_mirrorUVYCheck);
-    propertiesLayout->addWidget(m_gr2AnimGroup);
+    propertiesLayout->addWidget(m_animationGroup);
 
     // Model output
     m_modelGroup = new QGroupBox(tr("Model"), properties);
@@ -932,7 +938,7 @@ void MainWindow::setupPreview()
 
     m_previewHint = new QLabel(QStringLiteral("<h2>%1</h2><p>%2<br>%3<br>%4<br>%5</p><p>%6</p>")
                                    .arg(tr("Drop files or folders here"),
-                                        tr("Models: LTB, GR2, FBX, GLB, OBJ and GTA DFF to SMD"),
+                                        tr("Models: LTB, FBX, GLB, OBJ, GTA DFF and plugin formats to SMD"),
                                         tr("Weapons: v_ models to p_ and w_ models"),
                                         tr("Textures: DTX to BMP"),
                                         tr("Unity: the meshes, textures and animations of bundles and assets"),
@@ -1265,12 +1271,12 @@ MainWindow::FileOp MainWindow::detectFileOp(const QString& path)
 {
     const QString ext = QFileInfo(path).suffix().toLower();
     if (ext == "ltb") return FileOp::Ltb;
-    if (ext == "gr2") return FileOp::Gr2;
-    if (ext == "fbx" || ext == "glb" || ext == "gltf" || ext == "obj") return FileOp::Mesh;
+if (ext == "fbx" || ext == "glb" || ext == "gltf" || ext == "obj") return FileOp::Mesh;
     if (ext == "mdl") return WeaponModelConverter::IsViewModelFile(path.toStdString()) ? FileOp::Weapon : FileOp::None;
     if (ext == "dtx") return FileOp::Dtx;
     if (ext == "dff") return FileOp::Dff;
-    if (!hasOwnTab(path) && UnityPorter::IsUnityFile(path.toStdString())) return FileOp::Unity;
+    if (ModelPlugin::ForFile(path.toStdString())) return FileOp::PluginModel;
+if (!hasOwnTab(path) && UnityPorter::IsUnityFile(path.toStdString())) return FileOp::Unity;
     return FileOp::None;
 }
 
@@ -1287,7 +1293,7 @@ QString MainWindow::fileOpName(FileOp op)
     switch (op)
     {
     case FileOp::Ltb: return tr("LTB to SMD");
-    case FileOp::Gr2: return tr("GR2 to SMD");
+    case FileOp::PluginModel: return tr("Plugin model to SMD");
     case FileOp::Mesh: return tr("FBX/GLB/OBJ to SMD");
     case FileOp::Dff: return tr("DFF to SMD (GTA)");
     case FileOp::Weapon: return tr("v_ to p_ / w_ model");
@@ -1425,23 +1431,23 @@ void MainWindow::onFileSelectionChanged()
     m_fileOpRow->setVisible(choices.size() > 1);
     updatePropertiesFor(op);
     showPreview(path, op);
-    if (op == FileOp::Gr2 && path != m_animationListOwner)
-        loadGr2Animations(path);
+    if (op == FileOp::PluginModel && path != m_animationListOwner)
+        loadModelAnimations(path);
 }
 
 void MainWindow::updatePropertiesFor(FileOp op)
 {
-    const bool model = op == FileOp::Ltb || op == FileOp::Gr2 || op == FileOp::Mesh || op == FileOp::Weapon || op == FileOp::Dff;
+    const bool model = op == FileOp::Ltb || op == FileOp::PluginModel || op == FileOp::Mesh || op == FileOp::Weapon || op == FileOp::Dff;
     m_weaponGroup->setVisible(op == FileOp::Weapon);
     QTreeWidgetItem* current = m_fileList->currentItem();
     const bool converted = current && current->data(0, kConvertedRole).toBool();
     m_showOnPlayerButton->setEnabled(converted && !m_isProcessing);
     m_showOnPlayerButton->setToolTip(converted ? tr("Open the p_ model this file was converted to in the hands of a player model")
                                                : tr("Convert the file first; its p_ model is then shown on a player"));
-    m_gr2AnimGroup->setVisible(op == FileOp::Gr2);
+    m_animationGroup->setVisible(op == FileOp::PluginModel);
     m_modelGroup->setVisible(model);
-    m_ignoreMeshesCheck->setVisible(op == FileOp::Ltb || op == FileOp::Gr2);
-    m_ignoreAnimsCheck->setVisible(op == FileOp::Ltb || op == FileOp::Gr2);
+    m_ignoreMeshesCheck->setVisible(op == FileOp::Ltb || op == FileOp::PluginModel);
+    m_ignoreAnimsCheck->setVisible(op == FileOp::Ltb || op == FileOp::PluginModel);
     m_unityGroup->setVisible(op == FileOp::Unity);
     m_textureGroup->setVisible(op == FileOp::Dtx);
     updateWeaponModelControls();
@@ -1525,7 +1531,7 @@ void MainWindow::showPreview(const QString& path, FileOp op)
     case FileOp::Dff:
         showInfo(tr("GTA model. Convert writes its SMD, textures and QC; the TXD of the same name is read from its folder."));
         break;
-    case FileOp::Gr2:
+    case FileOp::PluginModel:
     case FileOp::Ltb:
         showInfo(tr("There is no 3D preview for this format yet."));
         break;
@@ -1541,7 +1547,7 @@ void MainWindow::showPreview(const QString& path, FileOp op)
 void MainWindow::onAddFiles()
 {
     const QString filter = tr("Supported files (%1);;All files (*.*)")
-        .arg("*.ltb *.gr2 *.fbx *.glb *.gltf *.obj *.dff *.mdl *.dtx *.unity3d *.bundle *.assets");
+        .arg(QStringLiteral("*.ltb *.fbx *.glb *.gltf *.obj *.dff *.mdl *.dtx *.unity3d *.bundle *.assets ") + pluginModelPatterns());
     addPaths(QFileDialog::getOpenFileNames(this, tr("Add Files"), QString(), filter));
 }
 
@@ -1579,7 +1585,7 @@ void MainWindow::onStop()
     VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3Stopping after the file being converted...^7"));
 }
 
-void MainWindow::gr2AddAnimationItem(const QString& fileName, const QString& filePath)
+void MainWindow::addAnimationItem(const QString& fileName, const QString& filePath)
 {
     // Create a widget for the list item with label and remove button
     QWidget* itemWidget = new QWidget();
@@ -1615,123 +1621,21 @@ void MainWindow::gr2AddAnimationItem(const QString& fileName, const QString& fil
     });
 }
 
-void MainWindow::loadGr2Animations(const QString& gr2Path)
+void MainWindow::loadModelAnimations(const QString& modelPath)
 {
     // Clear previous animations when loading a new file
     m_animationListWidget->clear();
-    m_animationListOwner = gr2Path;
-
-    const QString inputPath = gr2Path;
-    if (inputPath.isEmpty() || !QFileInfo(inputPath).exists())
+    m_animationListOwner = modelPath;
+    if (modelPath.isEmpty() || !QFileInfo(modelPath).exists())
         return;
-    
-    QFileInfo inputFileInfo(inputPath);
-    QString inputDir = inputFileInfo.absolutePath();
-    QString baseFileName = inputFileInfo.baseName();
-    
-    // Only auto-load animations for specific directories under ymir work:
-    // monster, monster2, npc, npc2, mount, npc_pet (and their subdirectories)
-    // For all other directories, user must add animations manually via drag-drop or browse button
-    QString pathLower = inputDir.toLower().replace("\\", "/");
-    bool isAutoAnimDirectory = false;
-    
-    // Here is the stupid story.
-    // The developer of Metin2 (Ymir) They forcibly placed all the models maps effect etc. in drive D.
-    // Otherwise, the textures of the models are not visible in Granny Viewer. So I didn't want to be the one to mess up the layout.
-	// And yes you need windows for this to work. Granny SDK does not support Linux.
 
-    // Here, only the animations of the NPCs are located in these directories and we automatically pull them from here.
-    if (pathLower.contains("d:/ymir work/monster/") || pathLower.endsWith("d:/ymir work/monster") ||
-        pathLower.contains("d:/ymir work/monster2/") || pathLower.endsWith("d:/ymir work/monster2") ||
-        pathLower.contains("d:/ymir work/npc/") || pathLower.endsWith("d:/ymir work/npc") ||
-        pathLower.contains("d:/ymir work/npc2/") || pathLower.endsWith("d:/ymir work/npc2") ||
-        pathLower.contains("d:/ymir work/mount/") || pathLower.endsWith("d:/ymir work/mount") ||
-        pathLower.contains("d:/ymir work/npc_pet/") || pathLower.endsWith("d:/ymir work/npc_pet"))
-    {
-        isAutoAnimDirectory = true;
-    }
-    
-    if (!isAutoAnimDirectory)
+    // the plugin decides which animations go with the model: its own, or files beside it
+    const auto plugin = ModelPlugin::ForFile(modelPath.toStdString());
+    if (!plugin)
         return;
-    
-#ifdef ENABLE_GRANNY2
-    // First, try to load animations from the GR2 file
-    std::string grannyPath = inputPath.toStdString();
-    granny_file* grannyFile = GrannyReadEntireFile(grannyPath.c_str());
-    
-    if (grannyFile)
-    {
-        granny_file_info* fileInfo = GrannyGetFileInfo(grannyFile);
-        if (fileInfo && fileInfo->AnimationCount > 0)
-        {
-            // Load animations from GR2 file
-            for (int i = 0; i < fileInfo->AnimationCount; ++i)
-            {
-                granny_animation* anim = fileInfo->Animations[i];
-                if (anim && anim->Name)
-                {
-                    QString animName = QString::fromUtf8(anim->Name);
-                    if (animName.isEmpty())
-                        animName = QString("Animation_%1").arg(i);
-                    gr2AddAnimationItem(animName, QString()); // Empty path means it's from GR2
-                }
-            }
-            GrannyFreeFile(grannyFile);
-            return; // Found animations in GR2 file, done
-        }
-        GrannyFreeFile(grannyFile);
-    }
-    
-    // If no animations in GR2 file, look for other GR2 files in the same directory
-    // These might be animation files
-    QDir dir(inputDir);
-    QStringList filters;
-    filters << "*.gr2" << "*.GR2";
-    QFileInfoList gr2Files = dir.entryInfoList(filters, QDir::Files);
-    
-    for (const QFileInfo& fileInfo : gr2Files)
-    {
-        QString fileName = fileInfo.fileName();
-        if (fileName.compare(inputFileInfo.fileName(), Qt::CaseInsensitive) == 0)
-            continue;
-        
-        // Check if this GR2 file actually contains animations (not just a mesh backup)
-        std::string checkPath = fileInfo.absoluteFilePath().toStdString();
-        granny_file* checkFile = GrannyReadEntireFile(checkPath.c_str());
-        if (checkFile)
-        {
-            granny_file_info* checkInfo = GrannyGetFileInfo(checkFile);
-            bool hasAnimations = (checkInfo && checkInfo->AnimationCount > 0);
-            bool hasMeshes = (checkInfo && checkInfo->ModelCount > 0 && checkInfo->Models[0] && checkInfo->Models[0]->MeshBindingCount > 0);
-            
-            GrannyFreeFile(checkFile);
-            
-            if (!hasAnimations)
-            {
-                // skip it
-                continue;
-            }
-            
-            // If file has both mesh and animations, it's likely a backup - skip it too
-            if (hasMeshes && hasAnimations)
-            {
-                // This might be a backup with both mesh and animations
-                // Usually animation-only files have no mesh
-                continue;
-            }
-        }
-        else
-        {
-            // Could not open file, skip it
-			VortigauntLog::LogF("ERROR: Failed to read GR2 file for animation check: %s", checkPath.c_str());
-            continue;
-        }
-        
-        gr2AddAnimationItem(fileName, fileInfo.absoluteFilePath());
-    }
-#endif // ENABLE_GRANNY2
+    for (const auto& [name, file] : plugin->AnimationSources(modelPath.toStdString()))
+        addAnimationItem(QString::fromStdString(name), QString::fromStdString(file));
 }
-
 void MainWindow::onRun()
 {
     if (m_isProcessing)
@@ -1739,7 +1643,7 @@ void MainWindow::onRun()
 
     std::vector<FileJob> jobs;
     bool anyModel = false, anyWeapon = false;
-    int gr2Count = 0;
+    int pluginModelCount = 0;
     for (int i = 0; i < m_fileList->topLevelItemCount(); ++i)
     {
         QTreeWidgetItem* item = m_fileList->topLevelItem(i);
@@ -1751,9 +1655,9 @@ void MainWindow::onRun()
         }
         const QString sub = item->data(0, kSubfolderRole).toString();
         jobs.push_back({ item, item->data(0, kPathRole).toString(), op, sub.isEmpty() ? outputDir() : QDir(outputDir()).filePath(sub) });
-        anyModel |= op == FileOp::Ltb || op == FileOp::Gr2 || op == FileOp::Mesh || op == FileOp::Weapon || op == FileOp::Dff;
+        anyModel |= op == FileOp::Ltb || op == FileOp::PluginModel || op == FileOp::Mesh || op == FileOp::Weapon || op == FileOp::Dff;
         anyWeapon |= op == FileOp::Weapon;
-        gr2Count += op == FileOp::Gr2 ? 1 : 0;
+        pluginModelCount += op == FileOp::PluginModel ? 1 : 0;
     }
 
     if (jobs.empty())
@@ -1794,7 +1698,7 @@ void MainWindow::onRun()
     const bool writeQC = m_writeQCCheck->isChecked();
     const bool unityTexturesToBmp = m_unityBmpCheck->isChecked();
     // the animation list belongs to one model
-    const bool gr2WithAnimations = gr2Count == 1;
+    const bool pluginModelWithAnimations = pluginModelCount == 1;
 
     m_logEdit->clear();
     QDir().mkpath(outputDir());
@@ -1805,7 +1709,7 @@ void MainWindow::onRun()
     for (const FileJob& job : jobs)
         setRowStatus(job.item, tr("Waiting"), statusColor(StatusKind::Waiting));
 
-    runInBackground([this, jobs, weaponOptions, ltbSettings, writeQC, unityTexturesToBmp, gr2WithAnimations]() {
+    runInBackground([this, jobs, weaponOptions, ltbSettings, writeQC, unityTexturesToBmp, pluginModelWithAnimations]() {
         const QColor running = statusColor(StatusKind::Running);
         const QColor done = statusColor(StatusKind::Done);
         const QColor failed = statusColor(StatusKind::Failed);
@@ -1824,7 +1728,7 @@ void MainWindow::onRun()
             switch (job.op)
             {
             case FileOp::Ltb: ok = convertLtb(job.path, job.outputDir, ltbSettings); break;
-            case FileOp::Gr2: ok = convertGr2(job.path, job.outputDir, gr2WithAnimations); break;
+            case FileOp::PluginModel: ok = convertPluginModel(job.path, job.outputDir, pluginModelWithAnimations); break;
             case FileOp::Mesh: ok = convertFbxGlb(job.path, job.outputDir, writeQC); break;
             case FileOp::Dff: ok = convertDff(job.path, job.outputDir, writeQC); break;
             case FileOp::Weapon:
@@ -1928,7 +1832,7 @@ void MainWindow::onOpenAudioConverter()
 #ifdef ENABLE_MAPPORT
 void MainWindow::onOpenMapPorter()
 {
-    openToolOnce("map", QStringLiteral("GR2 to Map"), []() { return new MapPortDialog(); });
+    openToolOnce("map", QStringLiteral("Room to Map"), []() { return new MapPortDialog(); });
 }
 #endif
 
@@ -2099,37 +2003,42 @@ bool MainWindow::convertLtb(const QString& inputPath, const QString& outputDir, 
     return summary.total > 0 && summary.failed.empty();
 }
 
-bool MainWindow::convertGr2(const QString& inputPath, const QString& outputDir, bool withAnimations)
+bool MainWindow::convertPluginModel(const QString& inputPath, const QString& outputDir, bool withAnimations)
 {
-    Gr2ConverterSettings settings;
+    const auto plugin = ModelPlugin::ForFile(inputPath.toStdString());
+    if (!plugin)
+    {
+        VortigauntLog::Vortigaunt_Printf("ERROR: " + ModelPlugin::MissingMessage(inputPath.toStdString()));
+        return false;
+    }
+    ModelPlugin& modelPlugin = *plugin;
+    ModelPluginOptions settings;
     settings.ExportMeshes = !m_ignoreMeshesCheck->isChecked();
     settings.ExportAnimations = !m_ignoreAnimsCheck->isChecked();
     settings.ExportSkeleton = true;
     settings.ExportMaterials = true;
     settings.MirrorUVY = SettingsDialog::getMirrorUVY();
 
-    Gr2Converter gr2Converter;
-    gr2Converter.SetConverterSettings(settings);
-
-    // the animation list belongs to a single model
+    modelPlugin.SetOptions(settings);
+// the animation list belongs to a single model
     const std::filesystem::path start = std::filesystem::path(inputPath.toStdWString());
     const bool isSingleFile = std::filesystem::is_regular_file(start) && withAnimations;
-    const ConvertAssets summary = runConverter(gr2Converter, inputPath, outputDir, [&](const ConvertResult& result) {
+    const ConvertAssets summary = runConverter(modelPlugin, inputPath, outputDir, [&](const ConvertResult& result) {
         if (isSingleFile && result.ok)
-            exportGr2Animations(gr2Converter, start, FileIO::toPath(result.outputFolder));
+            exportModelAnimations(modelPlugin, start, FileIO::toPath(result.outputFolder));
     });
     return summary.total > 0 && summary.failed.empty();
 }
 
-void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::filesystem::path& gr2File, const std::filesystem::path& outFolder)
+void MainWindow::exportModelAnimations(ModelPlugin& modelPlugin, const std::filesystem::path& modelFile, const std::filesystem::path& outFolder)
 {
-    std::filesystem::path outPath = outFolder / gr2File.filename();
+    std::filesystem::path outPath = outFolder / modelFile.filename();
     outPath.replace_extension(".smd");
 
     
     // Create animation path: {filename}_anims
     std::filesystem::path animDir = outPath.parent_path();
-    QString baseName = QString::fromStdWString(gr2File.stem().generic_wstring());
+    QString baseName = QString::fromStdWString(modelFile.stem().generic_wstring());
     animDir /= (baseName + "_anims").toStdWString();
     
     std::error_code ec;
@@ -2160,35 +2069,29 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
         }
     }
     
-    // If no browsed files but items are selected, they might be from GR2 file
-    // In that case, we need to find the corresponding GR2 animation files
+    // If no browsed files but items are selected, they are names inside the model file
+    // Look for files of the same name beside the model, in one of the plugin's formats
     if (!hasBrowsedFiles && !selectedItems.isEmpty())
     {
-        // Selected items are animation names from GR2, but we need to find the actual GR2 files
-        // The animation names might correspond to GR2 files in the same directory
-        QString inputDir = QFileInfo(QString::fromStdWString(gr2File.wstring())).absolutePath();
+QString inputDir = QFileInfo(QString::fromStdWString(modelFile.wstring())).absolutePath();
         for (QListWidgetItem* item : selectedItems)
         {
             QString animName = item->text();
-            // Try to find a GR2 file with this name in the input directory
-            QString possibleGr2File = inputDir + "/" + animName;
-            if (animName.endsWith(".gr2", Qt::CaseInsensitive))
+            const QString candidate = inputDir + "/" + animName;
+            if (modelPlugin.CanConvert(candidate.toStdString()) && QFileInfo(candidate).exists())
             {
-                // Already has .gr2 extension
-                if (QFileInfo(possibleGr2File).exists())
-                {
-                    item->setData(Qt::UserRole, possibleGr2File);
-                    hasSelectedFiles = true;
-                }
+                item->setData(Qt::UserRole, candidate);
+                hasSelectedFiles = true;
+                continue;
             }
-            else
+            for (const std::string& extension : modelPlugin.Extensions())
             {
-                // Try with .gr2 extension
-                QString withExt = possibleGr2File + ".gr2";
+                const QString withExt = candidate + QString::fromStdString(extension);
                 if (QFileInfo(withExt).exists())
                 {
                     item->setData(Qt::UserRole, withExt);
                     hasSelectedFiles = true;
+                    break;
                 }
             }
         }
@@ -2228,28 +2131,28 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
                         VortigauntLog::Vortigaunt_Printf(QStringLiteral("  ? Failed to copy animation: %1").arg(fileName));
                     }
                 }
-                else if (fileInfo.suffix().toLower() == "gr2")
+                else if (modelPlugin.CanConvert(filePath.toStdString()))
                 {
-                    // Convert GR2 file to SMD (animation only)
+                    // an animation file of the plugin's format, played on the model
                     
                     // Create a new converter for this animation file
-                    Gr2Converter animConverter;
-                    Gr2ConverterSettings animSettings;
+                    ModelPlugin animConverter = modelPlugin;
+                    ModelPluginOptions animSettings;
                     animSettings.ExportMeshes = false; // Only export skeleton for animation
                     animSettings.ExportAnimations = true;
                     animSettings.ExportSkeleton = true;
                     animSettings.ExportMaterials = false;
                     animSettings.MirrorUVY = m_mirrorUVYCheck->isChecked();
-                    animConverter.SetConverterSettings(animSettings);
+                    animConverter.SetOptions(animSettings);
                     
 
                     
-                    // Pass main GR2 file path as skeleton source
-                    QString mainGr2Path = QString::fromStdWString(gr2File.wstring());
+                    // the model is the skeleton the animation plays on
+                    QString skeletonPath = QString::fromStdWString(modelFile.wstring());
                     
                     // Find the correct animation index for this animation name
                     int animIndex = 0;
-                    std::vector<std::string> animNames = animConverter.GetAnimationNames(filePath.toUtf8().toStdString());
+                    std::vector<std::string> animNames = animConverter.AnimationNames(filePath.toUtf8().toStdString());
                     QString animNameFromList = item->text();
                     for (size_t i = 0; i < animNames.size(); ++i)
                     {
@@ -2261,13 +2164,13 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
                     }
 
                     
-                    int animResult = animConverter.ConvertGr2Animation(
-                        filePath.toUtf8().toStdString(), 
-                        String_UTF16toUTF8(animOutPath.generic_u16string()), 
+                    const bool animResult = animConverter.ConvertAnimation(
+                        filePath.toUtf8().toStdString(),
+                        String_UTF16toUTF8(animOutPath.generic_u16string()),
                         animIndex,
-                        mainGr2Path.toUtf8().toStdString()); // Pass skeleton source
+                        skeletonPath.toUtf8().toStdString()); // Pass skeleton source
 
-                    if (animResult == GR2_CONVERT_RET_OK)
+                    if (animResult)
                     {
                         // Use the actual output filename for logging
                         QString smdFileName = QString::fromStdWString(animOutPath.filename().generic_wstring());
@@ -2287,9 +2190,9 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
     }
     else
     {
-        // Export all animations from GR2 file
-        std::vector<std::string> animNames = gr2Converter.GetAnimationNames(String_UTF16toUTF8(gr2File.generic_u16string()));
-        
+        // Export all animations inside the model file
+        std::vector<std::string> animNames = modelPlugin.AnimationNames(String_UTF16toUTF8(modelFile.generic_u16string()));
+
         for (size_t i = 0; i < animNames.size(); ++i)
         {
             QString animName = QString::fromStdString(animNames[i]);
@@ -2305,9 +2208,9 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
             }
             animOutPath /= (safeAnimName + ".smd").toStdWString();
             
-            int animResult = gr2Converter.ConvertGr2Animation(String_UTF16toUTF8(gr2File.generic_u16string()), String_UTF16toUTF8(animOutPath.generic_u16string()), static_cast<int>(i));
-            
-            if (animResult == GR2_CONVERT_RET_OK)
+            const bool animResult = modelPlugin.ConvertAnimation(String_UTF16toUTF8(modelFile.generic_u16string()), String_UTF16toUTF8(animOutPath.generic_u16string()), static_cast<int>(i));
+
+            if (animResult)
             {
                 // Use the actual output filename for logging
                 QString smdFileName = QString::fromStdWString(animOutPath.filename().generic_wstring());
@@ -2327,10 +2230,10 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
         QCFileSettings qcSettings;
         
         // Model name: basename.mdl
-        qcSettings.ModelName = String_UTF16toUTF8(gr2File.stem().generic_u16string()) + ".mdl";
+        qcSettings.ModelName = String_UTF16toUTF8(modelFile.stem().generic_u16string()) + ".mdl";
         
         // Mesh SMD name (without extension)
-        qcSettings.MeshName = String_UTF16toUTF8(gr2File.stem().generic_u16string());
+        qcSettings.MeshName = String_UTF16toUTF8(modelFile.stem().generic_u16string());
         qcSettings.Scale = 1.0f;
         qcSettings.Fps = 30;
         
@@ -2338,11 +2241,11 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
         
         // Add sequences from exported animations
         // Get animation directory relative path
-        QString baseName = QString::fromStdWString(gr2File.stem().generic_wstring());
+        QString baseName = QString::fromStdWString(modelFile.stem().generic_wstring());
         std::string animRelDir = (baseName + "_anims").toStdString();
         
         // First, try to get animations from the animation list widget
-        // These are the external animation GR2 files user has added
+        // These are the animation files the user has added
         bool hasAnimationsFromList = false;
         if (m_animationListWidget->count() > 0)
         {
@@ -2358,7 +2261,7 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
                     QString animName;
                     if (!filePath.isEmpty())
                     {
-                        // From file path (external GR2 file)
+                        // From file path (an animation file)
                         QFileInfo fileInfo(filePath);
                         animName = fileInfo.baseName();
                     }
@@ -2384,10 +2287,10 @@ void MainWindow::exportGr2Animations(Gr2Converter& gr2Converter, const std::file
             }
         }
         
-        // If no animations from list, try to get from GR2 file internal animations
+        // If no animations from list, use the animations inside the model file
         if (!hasAnimationsFromList)
         {
-            std::vector<std::string> animNames = gr2Converter.GetAnimationNames(String_UTF16toUTF8(gr2File.generic_u16string()));
+            std::vector<std::string> animNames = modelPlugin.AnimationNames(String_UTF16toUTF8(modelFile.generic_u16string()));
             
             if (!animNames.empty())
             {
@@ -2637,7 +2540,7 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                 {
                     QString filePath = url.toLocalFile();
                     QString ext = QFileInfo(filePath).suffix().toLower();
-                    if (ext == "gr2" || ext == "smd" || ext == "fbx")
+                    if (ext == "smd" || ext == "fbx" || ModelPlugin::ForFile(filePath.toStdString()))
                     {
                         dragEvent->acceptProposedAction();
                         return true;
@@ -2655,7 +2558,7 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                 {
                     QString filePath = url.toLocalFile();
                     QString ext = QFileInfo(filePath).suffix().toLower();
-                    if (ext == "gr2" || ext == "smd" || ext == "fbx")
+                    if (ext == "smd" || ext == "fbx" || ModelPlugin::ForFile(filePath.toStdString()))
                     {
                         QFileInfo fileInfo(filePath);
                         QString fileName = fileInfo.fileName();
@@ -2675,7 +2578,7 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                         
                         if (!found)
                         {
-                            gr2AddAnimationItem(fileName, filePath);
+                            addAnimationItem(fileName, filePath);
                         }
                     }
                 }

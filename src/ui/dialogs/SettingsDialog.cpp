@@ -34,7 +34,7 @@ static const QString KEY_MODEL_VIEWER = "GoldSrc/ModelViewerPath";
 static const QString KEY_STUDIOMDL = "GoldSrc/StudioMdlPath";
 static const QString KEY_OWN_STUDIOMDL = "GoldSrc/UseOwnStudioMdl";
 static const QString KEY_DEVELOPER_MODE = "General/DeveloperMode";
-static const QString KEY_MIRROR_UV_Y = "GR2/MirrorUVY";
+static const QString KEY_MIRROR_UV_Y = "Models/MirrorUVY";
 static const QString KEY_DISCORD_RPC = "General/DiscordRPC";
 static const QString KEY_EXTRACT_PATH = "General/ExtractPath";
 static const QString KEY_DARK_THEME = "General/DarkTheme";
@@ -365,7 +365,7 @@ void SettingsDialog::setDarkThemeMode(bool enabled)
 bool SettingsDialog::getMirrorUVY()
 {
     QSettings settings(SETTINGS_ORG, SETTINGS_APP);
-	// we need enable generally for gr2. most models need it for metin2. except face textures and some map textures and others.
+	// on by default: most plugin models (Metin2) need it, except face textures, some map textures and others
     return settings.value(KEY_MIRROR_UV_Y, true).toBool(); 
 }
 

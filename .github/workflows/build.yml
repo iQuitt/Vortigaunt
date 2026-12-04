@@ -47,7 +47,6 @@ jobs:
         Copy-Item -Path "build/src/Release/translations/*.qm" -Destination "deploy/translations/" -ErrorAction SilentlyContinue
         Copy-Item -Path "build/translations/*.qm" -Destination "deploy/translations/" -ErrorAction SilentlyContinue
         
-        Copy-Item -Path "ThirdParty/granny2sdk/lib/win64/granny2_x64.dll" -Destination "deploy/"
         Copy-Item -Path "ThirdParty/discord_social_sdk/bin/release/discord_partner_sdk.dll" -Destination "deploy/"
 
         foreach ($dll in @("DtxThumbnailProvider.dll", "VtfThumbnailProvider.dll")) {
@@ -125,7 +124,6 @@ jobs:
           Copy-Item -Path "build-cli/Release/VortigauntTool.exe" -Destination "deploy-cli/"
         }
         
-        Copy-Item -Path "ThirdParty/granny2sdk/lib/win64/granny2_x64.dll" -Destination "deploy-cli/"
         Copy-Item -Path "ThirdParty/discord_social_sdk/bin/release/discord_partner_sdk.dll" -Destination "deploy-cli/"
         
         Write-Host "CLI Deployment contents:"

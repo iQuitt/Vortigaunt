@@ -1609,7 +1609,7 @@ void LoLModelDownloadDialog::onDownloadClicked()
         
         // Create SmdWriter with progress callback to keep UI responsive
         SmdWriter smdWriter;
-        smdWriter.SetMirrorUVY(true); // Mirror UV Y axis like GR2 converter
+        smdWriter.SetMirrorUVY(true); // V the other way up, as SMD has it
         smdWriter.SetApplyRootRotation(true); // Fix +90 degree X rotation for GLB->SMD to stand upright
         smdWriter.SetUseTickBasedTiming(true); // GLB/LoL keyframes are in ticks, need conversion
         smdWriter.SetProgressCallback([]() {

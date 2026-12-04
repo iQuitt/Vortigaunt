@@ -5,7 +5,8 @@
 
 #include "core/autorig/SkeletonMath.h"
 #include "core/converters/FbxGlbConverter.h"
-#include "core/converters/Gr2Converter.h"
+#include "core/plugins/ModelPlugin.h"
+#include "core/VortigauntLog.h"
 #include "core/mdl/StudioDecompiler.h"
 #include "utils/FileIO.h"
 
@@ -425,14 +426,13 @@ std::string SourceSkeleton(const std::string& path, const std::string& workFolde
     std::error_code ec;
     fs::create_directories(work, ec);
     if (ext == ".smd") return path;
-    if (ext == ".gr2")
+    if (const auto plugin = ModelPlugin::ForFile(path))
     {
         const fs::path rest = work / FileIO::toPath(FileIO::fromPath(file.stem()) + "_rest.smd");
-        Gr2Converter converter;
-        Gr2ConverterSettings settings;
-        settings.ExportMaterials = false;
-        converter.SetConverterSettings(settings);
-        if (converter.ConvertSingleGr2File(path, FileIO::fromPath(rest)) == GR2_CONVERT_RET_OK && fs::exists(rest, ec)) return FileIO::fromPath(rest);
+        ModelPluginOptions options;
+        options.ExportMaterials = false;
+        plugin->SetOptions(options);
+        if (plugin->ConvertModel(path, FileIO::fromPath(rest)) && fs::exists(rest, ec)) return FileIO::fromPath(rest);
     }
     else if (isFbxGlb(ext))
     {
@@ -447,7 +447,7 @@ std::string SourceSkeleton(const std::string& path, const std::string& workFolde
     }
     else
     {
-        error = FileIO::fromPath(file.filename()) + " is not a .smd, .gr2, .fbx, .glb or .mdl";
+        error = FileIO::fromPath(file.filename()) + " is not a .smd, .fbx, .glb, .mdl or a model a plugin reads";
         return {};
     }
     error = "Could not read the skeleton of " + FileIO::fromPath(file.filename());
@@ -469,16 +469,16 @@ std::vector<QcSequence> SourceMotions(const std::string& path, const std::string
         motion.path = path;
         motions.push_back(motion);
     }
-    else if (ext == ".gr2")
+    else if (const auto plugin = ModelPlugin::ForFile(path))
     {
-        if (FileIO::lowerExtension(character) != ".gr2")
+        // a motion file of a plugin's format plays on a character of the same format
+        if (!plugin->CanConvert(character))
         {
-            error = "A .gr2 motion needs a .gr2 character";
+            error = "A " + ext + " motion needs a " + ext + " character";
             return {};
         }
         const fs::path moved = work / FileIO::toPath(stem + "_motion.smd");
-        Gr2Converter converter;
-        if (converter.ConvertGr2Animation(path, FileIO::fromPath(moved), 0, character) == GR2_CONVERT_RET_OK && fs::exists(moved, ec))
+        if (plugin->ConvertAnimation(path, FileIO::fromPath(moved), 0, character) && fs::exists(moved, ec))
         {
             motion.path = FileIO::fromPath(moved);
             motions.push_back(motion);
@@ -508,7 +508,7 @@ std::vector<QcSequence> SourceMotions(const std::string& path, const std::string
     }
     else
     {
-        error = FileIO::fromPath(file.filename()) + " is not a .smd, .gr2, .fbx, .glb or .mdl";
+        error = FileIO::fromPath(file.filename()) + " is not a .smd, .fbx, .glb, .mdl or a model a plugin reads";
         return {};
     }
     if (motions.empty()) error = "No motion was found in " + FileIO::fromPath(file.filename());

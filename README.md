@@ -19,9 +19,8 @@ This Project Main Purpose is Convert game assets from various engines to GoldSrc
 
 ### Model Exports
 - **LTB to SMD** (Only Windows) - Export LithTech Models to Valve SMD with Animations and Bone [Watch Video](https://youtu.be/I2yra8eqjds?t=18)
-- **GR2 to SMD** (Only Windows) - Export Granny2 Models to Valve SMD with  Animations, Bone and Texture [Watch Video](https://youtu.be/I2yra8eqjds?t=200)
-  - Tested with Metin2 assets
-  - More games coming soon
+- **Plugins** - More model formats to SMD through plugins: a plugin is `plugins/<name>/<name>.dll` next to the program,
+  written against [src/plugin/VortigauntPlugin.h](src/plugin/VortigauntPlugin.h). `VortigauntTool -plugins` lists them.
 - **DFF to SMD** - Export GTA San Andreas Models to Valve SMD with Bones, Textures (TXD) and QC
   - Vehicles get bodygroups for their extras and damaged parts, controllers for wheels and steering, and attachments (exhaust, lights, seat)
   - IFP (San Andreas) animations to SMD

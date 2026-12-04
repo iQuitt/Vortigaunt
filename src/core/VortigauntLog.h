@@ -38,6 +38,10 @@ namespace VortigauntLog
     void addLogWidget(QPlainTextEdit* widget);
 #endif
 
+    // every line goes to this instead, untouched; a plugin hands its lines to the program this way
+    using Forward = void (*)(const std::string& message, bool debugOnly);
+    void setForward(Forward forward);
+
     void setDeveloperMode(bool enabled);
     bool isDeveloperMode();
     

@@ -29,7 +29,8 @@
 #include "util.hpp"
 #include "fsutils.hpp"
 
-#include "core/converters/Gr2Converter.h"
+#include "core/plugins/ModelPlugin.h"
+#include "core/plugins/PluginManager.h"
 
 #include "AudioConvert.h"
 #include "WadMaker.h"
@@ -51,10 +52,6 @@ auto g_xfsExtractor = std::make_unique<XfsExtractor>();
 auto g_vpkExtractor = std::make_unique<VpkExtractor>();
 auto g_gmaExtractor = std::make_unique<GmaExtractor>();
 
-#ifdef ENABLE_GRANNY2
-auto g_gr2Converter = std::make_unique<Gr2Converter>();
-//Gr2Converter* g_gr2Converter = new Gr2Converter();
-#endif
 
 auto g_audioConverter = std::make_unique<AudioConverter>();
 auto g_wadArchive = std::make_unique<WadArchive>();
@@ -223,10 +220,14 @@ int ConvertModels(int argc, char** argv)
 	ltbConverter ltb;
 	ltb.SetConvertSetting(ltbSetting);
 
-	Gr2Converter gr2;
 	DtxConverter dtx;
 
-	IConverter* converters[] = { &meshes, &weapons, &gr2, &ltb, &dtx };
+	// the plugins' model formats come after Vortigaunt's own
+	const std::vector<std::unique_ptr<ModelPlugin>> plugins = ModelPlugin::All();
+	std::vector<IConverter*> converters = { &meshes, &weapons };
+	for (const auto& plugin : plugins) converters.push_back(plugin.get());
+	converters.push_back(&ltb);
+	converters.push_back(&dtx);
 	const bool singleFile = FileIO::isRegularFile(input);
 	int total = 0, converted = 0;
 	for (IConverter* converter : converters)
@@ -370,8 +371,9 @@ int main(int argc,char** argv)
 		printf("\n");
 		printf(" Model Convert:\n");
 		printf("    -convert <file_or_folder> [output_dir] [-noqc]\n");
-		printf("                                     FBX/GLB/glTF/OBJ, v_*.mdl (to p_/w_), GR2, LTB to SMD + QC, DTX to BMP\n");
-		printf("    -gr2 <input.gr2> <output.smd>    Convert GR2 to SMD\n");
+		printf("                                     FBX/GLB/glTF/OBJ, v_*.mdl (to p_/w_), LTB, plugin formats to SMD + QC, DTX to BMP\n");
+		printf("    -model <input> <output.smd>      Convert one model of a plugin's format to SMD\n");
+		printf("    -plugins                         List the plugins and why any did not load\n");
 		printf("\n");
 		printf(" Wav Convert :\n");
 		printf("    -audio <input.mp3> <output.wav> [-rate 22050] [-bits 8]\n");
@@ -728,35 +730,48 @@ int main(int argc,char** argv)
 		return 0;
 	}
 
-	// GR2 conversion mode
-	if (argc >= 2 && std::string(argv[1]) == "-gr2")
+	// one model of a format a plugin reads, to SMD
+	if (argc >= 2 && std::string(argv[1]) == "-model")
 	{
-#ifdef ENABLE_GRANNY2
 		if (argc < 4)
 		{
-			printf("Usage: VortigauntTool -gr2 <input.gr2> <output.smd>\n");
+			printf("Usage: VortigauntTool -model <input> <output.smd>\n");
 			return 1;
 		}
-		std::string inputPath = argv[2];
-		std::string outputPath = argv[3];
-		
-		printf("Converting GR2: %s -> %s\n", inputPath.c_str(), outputPath.c_str());
-		
-		int result = g_gr2Converter->ConvertSingleGr2File(inputPath, outputPath);
-		if (result == GR2_CONVERT_RET_OK)
+		const std::string inputPath = argv[2];
+		const std::string outputPath = argv[3];
+		const auto plugin = ModelPlugin::ForFile(inputPath);
+		if (!plugin)
 		{
-			printf("GR2 conversion successful!\n");
-		}
-		else
-		{
-			printf("GR2 conversion failed (error code: %d)\n", result);
+			printf("%s\n", ModelPlugin::MissingMessage(inputPath).c_str());
 			return 1;
 		}
+
+		printf("Converting %s: %s -> %s\n", plugin->Name(), inputPath.c_str(), outputPath.c_str());
+		std::string error;
+		if (!plugin->ConvertModel(inputPath, outputPath, &error))
+		{
+			printf("Conversion failed: %s\n", error.c_str());
+			return 1;
+		}
+		printf("Conversion successful!\n");
 		return 0;
-#else
-		printf("GR2 conversion not available (Granny2 SDK not enabled)\n");
-		return 1;
-#endif
+	}
+
+	// the plugins found and the ones that could not load
+	if (argc >= 2 && std::string(argv[1]) == "-plugins")
+	{
+		printf("Plugin folder: %s\n", PluginManager::Folder().c_str());
+		for (const LoadedPlugin& loaded : PluginManager::Instance().Plugins())
+		{
+			printf("  %s %s by %s (%s)\n", loaded.plugin->name, loaded.plugin->version ? loaded.plugin->version : "",
+				loaded.plugin->author ? loaded.plugin->author : "?", loaded.path.c_str());
+			for (int32_t i = 0; i < loaded.plugin->modelFormatCount; ++i)
+				printf("    model format %s: %s\n", loaded.plugin->modelFormats[i]->name, loaded.plugin->modelFormats[i]->extensions);
+		}
+		for (const PluginLoadFailure& failure : PluginManager::Instance().Failures())
+			printf("  not loaded: %s: %s\n", failure.path.c_str(), failure.reason.c_str());
+		return 0;
 	}
 
 	// Audio conversion mode

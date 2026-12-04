@@ -3,7 +3,7 @@
 
 #include "AboutDialog.h"
 #include <VortigauntVersion.h>
-
+#include "core/plugins/PluginManager.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -12,6 +12,31 @@
 #include <QIcon>
 #include <QFont>
 #include <QTextBrowser>
+
+// the loaded plugins and the libraries they credit
+static QString pluginCredits()
+{
+    const std::vector<LoadedPlugin>& plugins = PluginManager::Instance().Plugins();
+    if (plugins.empty()) return {};
+    QString html = QStringLiteral("<h3>%1</h3><ul>").arg(AboutDialog::tr("Plugins"));
+    for (const LoadedPlugin& loaded : plugins)
+    {
+        const VtPlugin* plugin = loaded.plugin;
+        QString line = QString::fromUtf8(plugin->name).toHtmlEscaped();
+        if (plugin->version) line += QLatin1Char(' ') + QString::fromUtf8(plugin->version).toHtmlEscaped();
+        if (plugin->author) line += QStringLiteral(" &mdash; ") + QString::fromUtf8(plugin->author).toHtmlEscaped();
+        html += QStringLiteral("<li>") + line;
+        if (const char* credits = PluginManager::Credits(plugin))
+        {
+            html += QStringLiteral("<ul>");
+            for (const QString& credit : QString::fromUtf8(credits).split(QLatin1Char('\n'), Qt::SkipEmptyParts))
+                html += QStringLiteral("<li>") + credit.toHtmlEscaped() + QStringLiteral("</li>");
+            html += QStringLiteral("</ul>");
+        }
+        html += QStringLiteral("</li>");
+    }
+    return html + QStringLiteral("</ul>");
+}
 
 AboutDialog::AboutDialog(QWidget* parent)
     : QDialog(parent)
@@ -89,8 +114,7 @@ AboutDialog::AboutDialog(QWidget* parent)
     creditsBrowser->setHtml(QString(
         "<h3>%1</h3>"
         "<ul>"
-        "<li>Granny 3D SDK &mdash; 1999&ndash;2017 by RAD Game Tools, Inc.</li>"
-        "<li>assimp &mdash; Copyright 2006&ndash;2026, assimp team</li>"
+"<li>assimp &mdash; Copyright 2006&ndash;2026, assimp team</li>"
         "<li>dr_wav &mdash; Copyright 2017&ndash;2026, David Reid</li>"
         "<li>dr_mp3 &mdash; Copyright 2017&ndash;2026, David Reid</li>"
         "<li>Discord Social SDK &mdash; Copyright 2015&ndash;2026, Discord Inc.</li>"
@@ -111,7 +135,7 @@ AboutDialog::AboutDialog(QWidget* parent)
 		"<li>SamVanheer for HLAM (Half-Life Asset Manager)</li>"
 		"<li>Khada for League of Legends Model Viewer</li>"
         "</ul>"
-    ).arg(tr("3rd Party Libraries"), tr("Special Thanks")));
+    ).arg(tr("3rd Party Libraries"), tr("Special Thanks")) + pluginCredits());
     tabs->addTab(creditsBrowser, tr("Credits"));
 
     mainLayout->addWidget(tabs, 1);

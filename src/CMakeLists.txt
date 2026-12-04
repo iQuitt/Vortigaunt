@@ -10,10 +10,12 @@ option(METIN2_SCRIPT_EFFECT "Enable Metin2 Script Effect support" OFF)
 option(VORTIGAUNT_AUTORIG "Enable the GoldSrc Auto-Rig tool" OFF)
 
 # Not ready to release
-option(VORTIGAUNT_MAPPORT "Enable the GR2 to map port tool" OFF)
+option(VORTIGAUNT_MAPPORT "Enable the room to map port tool" OFF)
 
 set(VORTIGAUNT_CORE_HEADERS
-    core/converters/Gr2Converter.h
+    core/plugins/ModelPlugin.h
+    core/plugins/PluginManager.h
+    plugin/VortigauntPlugin.h
     core/converters/IConverter.h
     core/converters/FbxGlbConverter.h
     core/converters/WeaponModelConverter.h
@@ -153,12 +155,10 @@ set(VORTIGAUNT_CORE
     core/extractors/unity/UnityTextureDecoder.cpp
 )
 
-# Granny2 source files (Windows only)
-if(ENABLE_GRANNY2)
-    list(APPEND VORTIGAUNT_CORE
-        core/converters/Gr2Converter.cpp
-    )
-endif()
+list(APPEND VORTIGAUNT_CORE
+    core/plugins/ModelPlugin.cpp
+    core/plugins/PluginManager.cpp
+)
 
 # Lithtech source files (Windows only)
 if(ENABLE_LITHTECH)
@@ -238,10 +238,8 @@ if(ENABLE_LITHTECH)
     target_link_libraries(VortigauntCore PUBLIC lithtech)
     target_compile_definitions(VortigauntCore PUBLIC ENABLE_LITHTECH)
 endif()
-if(ENABLE_GRANNY2)
-    target_link_libraries(VortigauntCore PUBLIC granny2)
-    target_compile_definitions(VortigauntCore PUBLIC ENABLE_GRANNY2)
-endif()
+# plugins are loaded with dlopen on Linux
+target_link_libraries(VortigauntCore PUBLIC ${CMAKE_DL_LIBS})
 
 add_executable(VortigauntTool ${CLI_SOURCES})
 target_link_libraries(VortigauntTool PRIVATE VortigauntCore)
@@ -304,10 +302,7 @@ if(BUILD_GUI)
         target_link_libraries(VortigauntTool_gui PRIVATE lithtech)
         target_compile_definitions(VortigauntTool_gui PRIVATE ENABLE_LITHTECH)
     endif()
-    if(ENABLE_GRANNY2)
-        target_link_libraries(VortigauntTool_gui PRIVATE granny2)
-        target_compile_definitions(VortigauntTool_gui PRIVATE ENABLE_GRANNY2)
-    endif()
+    target_link_libraries(VortigauntTool_gui PRIVATE ${CMAKE_DL_LIBS})
     if(METIN2_SCRIPT_EFFECT)
         target_sources(VortigauntTool_gui PRIVATE
             core/MseLoader.h core/MseLoader.cpp
@@ -497,12 +492,6 @@ if(BUILD_GUI)
             ")
         endif()
         
-        # Install Granny2 DLL for GUI (Windows only)
-        if(ENABLE_GRANNY2)
-            install(FILES "${GRANNY2_DLL_PATH}"
-                DESTINATION .
-            )
-        endif()
     endif()
 endif()
 
@@ -511,12 +500,6 @@ install(TARGETS VortigauntTool
     RUNTIME DESTINATION .
 )
 
-# Copy Granny2 DLL for CLI too
-if(WIN32 AND ENABLE_GRANNY2)
-    install(FILES "${GRANNY2_DLL_PATH}"
-        DESTINATION .
-    )
-endif()
 
 # Linux Desktop Integration 
 if(UNIX AND NOT APPLE)

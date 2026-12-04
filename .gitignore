@@ -54,6 +54,9 @@ src/core/map/
 src/ui/dialogs/MapPortDialog.h
 src/ui/dialogs/MapPortDialog.cpp
 
+# closed plugins, shared on their own
+/plugins/gr2/
+
 # SpeedTree
 /tools/spt2smd
 

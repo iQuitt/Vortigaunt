@@ -4,6 +4,10 @@
 <context>
     <name>AboutDialog</name>
     <message>
+        <source>Plugins</source>
+        <translation>Plugins</translation>
+    </message>
+    <message>
         <source>About Vortigaunt</source>
         <translation>Acerca de Vortigaunt</translation>
     </message>
@@ -1462,8 +1466,8 @@ MSE</translation>
         <translation>Ignorar animaciones</translation>
     </message>
     <message>
-        <source>GR2 Animation Files</source>
-        <translation>Archivos de Animación GR2</translation>
+        <source>Animation Files</source>
+        <translation>Archivos de Animación</translation>
     </message>
     <message>
         <source>Browse Animation Files...</source>
@@ -1682,8 +1686,8 @@ Drag and drop animation files here or use the browse button.</source>
 Arrastra y suelta archivos de animación aquí o usa el botón examinar.</translation>
     </message>
     <message>
-        <source>Mirror UV Y-axis for GR2 to SMD conversion (fixes texture orientation)</source>
-        <translation>Reflejar eje Y de UV en la conversión de GR2 a SMD (corrige la orientación de la textura)</translation>
+        <source>Mirror UV Y-axis when converting to SMD (fixes texture orientation)</source>
+        <translation>Reflejar eje Y de UV al convertir a SMD (corrige la orientación de la textura)</translation>
     </message>
     <message>
         <source>Write QC</source>
@@ -1710,8 +1714,8 @@ Arrastra y suelta archivos de animación aquí o usa el botón examinar.</transl
         <translation>Seleccionar Archivos de Animación</translation>
     </message>
     <message>
-        <source>Animation files (*.smd *.gr2);;All files (*.*)</source>
-        <translation>Archivos de animación (*.smd *.gr2);;Todos los archivos (*.*)</translation>
+        <source>Animation files (%1);;All files (*.*)</source>
+        <translation>Archivos de animación (%1);;Todos los archivos (*.*)</translation>
     </message>
     <message>
         <source>Drop files or folders here
@@ -1730,8 +1734,8 @@ La operación se elige según el tipo de archivo.</translation>
         <translation>LTB a SMD</translation>
     </message>
     <message>
-        <source>GR2 to SMD</source>
-        <translation>GR2 a SMD</translation>
+        <source>Plugin model to SMD</source>
+        <translation>Modelo de plugin a SMD</translation>
     </message>
     <message>
         <source>FBX/GLB/OBJ to SMD</source>
@@ -2041,8 +2045,8 @@ modelo</translation>
         <translation>Suelta archivos o carpetas aquí</translation>
     </message>
     <message>
-        <source>Models: LTB, GR2, FBX, GLB, OBJ and GTA DFF to SMD</source>
-        <translation>Modelos: LTB, GR2, FBX, GLB, OBJ y GTA DFF a SMD</translation>
+        <source>Models: LTB, FBX, GLB, OBJ, GTA DFF and plugin formats to SMD</source>
+        <translation>Modelos: LTB, FBX, GLB, OBJ, GTA DFF y formatos de plugins a SMD</translation>
     </message>
     <message>
         <source>Weapons: v_ models to p_ and w_ models</source>
@@ -3818,16 +3822,16 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
         <translation>Retargeting de animaciones</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .gr2, .fbx, .glb, .smd or .mdl.</source>
-        <translation>Reproduce movimientos en el esqueleto de un modelo de referencia: cada movimiento se convierte en un SMD junto al QC del modelo y en una secuencia dentro de él. Los huesos conservan las longitudes del modelo y el paso se escala según las piernas. Las fuentes pueden ser .gr2, .fbx, .glb, .smd o .mdl.</translation>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
+        <translation>Reproduce movimientos en el esqueleto de un modelo de referencia: cada movimiento se convierte en un SMD junto al QC del modelo y en una secuencia dentro de él. Los huesos conservan las longitudes del modelo y el paso se escala según las piernas. Las fuentes pueden ser .fbx, .glb, .smd, .mdl o un modelo que lea un plugin.</translation>
     </message>
     <message>
         <source>Source</source>
         <translation>Origen</translation>
     </message>
     <message>
-        <source>The character the motions are of, with its skeleton: .gr2, .fbx, .glb, .smd or .mdl</source>
-        <translation>El personaje de los movimientos, con su esqueleto: .gr2, .fbx, .glb, .smd o .mdl</translation>
+        <source>The character the motions are of, with its skeleton: .fbx, .glb, .smd, .mdl or a plugin model</source>
+        <translation>El personaje de los movimientos, con su esqueleto: .fbx, .glb, .smd, .mdl o un modelo de plugin</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -3906,12 +3910,12 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
         <translation>Selecciona el personaje</translation>
     </message>
     <message>
-        <source>Models (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</source>
-        <translation>Modelos (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;Todos los archivos (*.*)</translation>
+        <source>Models (%1);;All files (*.*)</source>
+        <translation>Modelos (%1);;Todos los archivos (*.*)</translation>
     </message>
     <message>
-        <source>Motions (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</source>
-        <translation>Movimientos (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;Todos los archivos (*.*)</translation>
+        <source>Motions (%1);;All files (*.*)</source>
+        <translation>Movimientos (%1);;Todos los archivos (*.*)</translation>
     </message>
     <message>
         <source>Give the character and the QC of the reference model.</source>

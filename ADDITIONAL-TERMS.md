@@ -36,8 +36,8 @@ These terms must be kept with every copy of Vortigaunt and of any work based on 
 ## Third-party components
 
 The libraries in `ThirdParty/` and the third-party files in `src/utils/` (bcdec, etcdec,
-stb_image_write) keep their own licenses. The Granny2 SDK and the Discord Social SDK are
-proprietary and are not covered by these terms or by the GPL.
+stb_image_write) keep their own licenses. The Discord Social SDK is proprietary and is not
+covered by these terms or by the GPL.
 
 ## Earlier versions
 

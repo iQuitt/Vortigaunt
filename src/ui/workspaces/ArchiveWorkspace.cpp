@@ -5,6 +5,7 @@
 #include "ArchiveSource.h"
 
 #include "core/VortigauntLog.h"
+#include "core/plugins/ModelPlugin.h"
 #include "ui/UiUtils.h"
 #include "ui/workspaces/TextureWorkspace.h"
 #include "utils/FileIO.h"
@@ -73,12 +74,12 @@ constexpr qint64 kMaxTextPreviewBytes = 256 * 1024;
 EntryKind kindOf(const QString& ext)
 {
 	static const QStringList textures = { "dtx", "dds", "tga", "bmp", "png", "jpg", "jpeg", "vtf", "pcx" };// supported by TextureWorkspace
-    static const QStringList models = { "ltb", "mdl", "gr2", "fbx", "glb", "gltf", "obj", "smd", "msh", "ltt", "dff" };
+    static const QStringList models = { "ltb", "mdl", "fbx", "glb", "gltf", "obj", "smd", "msh", "ltt", "dff" };
     static const QStringList sounds = { "wav", "mp3", "ogg", "flac" };
     static const QStringList texts = { "txt", "cfg", "ini", "qc", "lua", "json", "xml", "csv", "res", "vmt", "vdf", "scr", "fx", "msk" };
     if (textures.contains(ext)) return EntryKind::Texture;
     if (ext == "spr") return EntryKind::Sprite;
-    if (models.contains(ext)) return EntryKind::Model;
+    if (models.contains(ext) || ModelPlugin::ForFile("." + ext.toStdString())) return EntryKind::Model;
     if (sounds.contains(ext)) return EntryKind::Sound;
     if (texts.contains(ext)) return EntryKind::Text;
     return EntryKind::Other;

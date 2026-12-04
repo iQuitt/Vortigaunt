@@ -7,6 +7,7 @@
 #include "core/QCFile.h"
 #include "core/VortigauntLog.h"
 #include "core/autorig/Retarget.h"
+#include "core/plugins/ModelPlugin.h"
 #include "ui/widgets/QcPreview.h"
 
 #include <QCheckBox>
@@ -40,6 +41,14 @@ QSettings settings()
     return QSettings(QStringLiteral("Vortigaunt"), QStringLiteral("VortigauntTool"));
 }
 
+// the formats a character or a motion can be in, the plugins' included
+QString modelPatterns()
+{
+    QString patterns = QStringLiteral("*.fbx *.glb *.gltf *.smd *.mdl");
+    for (const std::string& extension : ModelPlugin::AllExtensions())
+        patterns += QStringLiteral(" *") + QString::fromStdString(extension);
+    return patterns;
+}
 }
 
 RetargetDialog::RetargetDialog(QWidget* parent)
@@ -60,14 +69,14 @@ RetargetDialog::RetargetDialog(QWidget* parent)
 
     auto* intro = new QLabel(tr("Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the "
                                 "model's QC and a sequence in it. The bones keep the model's lengths and the walk is sized by the legs. "
-                                "Sources can be .gr2, .fbx, .glb, .smd or .mdl."));
+                                "Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads."));
     intro->setWordWrap(true);
     layout->addWidget(intro);
 
     auto* sourceGroup = new QGroupBox(tr("Source"));
     auto* sourceForm = new QFormLayout(sourceGroup);
     m_characterEdit = new QLineEdit(QDir::toNativeSeparators(settings().value(kCharacterKey).toString()));
-    m_characterEdit->setPlaceholderText(tr("The character the motions are of, with its skeleton: .gr2, .fbx, .glb, .smd or .mdl"));
+    m_characterEdit->setPlaceholderText(tr("The character the motions are of, with its skeleton: .fbx, .glb, .smd, .mdl or a plugin model"));
     auto* characterBrowse = new QPushButton(tr("Browse..."));
     sourceForm->addRow(tr("Character:"), UiUtils::browseRow(m_characterEdit, characterBrowse));
     m_motionList = new QListWidget();
@@ -137,13 +146,13 @@ RetargetDialog::RetargetDialog(QWidget* parent)
         if (!path.isEmpty()) edit->setText(QDir::toNativeSeparators(path));
     };
     connect(characterBrowse, &QPushButton::clicked, this, [this, browseFile]() {
-        browseFile(m_characterEdit, tr("Select the character"), tr("Models (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)"));
+        browseFile(m_characterEdit, tr("Select the character"), tr("Models (%1);;All files (*.*)").arg(modelPatterns()));
     });
     connect(addMotions, &QPushButton::clicked, this, [this]() {
         const QString from = m_motionList->count() ? QFileInfo(m_motionList->item(m_motionList->count() - 1)->text()).absolutePath()
                                                    : QFileInfo(m_characterEdit->text()).absolutePath();
         for (const QString& path : QFileDialog::getOpenFileNames(this, tr("Select the motions"), from,
-                                                                 tr("Motions (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)")))
+                                                                 tr("Motions (%1);;All files (*.*)").arg(modelPatterns())))
             if (m_motionList->findItems(QDir::toNativeSeparators(path), Qt::MatchExactly).isEmpty())
                 m_motionList->addItem(QDir::toNativeSeparators(path));
     });

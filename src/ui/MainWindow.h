@@ -10,7 +10,7 @@
 #include "core/VortigauntLog.h"
 #include "core/converters/IConverter.h"
 
-class Gr2Converter;
+class ModelPlugin;
 struct ltbConverterSetting;
 struct WeaponModelOptions;
 
@@ -141,7 +141,7 @@ private:
     {
         None,
         Ltb,
-        Gr2,
+        PluginModel,  // a model format a plugin reads
         Mesh,
         Weapon,
         Dtx,
@@ -213,7 +213,7 @@ private:
     // Model/Texture Convert; true when every file converted
     bool convertLtb(const QString& inputPath, const QString& outputDir, const ltbConverterSetting& settings);
 
-    bool convertGr2(const QString& inputPath, const QString& outputDir, bool withAnimations);
+    bool convertPluginModel(const QString& inputPath, const QString& outputDir, bool withAnimations);
 
     bool convertFbxGlb(const QString& inputPath, const QString& outputDir, bool writeQC);
 
@@ -230,8 +230,8 @@ private:
     ConvertAssets runConverter(IConverter& converter, const QString& inputPath, const QString& outputDir,
                                 const std::function<void(const ConvertResult&)>& afterFile = {});
 
-    // the animations picked in the list, and the QC, for a single GR2 model
-    void exportGr2Animations(Gr2Converter& gr2Converter, const std::filesystem::path& gr2File, const std::filesystem::path& outFolder);
+    // the animations picked in the list, and the QC, for a single plugin model
+    void exportModelAnimations(ModelPlugin& modelPlugin, const std::filesystem::path& modelFile, const std::filesystem::path& outFolder);
 
     // Compiles a QC that was just written, when "Compile model" is ticked.
     void compileModelIfWanted(const QString& qcPath);
@@ -239,9 +239,9 @@ private:
     // The reference model field only when the weapon type asks for one.
     void updateWeaponModelControls();
 
-    void loadGr2Animations(const QString& gr2Path);
+    void loadModelAnimations(const QString& modelPath);
 
-    void gr2AddAnimationItem(const QString& fileName, const QString& filePath);
+    void addAnimationItem(const QString& fileName, const QString& filePath);
 
     // Ribbon, workspaces and panels
     RibbonBar*     m_ribbon = nullptr;
@@ -304,7 +304,7 @@ private:
     QCheckBox*     m_ignoreMeshesCheck;
     QCheckBox*     m_ignoreAnimsCheck;
     QCheckBox*     m_mirrorUVYCheck;
-    QCheckBox*     m_writeQCCheck;      // For generating QC file when exporting GR2 to SMD
+    QCheckBox*     m_writeQCCheck;      // For generating QC file when exporting a model to SMD
     QCheckBox*     m_compileModelCheck = nullptr;  // run studiomdl on every QC that gets written
 
     // V model -> P/W model
@@ -319,9 +319,9 @@ private:
     QCheckBox*     m_unityBmpCheck;         // Unity mode: convert textures to 8-bit BMP (unchecked = 32-bit PNG)
     QPlainTextEdit* m_logEdit = nullptr;
 
-    QGroupBox*     m_gr2AnimGroup;
+    QGroupBox*     m_animationGroup;
     QListWidget*   m_animationListWidget;
-    QString        m_animationListOwner;  // the GR2 the list was filled for
+    QString        m_animationListOwner;  // the model the list was filled for
     QString        m_gtaFolder;  // the GTA a model was last taken from, for its colours and shared textures
 
     // Tool actions

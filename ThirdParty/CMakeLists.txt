@@ -119,38 +119,7 @@ add_library(lz4 STATIC
 target_include_directories(lz4 PUBLIC lz4/lib)
 set_property(TARGET lz4 PROPERTY FOLDER "ThirdParty")
 
-# Granny2 SDK (Windows only)
-if(WIN32)
-    set(GRANNY2_SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/granny2sdk")
-    set(GRANNY2_SDK_INCLUDE_DIR "${GRANNY2_SDK_DIR}/include")
-    set(GRANNY2_SDK_LIB_DIR "${GRANNY2_SDK_DIR}/lib")
-    set(GRANNY2_SDK_LIB_PLATFORM_DIR "${GRANNY2_SDK_LIB_DIR}/win64")
-
-    if(NOT EXISTS "${GRANNY2_SDK_INCLUDE_DIR}/granny.h")
-        message(FATAL_ERROR "granny.h not found at ${GRANNY2_SDK_INCLUDE_DIR}/granny.h")
-    endif()
-
-    if(NOT EXISTS "${GRANNY2_SDK_LIB_PLATFORM_DIR}/granny2_x64.lib")
-        message(FATAL_ERROR "Granny2 import library not found at ${GRANNY2_SDK_LIB_PLATFORM_DIR}/granny2_x64.lib")
-    endif()
-
-    add_library(granny2 SHARED IMPORTED GLOBAL)
-    set_target_properties(granny2 PROPERTIES
-        IMPORTED_IMPLIB "${GRANNY2_SDK_LIB_PLATFORM_DIR}/granny2_x64.lib"
-        IMPORTED_LOCATION "${GRANNY2_SDK_LIB_PLATFORM_DIR}/granny2_x64.dll"
-    )
-    target_include_directories(granny2 INTERFACE "${GRANNY2_SDK_INCLUDE_DIR}")
-
-    set(ENABLE_GRANNY2 ON)
-    # Export the DLL path for install() commands in src/CMakeLists.txt
-    set(GRANNY2_DLL_PATH "${GRANNY2_SDK_LIB_PLATFORM_DIR}/granny2_x64.dll" PARENT_SCOPE)
-    set(GRANNY2_SDK_LIB_DIR "${GRANNY2_SDK_LIB_DIR}" PARENT_SCOPE)
-    message(STATUS "Found Granny2 SDK: ${GRANNY2_SDK_LIB_PLATFORM_DIR}/granny2_x64.lib")
-else()
-    set(ENABLE_GRANNY2 OFF)
-    message(STATUS "Granny2 SDK disabled on Linux (Windows-only)")
-endif()
-set(ENABLE_GRANNY2 ${ENABLE_GRANNY2} PARENT_SCOPE)
+# the Granny2 SDK belongs to the GR2 plugin: plugins/gr2
 
 # gcl (header-only)
 add_library(gcl_headers INTERFACE)

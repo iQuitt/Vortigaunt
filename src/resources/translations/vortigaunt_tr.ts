@@ -4,6 +4,10 @@
 <context>
     <name>AboutDialog</name>
     <message>
+        <source>Plugins</source>
+        <translation>Eklentiler</translation>
+    </message>
+    <message>
         <source>About Vortigaunt</source>
         <translation>Vortigaunt Hakkında</translation>
     </message>
@@ -1458,8 +1462,8 @@ görüntüleyici</translation>
         <translation>Animasyonlari yoksay</translation>
     </message>
     <message>
-        <source>GR2 Animation Files</source>
-        <translation>GR2 Animasyon Dosyaları</translation>
+        <source>Animation Files</source>
+        <translation>Animasyon Dosyaları</translation>
     </message>
     <message>
         <source>Browse Animation Files...</source>
@@ -1682,8 +1686,8 @@ Drag and drop animation files here or use the browse button.</source>
 Animasyon dosyalarını buraya sürükleyip bırakın veya gözat düğmesini kullanın.</translation>
     </message>
     <message>
-        <source>Mirror UV Y-axis for GR2 to SMD conversion (fixes texture orientation)</source>
-        <translation>GR2&apos;den SMD&apos;ye dönüştürmede UV Y eksenini yansıt (doku yönünü düzeltir)</translation>
+        <source>Mirror UV Y-axis when converting to SMD (fixes texture orientation)</source>
+        <translation>SMD&apos;ye dönüştürürken UV Y eksenini yansıt (doku yönünü düzeltir)</translation>
     </message>
     <message>
         <source>Write QC</source>
@@ -1710,8 +1714,8 @@ Animasyon dosyalarını buraya sürükleyip bırakın veya gözat düğmesini ku
         <translation>Animasyon Dosyalarını Seç</translation>
     </message>
     <message>
-        <source>Animation files (*.smd *.gr2);;All files (*.*)</source>
-        <translation>Animasyon dosyaları (*.smd *.gr2);;Tüm dosyalar (*.*)</translation>
+        <source>Animation files (%1);;All files (*.*)</source>
+        <translation>Animasyon dosyaları (%1);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
         <source>Drop files or folders here
@@ -1730,8 +1734,8 @@ The operation is picked from the file type.</source>
         <translation>LTB&apos;den SMD&apos;ye</translation>
     </message>
     <message>
-        <source>GR2 to SMD</source>
-        <translation>GR2&apos;den SMD&apos;ye</translation>
+        <source>Plugin model to SMD</source>
+        <translation>Eklenti modelinden SMD&apos;ye</translation>
     </message>
     <message>
         <source>FBX/GLB/OBJ to SMD</source>
@@ -2040,8 +2044,8 @@ aç</translation>
         <translation>Dosya veya klasörleri buraya bırakın</translation>
     </message>
     <message>
-        <source>Models: LTB, GR2, FBX, GLB, OBJ and GTA DFF to SMD</source>
-        <translation>Modeller: LTB, GR2, FBX, GLB, OBJ ve GTA DFF&apos;ten SMD&apos;ye</translation>
+        <source>Models: LTB, FBX, GLB, OBJ, GTA DFF and plugin formats to SMD</source>
+        <translation>Modeller: LTB, FBX, GLB, OBJ, GTA DFF ve eklenti biçimlerinden SMD&apos;ye</translation>
     </message>
     <message>
         <source>Weapons: v_ models to p_ and w_ models</source>
@@ -3817,16 +3821,16 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Animasyon Retargeting</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .gr2, .fbx, .glb, .smd or .mdl.</source>
-        <translation>Hareketleri bir referans modelin iskeletinde oynatır: her hareket, modelin QC&apos;sinin yanında bir SMD ve QC&apos;de bir sequence olur. Kemikler modelin uzunluklarını korur ve yürüyüş bacak boyuna göre ölçeklenir. Kaynak .gr2, .fbx, .glb, .smd veya .mdl olabilir.</translation>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
+        <translation>Hareketleri bir referans modelin iskeletinde oynatır: her hareket, modelin QC&apos;sinin yanında bir SMD ve QC&apos;de bir sequence olur. Kemikler modelin uzunluklarını korur ve yürüyüş bacak boyuna göre ölçeklenir. Kaynak .fbx, .glb, .smd, .mdl veya bir eklentinin okuduğu bir model olabilir.</translation>
     </message>
     <message>
         <source>Source</source>
         <translation>Kaynak</translation>
     </message>
     <message>
-        <source>The character the motions are of, with its skeleton: .gr2, .fbx, .glb, .smd or .mdl</source>
-        <translation>Hareketlerin ait olduğu karakter, iskeletiyle: .gr2, .fbx, .glb, .smd veya .mdl</translation>
+        <source>The character the motions are of, with its skeleton: .fbx, .glb, .smd, .mdl or a plugin model</source>
+        <translation>Hareketlerin ait olduğu karakter, iskeletiyle: .fbx, .glb, .smd, .mdl veya bir eklenti modeli</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -3905,12 +3909,12 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Karakteri seç</translation>
     </message>
     <message>
-        <source>Models (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</source>
-        <translation>Modeller (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;Tüm dosyalar (*.*)</translation>
+        <source>Models (%1);;All files (*.*)</source>
+        <translation>Modeller (%1);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
-        <source>Motions (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</source>
-        <translation>Hareketler (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;Tüm dosyalar (*.*)</translation>
+        <source>Motions (%1);;All files (*.*)</source>
+        <translation>Hareketler (%1);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
         <source>Give the character and the QC of the reference model.</source>

@@ -7,6 +7,7 @@
 #include "utils/FileIO.h"
 #include <iostream>
 #include <fstream>
+#include <atomic>
 #include <mutex>
 #include <chrono>
 #include <ctime>
@@ -33,6 +34,7 @@ namespace VortigauntLog
 {
     static std::string g_logFilePath;
     static std::mutex g_logMutex;
+    static std::atomic<Forward> g_forward{ nullptr };
 
 #ifdef QT_CORE_LIB
     static QList<QPointer<QPlainTextEdit>> g_logWidgets;
@@ -345,6 +347,12 @@ namespace VortigauntLog
     void LogInternal(const std::string& msg, bool debugOnly)
 #endif
     {
+        if (const Forward forward = g_forward.load())
+        {
+            forward(msg, debugOnly);
+            return;
+        }
+
         std::string processedMsg = msg;
         bool isDebug = debugOnly;
 
@@ -384,6 +392,11 @@ namespace VortigauntLog
             }
         }
 #endif
+    }
+
+    void setForward(Forward forward)
+    {
+        g_forward.store(forward);
     }
 
     void Vortigaunt_Printf(const std::string& message) {

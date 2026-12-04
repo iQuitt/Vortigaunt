@@ -33,10 +33,10 @@ struct QcSequence
 RetargetResult Retarget(const std::string& sourceRest, const std::string& sourceMotion, const std::string& targetRest, const std::string& outPath,
                         int fps = 30);
 
-// the rest skeleton of a .smd, .gr2, .fbx, .glb or .mdl as an SMD, converted in workFolder; empty on error
+// the rest skeleton of a .smd, .fbx, .glb, .mdl or a plugin model as an SMD, converted in workFolder; empty on error
 std::string SourceSkeleton(const std::string& path, const std::string& workFolder, std::string& error);
 
-// a file's motions as SMDs: a .smd itself, a .gr2 motion of the character, every animation of a .fbx, .glb or .mdl
+// a file's motions as SMDs: a .smd itself, a plugin-format motion of the character, every animation of a .fbx, .glb or .mdl
 std::vector<QcSequence> SourceMotions(const std::string& path, const std::string& character, const std::string& workFolder, std::string& error);
 
 // adds or replaces "$sequence <name>" in the QC, with an optional activity and weight

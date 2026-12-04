@@ -100,6 +100,37 @@ get_target_property(VORTIGAUNT_TOOL_DIR VortigauntTool BINARY_DIR)
 set_target_properties(studiomdl PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${VORTIGAUNT_TOOL_DIR}")
 add_dependencies(VortigauntTool studiomdl)
 
+# Plugins: every folder of plugins/ with a CMakeLists.txt, each built into <program>/plugins/<name>/<name>.dll.
+# A plugin's folder can live in another repository; Vortigaunt only needs src/plugin/VortigauntPlugin.h.
+option(VORTIGAUNT_PLUGINS "Build the plugins found in plugins/" ON)
+set(VORTIGAUNT_PLUGIN_OUTPUT_DIR "${VORTIGAUNT_TOOL_DIR}/plugins")
+# vortigaunt_add_plugin(<name> <sources>...): a plugin library named and placed as the program looks for it
+function(vortigaunt_add_plugin name)
+    add_library(${name} MODULE ${ARGN})
+    target_include_directories(${name} PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    set_target_properties(${name} PROPERTIES
+        PREFIX ""
+        OUTPUT_NAME "${name}"
+        DEBUG_POSTFIX ""
+        LIBRARY_OUTPUT_DIRECTORY "${VORTIGAUNT_PLUGIN_OUTPUT_DIR}/${name}"
+        RUNTIME_OUTPUT_DIRECTORY "${VORTIGAUNT_PLUGIN_OUTPUT_DIR}/${name}"
+        FOLDER "Plugins"
+    )
+    install(TARGETS ${name} LIBRARY DESTINATION "plugins/${name}" RUNTIME DESTINATION "plugins/${name}")
+    add_dependencies(VortigauntTool ${name})
+    if(TARGET VortigauntTool_gui)
+        add_dependencies(VortigauntTool_gui ${name})
+    endif()
+endfunction()
+if(VORTIGAUNT_PLUGINS)
+    file(GLOB VORTIGAUNT_PLUGIN_FOLDERS LIST_DIRECTORIES true "${CMAKE_CURRENT_SOURCE_DIR}/plugins/*")
+    foreach(folder ${VORTIGAUNT_PLUGIN_FOLDERS})
+        if(IS_DIRECTORY "${folder}" AND EXISTS "${folder}/CMakeLists.txt")
+            add_subdirectory("${folder}")
+        endif()
+    endforeach()
+endif()
+
 option(VORTIGAUNT_TESTS "Build the regression tests (ctest)" ON)
 if(VORTIGAUNT_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
     enable_testing()

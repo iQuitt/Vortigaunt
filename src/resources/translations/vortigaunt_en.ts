@@ -4,6 +4,10 @@
 <context>
     <name>AboutDialog</name>
     <message>
+        <source>Plugins</source>
+        <translation>Plugins</translation>
+    </message>
+    <message>
         <source>About Vortigaunt</source>
         <translation>About Vortigaunt</translation>
     </message>
@@ -1462,8 +1466,8 @@ viewer</translation>
         <translation>Ignore animations</translation>
     </message>
     <message>
-        <source>GR2 Animation Files</source>
-        <translation>GR2 Animation Files</translation>
+        <source>Animation Files</source>
+        <translation>Animation Files</translation>
     </message>
     <message>
         <source>Browse Animation Files...</source>
@@ -1682,8 +1686,8 @@ Drag and drop animation files here or use the browse button.</source>
 Drag and drop animation files here or use the browse button.</translation>
     </message>
     <message>
-        <source>Mirror UV Y-axis for GR2 to SMD conversion (fixes texture orientation)</source>
-        <translation>Mirror UV Y-axis for GR2 to SMD conversion (fixes texture orientation)</translation>
+        <source>Mirror UV Y-axis when converting to SMD (fixes texture orientation)</source>
+        <translation>Mirror UV Y-axis when converting to SMD (fixes texture orientation)</translation>
     </message>
     <message>
         <source>Write QC</source>
@@ -1710,8 +1714,8 @@ Drag and drop animation files here or use the browse button.</translation>
         <translation>Select Animation Files</translation>
     </message>
     <message>
-        <source>Animation files (*.smd *.gr2);;All files (*.*)</source>
-        <translation>Animation files (*.smd *.gr2);;All files (*.*)</translation>
+        <source>Animation files (%1);;All files (*.*)</source>
+        <translation>Animation files (%1);;All files (*.*)</translation>
     </message>
     <message>
         <source>Drop files or folders here
@@ -1730,8 +1734,8 @@ The operation is picked from the file type.</translation>
         <translation>LTB to SMD</translation>
     </message>
     <message>
-        <source>GR2 to SMD</source>
-        <translation>GR2 to SMD</translation>
+        <source>Plugin model to SMD</source>
+        <translation>Plugin model to SMD</translation>
     </message>
     <message>
         <source>FBX/GLB/OBJ to SMD</source>
@@ -2041,8 +2045,8 @@ model</translation>
         <translation>Drop files or folders here</translation>
     </message>
     <message>
-        <source>Models: LTB, GR2, FBX, GLB, OBJ and GTA DFF to SMD</source>
-        <translation>Models: LTB, GR2, FBX, GLB, OBJ and GTA DFF to SMD</translation>
+        <source>Models: LTB, FBX, GLB, OBJ, GTA DFF and plugin formats to SMD</source>
+        <translation>Models: LTB, FBX, GLB, OBJ, GTA DFF and plugin formats to SMD</translation>
     </message>
     <message>
         <source>Weapons: v_ models to p_ and w_ models</source>
@@ -3818,16 +3822,16 @@ size) so the effect usually fits one .mdl.</translation>
         <translation>Animation Retargeting</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .gr2, .fbx, .glb, .smd or .mdl.</source>
-        <translation>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .gr2, .fbx, .glb, .smd or .mdl.</translation>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
+        <translation>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</translation>
     </message>
     <message>
         <source>Source</source>
         <translation>Source</translation>
     </message>
     <message>
-        <source>The character the motions are of, with its skeleton: .gr2, .fbx, .glb, .smd or .mdl</source>
-        <translation>The character the motions are of, with its skeleton: .gr2, .fbx, .glb, .smd or .mdl</translation>
+        <source>The character the motions are of, with its skeleton: .fbx, .glb, .smd, .mdl or a plugin model</source>
+        <translation>The character the motions are of, with its skeleton: .fbx, .glb, .smd, .mdl or a plugin model</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -3906,12 +3910,12 @@ size) so the effect usually fits one .mdl.</translation>
         <translation>Select the character</translation>
     </message>
     <message>
-        <source>Models (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</source>
-        <translation>Models (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</translation>
+        <source>Models (%1);;All files (*.*)</source>
+        <translation>Models (%1);;All files (*.*)</translation>
     </message>
     <message>
-        <source>Motions (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</source>
-        <translation>Motions (*.gr2 *.fbx *.glb *.gltf *.smd *.mdl);;All files (*.*)</translation>
+        <source>Motions (%1);;All files (*.*)</source>
+        <translation>Motions (%1);;All files (*.*)</translation>
     </message>
     <message>
         <source>Give the character and the QC of the reference model.</source>
