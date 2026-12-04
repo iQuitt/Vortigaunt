@@ -34,6 +34,7 @@
 
 #include <cctype>
 #include <cmath>
+#include <cstdlib>
 
 namespace {
 
@@ -108,6 +109,9 @@ const QColor kGroupColours[8] = { QColor(255, 255, 255), QColor(255, 80, 80), QC
 constexpr float kNormalLength = 2.0f;
 constexpr float kGroundCell = 32.0f;
 constexpr float kFreeStep = 8.0f;  // free camera step per key
+constexpr float kFlashLife = 0.05f;  // seconds; the game shows one for a frame
+constexpr float kShellLife = 1.5f;
+constexpr float kGravity = 800.0f;   // sv_gravity
 
 QVector3D toQt(const aiVector3D& v)
 {
@@ -402,6 +406,8 @@ void StudioModelView::clearModels()
         doneCurrent();
     }
     m_models.clear();
+    m_flashes.clear();
+    m_shells.clear();
     redraw();
 }
 
@@ -414,6 +420,7 @@ void StudioModelView::replaceModel(int index, std::shared_ptr<const StudioModel>
     // rebuild meshes and textures
     shown.arranged = false;
     shown.textured = false;
+    shown.animatedBounds = -1;
     redraw();
 }
 
@@ -1035,12 +1042,162 @@ void StudioModelView::drawGuidelines()
     painter.drawLine(QPointF(frame.left(), frame.center().y()), QPointF(frame.right(), frame.center().y()));
 }
 
+void StudioModelView::addFlash(int attachment, const QImage& picture, float scale)
+{
+    if (m_models.empty() || picture.isNull()) return;
+    Flash flash;
+    flash.attachment = attachment;
+    flash.size = static_cast<float>(std::max(picture.width(), picture.height())) * scale;
+    flash.born = m_time;
+    flash.roll = static_cast<float>(std::rand() % 360);
+    flash.picture = picture;
+    m_flashes.push_back(std::move(flash));
+    redraw();
+}
+
+void StudioModelView::ejectShell(int attachment, std::shared_ptr<const StudioModel> shell)
+{
+    if (m_models.empty()) return;
+    const Model& model = m_models.front();
+    const StudioModel& data = *model.data;
+    if (attachment < 0 || attachment >= static_cast<int>(data.attachments.size())) return;
+    const StudioAttachment& at = data.attachments[attachment];
+    if (at.bone < 0 || at.bone >= static_cast<int>(model.bones.size())) return;
+    if (shell != m_shellModel.data)
+    {
+        if (m_glReady && makeCurrent())
+        {
+            release(m_shellModel);
+            doneCurrent();
+        }
+        m_shellModel = Model();
+        m_shellModel.data = std::move(shell);
+    }
+    auto random = [](float low, float high) { return low + (high - low) * static_cast<float>(std::rand()) / RAND_MAX; };
+    // to the model's right and up, as the games throw them
+    const aiMatrix3x3 turn(model.placement);
+    const aiVector3D velocity = turn * aiVector3D(random(20.0f, 30.0f), -random(50.0f, 70.0f), random(100.0f, 150.0f));
+    Shell thrown;
+    thrown.from = toQt(model.bones[at.bone] * at.origin);
+    thrown.velocity = toQt(velocity);
+    thrown.axis = QVector3D(random(-1.0f, 1.0f), random(-1.0f, 1.0f), random(0.2f, 1.0f)).normalized();
+    thrown.spin = random(500.0f, 900.0f);
+    thrown.born = m_time;
+    m_shells.push_back(thrown);
+    redraw();
+}
+
+void StudioModelView::clearEffects()
+{
+    m_flashes.clear();
+    m_shells.clear();
+    redraw();
+}
+
+void StudioModelView::drawEffects()
+{
+    // gone once old, or when the time went back
+    auto over = [this](float born, float life) { return m_time < born || m_time > born + life; };
+    m_flashes.erase(std::remove_if(m_flashes.begin(), m_flashes.end(), [&](const Flash& f) { return over(f.born, kFlashLife) || !m_display.muzzleFlashes; }), m_flashes.end());
+    m_shells.erase(std::remove_if(m_shells.begin(), m_shells.end(), [&](const Shell& s) { return over(s.born, kShellLife) || !m_display.shells; }), m_shells.end());
+    if (m_models.empty() || (m_flashes.empty() && m_shells.empty())) return;
+    const Model& model = m_models.front();
+    const StudioModel& data = *model.data;
+
+    std::vector<float> outlines;
+    for (const Shell& shell : m_shells)
+    {
+        const float age = m_time - shell.born;
+        const QVector3D at = shell.from + shell.velocity * age + QVector3D(0.0f, 0.0f, -0.5f * kGravity * age * age);
+        QMatrix4x4 place;
+        place.translate(at);
+        place.rotate(shell.spin * age, shell.axis);
+        if (!m_shellModel.data || m_display.mode != Display::Textured)
+        {
+            // brass case, about the size of a rifle's
+            std::vector<float> box;
+            aiMatrix4x4 through;
+            for (int r = 0; r < 4; ++r)
+                for (int c = 0; c < 4; ++c) through[r][c] = place(r, c);
+            addBox(box, aiVector3D(-0.3f, -0.3f, -1.0f), aiVector3D(0.3f, 0.3f, 1.0f), through);
+            outlines.insert(outlines.end(), box.begin(), box.end());
+            continue;
+        }
+        Model& drawn = m_shellModel;
+        if (!drawn.uploaded) upload(drawn);
+        if (!drawn.textured) uploadTextures(drawn);
+        if (!drawn.arranged) arrange(drawn);
+        const std::vector<aiMatrix4x4> rest = drawn.data->BoneTransforms(-1, 0);
+        drawn.bones.resize(rest.size());
+        aiMatrix4x4 through;
+        for (int r = 0; r < 4; ++r)
+            for (int c = 0; c < 4; ++c) through[r][c] = place(r, c);
+        for (size_t i = 0; i < rest.size(); ++i) drawn.bones[i] = through * rest[i];
+        std::vector<float> vertices;
+        buildVertices(drawn, vertices);
+        glBindBuffer(GL_ARRAY_BUFFER, drawn.vbo);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(vertices.size() * sizeof(float)), vertices.data(), GL_STREAM_DRAW);
+        drawModel(drawn, false);
+    }
+    if (!outlines.empty()) drawLines(outlines, QColor(220, 170, 60), GL_LINES);
+
+    if (m_flashes.empty()) return;
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE);
+    glDepthMask(GL_FALSE);
+    glDisable(GL_CULL_FACE);
+    m_program->setUniformValue("mode", 2);
+    m_program->setUniformValue("opacity", 1.0f);
+    for (const Flash& flash : m_flashes)
+    {
+        if (flash.attachment < 0 || flash.attachment >= static_cast<int>(data.attachments.size())) continue;
+        const StudioAttachment& attachment = data.attachments[flash.attachment];
+        if (attachment.bone < 0 || attachment.bone >= static_cast<int>(model.bones.size())) continue;
+        const QVector3D middle = toQt(model.bones[attachment.bone] * attachment.origin);
+        unsigned int texture = 0;
+        for (const auto& [key, made] : m_flashTextures)
+            if (key == flash.picture.cacheKey()) texture = made;
+        if (!texture)
+        {
+            const QImage rgba = flash.picture.convertToFormat(QImage::Format_RGBA8888);
+            glGenTextures(1, &texture);
+            glBindTexture(GL_TEXTURE_2D, texture);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, rgba.width(), rgba.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.constBits());
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            m_flashTextures.emplace_back(flash.picture.cacheKey(), texture);
+        }
+        const float half = flash.size * 0.5f, roll = qDegreesToRadians(flash.roll);
+        const QVector3D right = (m_cameraRight * std::cos(roll) + m_cameraUp * std::sin(roll)) * half;
+        const QVector3D up = (m_cameraUp * std::cos(roll) - m_cameraRight * std::sin(roll)) * half;
+        const QVector3D corner[4] = { middle - right - up, middle + right - up, middle + right + up, middle - right + up };
+        const float uv[4][2] = { { 0, 1 }, { 1, 1 }, { 1, 0 }, { 0, 0 } };
+        std::vector<float> quad;
+        for (int k : { 0, 1, 2, 0, 2, 3 })
+            quad.insert(quad.end(), { corner[k].x(), corner[k].y(), corner[k].z(), 0.0f, 0.0f, 1.0f, uv[k][0], uv[k][1] });
+        bindGuideBuffer();
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad.size() * sizeof(float)), quad.data(), GL_STREAM_DRAW);
+        glBindTexture(GL_TEXTURE_2D, texture);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glBindVertexArray(0);
+    }
+    m_program->setUniformValue("opacity", m_display.opacity);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    if (m_display.backfaceCulling) glEnable(GL_CULL_FACE);
+}
+
 void StudioModelView::releaseAll()
 {
     if (!m_glReady)
         return;
     for (Model& model : m_models)
         release(model);
+    release(m_shellModel);
+    for (const auto& [key, texture] : m_flashTextures) glDeleteTextures(1, &texture);
+    m_flashTextures.clear();
     if (m_guideVbo)
         glDeleteBuffers(1, &m_guideVbo);
     if (m_guideVao)
@@ -1194,6 +1351,17 @@ void StudioModelView::drawOverlays()
             std::vector<float> box;
             addBox(box, data.clipMin, data.clipMax, model.placement);
             drawLines(box, QColor(255, 60, 200), GL_LINES);
+        }
+        if (d.animatedBounds)
+        {
+            Model& found = m_models[index];
+            if (found.animatedBounds < 0) found.animatedBounds = data.AnimatedBounds(found.animatedLow, found.animatedHigh) ? 1 : 0;
+            if (found.animatedBounds == 1)
+            {
+                std::vector<float> box;
+                addBox(box, found.animatedLow, found.animatedHigh, model.placement);
+                drawLines(box, QColor(120, 255, 200), GL_LINES);
+            }
         }
         for (size_t i = 0; i < data.hitboxes.size(); ++i)
         {
@@ -1351,6 +1519,8 @@ void StudioModelView::setViewPlace(const ViewPlace& place)
     m_distance = place.distance;
     m_yaw = place.yaw;
     m_pitch = place.pitch;
+    // a place given wins over a fit still to come
+    m_fitPending = false;
     redraw();
 }
 
@@ -1597,6 +1767,8 @@ void StudioModelView::paintGL()
     m_program->bind();
     m_viewProjection = projection * view * mirror;
     m_eye = eye;
+    m_cameraRight = view.row(0).toVector3D();
+    m_cameraUp = view.row(1).toVector3D();
     m_program->setUniformValue("viewProjection", m_viewProjection);
     m_program->setUniformValue("tex", 0);
     m_program->setUniformValue("lightDirection", QVector3D(-0.4f, 0.3f, -1.0f).normalized());
@@ -1655,6 +1827,7 @@ void StudioModelView::paintGL()
         drawModel(model, true);
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
+    drawEffects();
     if (m_display.wireframeOverlay)
     {
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);

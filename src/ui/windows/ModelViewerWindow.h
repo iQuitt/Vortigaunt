@@ -5,6 +5,8 @@
 
 #include "ui/widgets/StudioModelView.h"
 
+#include <QElapsedTimer>
+#include <QHash>
 #include <QMainWindow>
 
 #include <assimp/vector3.h>
@@ -14,6 +16,7 @@
 #include <vector>
 
 class QCheckBox;
+struct StudioEvent;
 class QAction;
 class QComboBox;
 class QGroupBox;
@@ -48,13 +51,31 @@ public:
     ~ModelViewerWindow() override;
 
     // opens a model in a new tab, or switches to its tab
-    bool load(const QString& path);
+    // an MDL, a QC or an SMD; joined SMD files go into the same model, references as body parts, animations as sequences
+    bool load(const QString& path, const QStringList& joined = {});
+    // SMD files as one model, the references first
+    bool loadSmds(const QStringList& paths);
+    // SMD files joined to the shown SMD or QC model; its undo history is cleared, as its parts change
+    bool addSmds(const QStringList& paths);
+    // compiles the shown SMD or QC model with studiomdl, in the background; an SMD model asks where the .mdl goes unless given.
+    // the compiled model opens in a tab of its own
+    bool compileModel(const QString& modelPath = QString());
+    bool isCompiling() const { return m_compiling; }
+
+signals:
+    void compiled(bool ok, const QString& modelPath);
+
+public:
     // saves the shown model to path, which becomes its file
     bool saveAs(const QString& path);
     // asks about unsaved models; false if the user cancels
     bool closeAll();
     // finds an event's sound file in the game's sound folders
     static QString findSound(const QString& modelPath, const QString& sound);
+    // a file of the model's game, such as sprites/muzzleflash1.spr, searched as sounds are
+    static QString findGameFile(const QString& modelPath, const QString& relative);
+    // the attachment of a muzzle flash event, or -1
+    static int muzzleFlashAttachment(int event);
     // sound event ids played, as in Half-Life and Opposing Force
     static bool isSoundEvent(int event);
     // image to an 8-bit texture, quantized to 256 colours
@@ -135,6 +156,10 @@ private:
     // plays the sounds of events just passed
     void playEvents();
     void playSound(const QString& sound);
+    // the mouth controllers follow the loudness of a sound just started
+    void startMouth(const QString& file);
+    void moveMouth();
+    void stopMouth();
     QWidget* buildTimeline();
     void buildMenus();
 
@@ -175,12 +200,22 @@ private:
     void applyCameraPlace();
     void stepFrames(int frames);
     void centerOn(float yaw, float pitch);
+    // camera as clipboard text, to view another model from the same place
+    void copyCamera();
+    bool pasteCamera();
+    // the current model's bones, sequences and so on without a name get one, as an undo step
+    void nameUnnamed();
+    // textures of an SMD or QC model from its folders, or a grey checker
+    static void fillPreviewTextures(StudioModel& model);
+    // mdl and qc files open each on their own, SMD files together; dropped SMD files join a shown SMD or QC model
+    void openPaths(const QStringList& paths, bool joinShown);
     void refresh();
     void openFiles();
     void saveScreenshot();
     void dumpInfo();
     // texture, UV map or both, scaled
-    QImage textureView(int texture, double scale, bool picture, bool lines);
+    // wrap: UVs outside the texture repeat inside it, as the renderer tiles them; solid: opaque one pixel lines
+    QImage textureView(int texture, double scale, bool picture, bool lines, bool wrap = false, bool solid = false);
     void exportTexture();
     void exportAllTextures();
     void exportUvMap();
@@ -206,6 +241,9 @@ private:
     QSplitter* m_viewSplit = nullptr;
     QTimer* m_layoutSave = nullptr;
     void saveLayout();
+    // display, ground, background and UV check boxes kept between sessions
+    std::vector<QCheckBox*> rememberedChecks() const;
+    void restoreDisplay();
     // whole names on the panel tabs: tight tabs, and arrows rather than "..." when still too long
     void fitPanelTabs();
     QStyle* m_tabStyle = nullptr;
@@ -267,6 +305,16 @@ private:
     QAction* m_firstPersonViewModels = nullptr;
     int m_soundSequence = -1;
     float m_soundFrame = -1.0f;  // sequence position at the last sound check
+    QAction* m_moveMouth = nullptr;
+    QAction* m_compileAction = nullptr;
+    bool m_compiling = false;
+    // muzzle flash sprite frames and shell models by game file; empty when missing
+    QHash<QString, std::vector<QImage>> m_flashPictures;
+    QHash<QString, std::shared_ptr<const StudioModel>> m_shellModels;
+    void fireEffects(const StudioEvent& event);
+    std::vector<float> m_mouthLevels;
+    std::vector<float> m_mouthRest;  // controller values before the sound
+    QElapsedTimer m_mouthClock;
 
     QComboBox* m_modeCombo = nullptr;
     QSlider* m_opacitySlider = nullptr;

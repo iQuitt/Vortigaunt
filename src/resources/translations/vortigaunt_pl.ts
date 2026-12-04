@@ -3221,8 +3221,8 @@ model</translation>
         <translation>Otwórz model</translation>
     </message>
     <message>
-        <source>Studio models (*.mdl);;All files (*.*)</source>
-        <translation>Modele Studio (*.mdl);;Wszystkie pliki (*.*)</translation>
+        <source>Studio models (*.mdl *.qc *.smd);;All files (*.*)</source>
+        <translation>Modele Studio (*.mdl *.qc *.smd);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
         <source>Save screenshot</source>
@@ -3307,6 +3307,126 @@ model</translation>
     <message>
         <source>Sequence %1 already has this name.</source>
         <translation>Sekwencja %1 ma już tę nazwę.</translation>
+    </message>
+    <message>
+        <source>Copy Camera</source>
+        <translation>Kopiuj kamerę</translation>
+    </message>
+    <message>
+        <source>Paste Camera</source>
+        <translation>Wklej kamerę</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopiuj</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Wklej</translation>
+    </message>
+    <message>
+        <source>Copy this camera, to paste it into another model&apos;s viewer</source>
+        <translation>Skopiuj tę kamerę, aby wkleić ją w podglądzie innego modelu</translation>
+    </message>
+    <message>
+        <source>Use a copied camera</source>
+        <translation>Użyj skopiowanej kamery</translation>
+    </message>
+    <message>
+        <source>Show Animated Bounds</source>
+        <translation>Pokaż granice animacji</translation>
+    </message>
+    <message>
+        <source>The box every vertex stays in, over every frame of every sequence</source>
+        <translation>Prostopadłościan, w którym mieszczą się wszystkie wierzchołki w każdej klatce każdej sekwencji</translation>
+    </message>
+    <message>
+        <source>Show Muzzle Flashes</source>
+        <translation>Pokaż błyski wystrzału</translation>
+    </message>
+    <message>
+        <source>Muzzle flash events (5001, 5011, 5021, 5031) show the game&apos;s muzzle flash sprite at their attachment</source>
+        <translation>Zdarzenia błysku wystrzału (5001, 5011, 5021, 5031) pokazują sprite błysku z gry w ich attachmencie</translation>
+    </message>
+    <message>
+        <source>Show Shell Ejection</source>
+        <translation>Pokaż wyrzucanie łusek</translation>
+    </message>
+    <message>
+        <source>As a view model fires, a shell is thrown from its second attachment</source>
+        <translation>Gdy model widoku strzela, z jego drugiego attachmentu wylatuje łuska</translation>
+    </message>
+    <message>
+        <source>Name Unnamed Parts</source>
+        <translation>Nazwij nienazwane części</translation>
+    </message>
+    <message>
+        <source>Gives bones, sequences, textures, body parts and submodels without a name a made-up one</source>
+        <translation>Nadaje wymyśloną nazwę kościom, sekwencjom, teksturom, częściom ciała i submodelom bez nazwy</translation>
+    </message>
+    <message>
+        <source>Unnamed parts</source>
+        <translation>Nienazwane części</translation>
+    </message>
+    <message>
+        <source>%1 has %2 bones, sequences, textures or body parts without a name. Give them made-up names?</source>
+        <translation>%1 ma %2 kości, sekwencji, tekstur lub części ciała bez nazwy. Nadać im wymyślone nazwy?</translation>
+    </message>
+    <message>
+        <source>Move Mouth With Sounds</source>
+        <translation>Poruszaj ustami z dźwiękami</translation>
+    </message>
+    <message>
+        <source>A playing sound opens the model&apos;s mouth controller as loud as it is</source>
+        <translation>Odtwarzany dźwięk otwiera kontroler ust modelu zależnie od głośności</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Rozmiar</translation>
+    </message>
+    <message>
+        <source>Wrap UVs outside the texture back inside</source>
+        <translation>Zawiń UV spoza tekstury z powrotem do środka</translation>
+    </message>
+    <message>
+        <source>Parts mapped past the texture&apos;s edge are drawn where the game shows them, as the texture repeats</source>
+        <translation>Części zmapowane poza krawędź tekstury są rysowane tam, gdzie pokazuje je gra, bo tekstura się powtarza</translation>
+    </message>
+    <message>
+        <source>Draw the texture under the lines</source>
+        <translation>Rysuj teksturę pod liniami</translation>
+    </message>
+    <message>
+        <source>Add SMD To This Model...</source>
+        <translation>Dodaj SMD do tego modelu...</translation>
+    </message>
+    <message>
+        <source>Add SMD To This Model</source>
+        <translation>Dodaj SMD do tego modelu</translation>
+    </message>
+    <message>
+        <source>SMD files (*.smd)</source>
+        <translation>Pliki SMD (*.smd)</translation>
+    </message>
+    <message>
+        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
+        <translation>Referencyjny SMD staje się częścią ciała pokazanego modelu SMD lub QC, a SMD animacji sekwencją</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Kompiluj</translation>
+    </message>
+    <message>
+        <source>Compile Model...</source>
+        <translation>Kompiluj model...</translation>
+    </message>
+    <message>
+        <source>Compile Model</source>
+        <translation>Kompiluj model</translation>
+    </message>
+    <message>
+        <source>Compiles the shown SMD or QC model with studiomdl and opens the result</source>
+        <translation>Kompiluje pokazany model SMD lub QC za pomocą studiomdl i otwiera wynik</translation>
     </message>
 </context>
 <context>

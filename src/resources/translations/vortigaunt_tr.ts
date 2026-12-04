@@ -3219,8 +3219,8 @@ aç</translation>
         <translation>Model aç</translation>
     </message>
     <message>
-        <source>Studio models (*.mdl);;All files (*.*)</source>
-        <translation>Studio modelleri (*.mdl);;Tüm dosyalar (*.*)</translation>
+        <source>Studio models (*.mdl *.qc *.smd);;All files (*.*)</source>
+        <translation>Studio modelleri (*.mdl *.qc *.smd);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
         <source>Save screenshot</source>
@@ -3305,6 +3305,126 @@ aç</translation>
     <message>
         <source>Sequence %1 already has this name.</source>
         <translation>%1. sequence zaten bu adı taşıyor.</translation>
+    </message>
+    <message>
+        <source>Copy Camera</source>
+        <translation>Kamerayı Kopyala</translation>
+    </message>
+    <message>
+        <source>Paste Camera</source>
+        <translation>Kamerayı Yapıştır</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopyala</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Yapıştır</translation>
+    </message>
+    <message>
+        <source>Copy this camera, to paste it into another model&apos;s viewer</source>
+        <translation>Bu kamerayı başka bir modelin görüntüleyicisine yapıştırmak için kopyala</translation>
+    </message>
+    <message>
+        <source>Use a copied camera</source>
+        <translation>Kopyalanan kamerayı kullan</translation>
+    </message>
+    <message>
+        <source>Show Animated Bounds</source>
+        <translation>Animasyon Sınırlarını Göster</translation>
+    </message>
+    <message>
+        <source>The box every vertex stays in, over every frame of every sequence</source>
+        <translation>Her sequence&apos;ın her karesinde tüm vertexlerin içinde kaldığı kutu</translation>
+    </message>
+    <message>
+        <source>Show Muzzle Flashes</source>
+        <translation>Namlu Alevlerini Göster</translation>
+    </message>
+    <message>
+        <source>Muzzle flash events (5001, 5011, 5021, 5031) show the game&apos;s muzzle flash sprite at their attachment</source>
+        <translation>Namlu alevi olayları (5001, 5011, 5021, 5031) oyunun namlu alevi sprite&apos;ını kendi attachment&apos;larında gösterir</translation>
+    </message>
+    <message>
+        <source>Show Shell Ejection</source>
+        <translation>Kovan Atılmasını Göster</translation>
+    </message>
+    <message>
+        <source>As a view model fires, a shell is thrown from its second attachment</source>
+        <translation>Bir view model ateş ettiğinde ikinci attachment&apos;ından bir kovan fırlatılır</translation>
+    </message>
+    <message>
+        <source>Name Unnamed Parts</source>
+        <translation>İsimsiz Parçaları Adlandır</translation>
+    </message>
+    <message>
+        <source>Gives bones, sequences, textures, body parts and submodels without a name a made-up one</source>
+        <translation>İsmi olmayan bone, sequence, texture, body part ve submodellere uydurma bir isim verir</translation>
+    </message>
+    <message>
+        <source>Unnamed parts</source>
+        <translation>İsimsiz parçalar</translation>
+    </message>
+    <message>
+        <source>%1 has %2 bones, sequences, textures or body parts without a name. Give them made-up names?</source>
+        <translation>%1 içinde isimsiz %2 bone, sequence, texture veya body part var. Uydurma isimler verilsin mi?</translation>
+    </message>
+    <message>
+        <source>Move Mouth With Sounds</source>
+        <translation>Sesle Ağzı Oynat</translation>
+    </message>
+    <message>
+        <source>A playing sound opens the model&apos;s mouth controller as loud as it is</source>
+        <translation>Çalan ses, modelin ağız controller&apos;ını sesin yüksekliği kadar açar</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Boyut</translation>
+    </message>
+    <message>
+        <source>Wrap UVs outside the texture back inside</source>
+        <translation>Texture dışına taşan UV&apos;leri içeri sar</translation>
+    </message>
+    <message>
+        <source>Parts mapped past the texture&apos;s edge are drawn where the game shows them, as the texture repeats</source>
+        <translation>Texture kenarını aşan parçalar, texture tekrarlandığı için oyunda göründükleri yere çizilir</translation>
+    </message>
+    <message>
+        <source>Draw the texture under the lines</source>
+        <translation>Çizgilerin altına texture&apos;ı çiz</translation>
+    </message>
+    <message>
+        <source>Add SMD To This Model...</source>
+        <translation>SMD&apos;yi Bu Modele Ekle...</translation>
+    </message>
+    <message>
+        <source>Add SMD To This Model</source>
+        <translation>SMD&apos;yi Bu Modele Ekle</translation>
+    </message>
+    <message>
+        <source>SMD files (*.smd)</source>
+        <translation>SMD dosyaları (*.smd)</translation>
+    </message>
+    <message>
+        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
+        <translation>Reference SMD, açık SMD veya QC modelinin bir body part&apos;ı olur, animasyon SMD&apos;si ise bir sequence</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Derle</translation>
+    </message>
+    <message>
+        <source>Compile Model...</source>
+        <translation>Modeli Derle...</translation>
+    </message>
+    <message>
+        <source>Compile Model</source>
+        <translation>Modeli Derle</translation>
+    </message>
+    <message>
+        <source>Compiles the shown SMD or QC model with studiomdl and opens the result</source>
+        <translation>Açık SMD veya QC modelini studiomdl ile derler ve çıkan modeli açar</translation>
     </message>
 </context>
 <context>

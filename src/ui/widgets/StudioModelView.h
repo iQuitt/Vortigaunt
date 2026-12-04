@@ -99,6 +99,10 @@ public:
         bool backfaceCulling = true, wireframeOverlay = false;
         bool hitboxes = false, bones = false, attachments = false, eyePosition = false;
         bool boundingBox = false, clippingBox = false, normals = false, axes = false;
+        // box the vertices reach in every frame of every sequence
+        bool animatedBounds = false;
+        // fire events of the first model show a muzzle flash and throw a shell
+        bool muzzleFlashes = true, shells = true;
         bool ground = false, playerBox = false, crosshair = false;
         bool mirrorX = false, mirrorY = false, mirrorZ = false;
         // shadows on the ground; fixShadowZFighting lifts them slightly
@@ -141,6 +145,12 @@ public:
         float yaw = 0.0f;  // about Z, in radians
     };
     void setGuides(const std::vector<Guide>& guides);
+
+    // an additive picture facing the camera at an attachment of the first model, for a moment
+    void addFlash(int attachment, const QImage& picture, float scale);
+    // a shell thrown sideways from an attachment of the first model; a small box without a shell model
+    void ejectShell(int attachment, std::shared_ptr<const StudioModel> shell);
+    void clearEffects();
 
     // Blender-style X/Y/Z rotation rings, reported by turnedByHandle
     void setTurnHandles(bool shown);
@@ -211,6 +221,8 @@ private:
         unsigned int vao = 0;
         unsigned int vbo = 0;
         bool uploaded = false;
+        int animatedBounds = -1;  // unknown, none, found
+        aiVector3D animatedLow, animatedHigh;
     };
 
     void updateBones();
@@ -226,6 +238,7 @@ private:
     void releaseAll();
     void drawModel(Model& model, bool additivePass);
     void drawGuides();
+    void drawEffects();
     void bindGuideBuffer();
     // points: xyz each
     void drawLines(const std::vector<float>& points, const QColor& colour, unsigned int primitive);
@@ -244,6 +257,23 @@ private:
     void pickSurface(const QPointF& at);
 
     std::vector<Model> m_models;
+
+    struct Flash
+    {
+        int attachment = 0;  // followed while shown
+        float size = 0.0f, born = 0.0f, roll = 0.0f;
+        QImage picture;
+    };
+    struct Shell
+    {
+        QVector3D from, velocity, axis;
+        float born = 0.0f, spin = 0.0f;
+    };
+    std::vector<Flash> m_flashes;
+    std::vector<Shell> m_shells;
+    std::vector<std::pair<qint64, unsigned int>> m_flashTextures;  // by picture cache key
+    Model m_shellModel;
+    QVector3D m_cameraRight, m_cameraUp;
     std::vector<Guide> m_guides;
     unsigned int m_guideVao = 0;
     unsigned int m_guideVbo = 0;

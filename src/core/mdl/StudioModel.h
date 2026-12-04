@@ -125,10 +125,23 @@ struct StudioSequence
 constexpr int kStudioMaxVertices = 2048;  // per submodel, vertices and normals
 constexpr int kStudioMaxAttachments = 4;  // the engine uses only the first four
 
+class SmdParser;
+
 class StudioModel
 {
 public:
     bool Load(const std::string& path);
+    bool LoadSmd(const std::string& path);
+    // $body, $bodygroup, $sequence etc
+    bool LoadQc(const std::string& path);
+    bool AddSmd(const std::string& path, std::string& warning);
+    bool IsPreview() const { return m_groupFiles.empty(); }
+    // a preview read from a QC, which is compiled as it is
+    bool IsQcPreview() const { return IsPreview() && m_fromQc; }
+    bool WritePreviewQc(const std::string& qcPath, const std::string& modelPath, std::string& error, const std::string& textureFolder = ".") const;
+    // where the SMD and QC files were, to find textures in
+    const std::vector<std::string>& SourceFolders() const { return m_sourceFolders; }
+    static bool SmdHasTriangles(const std::string& path);
     const std::string& GetError() const { return m_error; }
     // writes the edits over the source file's layout; nameT.mdl and name01.mdl files go along
     bool Save(const std::string& path, std::string& error) const;
@@ -156,7 +169,13 @@ public:
     bool MakeDoubleSided(float thickness, bool rims, int texture, int& added, std::string& error);
 
     std::vector<aiMatrix4x4> BoneTransforms(int sequence, int frame, float blend = 0.0f) const;
-    
+    // box around every vertex of every submodel in every frame and blend of every sequence
+    bool AnimatedBounds(aiVector3D& low, aiVector3D& high) const;
+    // bones, sequences, textures, body parts and submodels without a name
+    int CountUnnamed() const;
+    // gives them made-up names no other part has; returns how many
+    int NameUnnamed();
+
 
     std::vector<aiMatrix4x4> LocalBoneTransforms(int sequence, int frame, float blend = 0.0f,
                                                  const std::vector<std::array<float, 6>>* adjust = nullptr, float between = 0.0f) const;
@@ -198,6 +217,18 @@ private:
     std::string m_error;
     std::string m_path;
     std::vector<SequenceData> m_sequenceData;
+    // per sequence, every frame's bone values, for a model read from an SMD
+    std::vector<std::vector<std::vector<std::array<float, 6>>>> m_looseFrames;
+    std::vector<std::string> m_sourceFolders;
+    // the SMD each body part and sequence came from; empty when none did
+    std::vector<std::string> m_bodyFiles, m_sequenceFiles;
+    bool m_fromQc = false;
+    // SMD bones to model bones by name, added when asked; returns how many were left out
+    int MergeSmdBones(const SmdParser& smd, std::vector<int>& toModel, bool addMissing);
+    void AddSmdSubModel(const SmdParser& smd, const std::vector<int>& toModel, StudioSubModel& sub);
+    // returns how many SMD bones the model has not
+    int AddSmdSequence(const SmdParser& smd, const std::string& sequenceName, float fps, bool loop);
+    void UpdatePreviewBounds();
     // source file and its animation files, shared between edit copies
     std::vector<std::shared_ptr<const std::vector<uint8_t>>> m_groupFiles;
     std::shared_ptr<const std::vector<uint8_t>> m_textureFile;  // nameT.mdl

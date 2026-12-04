@@ -3,6 +3,10 @@
 
 #include "ModelViewerWindow.h"
 
+#include "core/QCFile.h"
+#include "utils/Bmp.h"
+#include "ui/dialogs/SettingsDialog.h"
+#include "core/SpriteLoader.h"
 #include "core/VortigauntLog.h"
 #include "core/mdl/StudioModel.h"
 #include "core/mdl/StudioSimplify.h"
@@ -10,6 +14,7 @@
 #include "ui/widgets/UvMapEditor.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
@@ -46,12 +51,17 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <QDataStream>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QPen>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QProxyStyle>
 #include <QStyle>
 #include <QStyleFactory>
 #include <QTabBar>
+#include <QThread>
 #include <QTimer>
 #include <QUndoCommand>
 #include <QUndoGroup>
@@ -68,6 +78,7 @@ namespace
 constexpr int kPanelHeight = 200;
 constexpr int kLayoutVersion = 1;
 const char* const kLayoutKey = "ModelViewer/layout";
+const char* const kDisplayKey = "ModelViewer/display";
 constexpr quint32 kLayoutMagic = 0x564C4159;  // "VLAY": docks, split, window
 constexpr int kLayoutSaveMs = 1000;
 constexpr int kReduceDelayMs = 120;
@@ -89,6 +100,55 @@ const char* const kModelFlags[] = { QT_TRANSLATE_NOOP("ModelViewerWindow", "Rock
                                     QT_TRANSLATE_NOOP("ModelViewerWindow", "Orange Trail"),   QT_TRANSLATE_NOOP("ModelViewerWindow", "Purple Trail"),
                                     QT_TRANSLATE_NOOP("ModelViewerWindow", "No Shade Light"), QT_TRANSLATE_NOOP("ModelViewerWindow", "Hitbox Collision"),
                                     QT_TRANSLATE_NOOP("ModelViewerWindow", "Force Skylight") };
+
+constexpr int kMouthSteps = 100;  // loudness samples per second
+
+std::vector<float> mouthLevels(const QString& path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    const QByteArray bytes = file.readAll();
+    if (bytes.size() < 12 || !bytes.startsWith("RIFF") || bytes.mid(8, 4) != "WAVE") return {};
+    auto u16 = [&bytes](qsizetype at) { return static_cast<quint16>(static_cast<quint8>(bytes[at]) | static_cast<quint8>(bytes[at + 1]) << 8); };
+    auto u32 = [&u16](qsizetype at) { return static_cast<quint32>(u16(at)) | static_cast<quint32>(u16(at + 2)) << 16; };
+    int format = 0, channels = 0, rate = 0, bits = 0;
+    qsizetype data = -1, dataSize = 0;
+    for (qsizetype at = 12; at + 8 <= bytes.size();)
+    {
+        const QByteArray id = bytes.mid(at, 4);
+        const qsizetype size = static_cast<qsizetype>(u32(at + 4));
+        if (id == "fmt " && size >= 16 && at + 24 <= bytes.size())
+        {
+            format = u16(at + 8);
+            channels = u16(at + 10);
+            rate = static_cast<int>(u32(at + 12));
+            bits = u16(at + 22);
+        }
+        else if (id == "data")
+        {
+            data = at + 8;
+            dataSize = std::min(size, bytes.size() - data);
+        }
+        at += 8 + size + (size & 1);
+    }
+    if (format != 1 || channels < 1 || rate <= 0 || (bits != 8 && bits != 16) || data < 0) return {};
+    const int frameBytes = channels * bits / 8;
+    const qsizetype frames = dataSize / frameBytes;
+    const qsizetype step = std::max<qsizetype>(1, rate / kMouthSteps);
+    std::vector<float> levels;
+    for (qsizetype first = 0; first < frames; first += step)
+    {
+        double sum = 0.0;
+        const qsizetype last = std::min(frames, first + step);
+        for (qsizetype f = first; f < last; ++f)
+        {
+            const qsizetype at = data + f * frameBytes;
+            sum += bits == 8 ? std::abs(static_cast<quint8>(bytes[at]) - 128) : std::abs(static_cast<qint16>(u16(at))) / 256.0;
+        }
+        levels.push_back(static_cast<float>(std::min(1.0, sum / static_cast<double>(last - first) / 64.0)));
+    }
+    return levels;
+}
 
 void readOnly(QAbstractSpinBox* spin)
 {
@@ -215,8 +275,12 @@ QStringList modelPaths(const QMimeData* mime)
     QStringList paths;
     if (!mime->hasUrls()) return paths;
     for (const QUrl& url : mime->urls())
-        if (url.isLocalFile() && QFileInfo(url.toLocalFile()).suffix().compare(QLatin1String("mdl"), Qt::CaseInsensitive) == 0)
+    {
+        const QString suffix = QFileInfo(url.toLocalFile()).suffix();
+        if (url.isLocalFile() && (suffix.compare(QLatin1String("mdl"), Qt::CaseInsensitive) == 0 || suffix.compare(QLatin1String("smd"), Qt::CaseInsensitive) == 0 ||
+                                  suffix.compare(QLatin1String("qc"), Qt::CaseInsensitive) == 0))
             paths << url.toLocalFile();
+    }
     return paths;
 }
 }
@@ -373,8 +437,35 @@ ModelViewerWindow::~ModelViewerWindow()
 void ModelViewerWindow::saveLayout()
 {
     // only a layout that was loaded is written back
-    if (m_layoutRestored && !m_restoringLayout)
-        QSettings(QStringLiteral("Vortigaunt"), QStringLiteral("VortigauntTool")).setValue(QLatin1String(kLayoutKey), layoutState());
+    if (!m_layoutRestored || m_restoringLayout) return;
+    QSettings settings(QStringLiteral("Vortigaunt"), QStringLiteral("VortigauntTool"));
+    settings.setValue(QLatin1String(kLayoutKey), layoutState());
+    QString checks;
+    for (QCheckBox* box : rememberedChecks()) checks += box->isChecked() ? QLatin1Char('1') : QLatin1Char('0');
+    settings.setValue(QLatin1String(kDisplayKey), QVariantList{ checks, m_modeCombo->currentIndex(), m_opacitySlider->value(), m_aspectWidth->value(), m_aspectHeight->value() });
+}
+
+std::vector<QCheckBox*> ModelViewerWindow::rememberedChecks() const
+{
+    std::vector<QCheckBox*> boxes;
+    for (const auto& [box, member] : m_displayChecks) boxes.push_back(box);
+    for (QCheckBox* box : { m_showGround, m_mirrorGround, m_showBackground, m_showUv, m_overlayUv, m_smoothUv }) boxes.push_back(box);
+    return boxes;
+}
+
+void ModelViewerWindow::restoreDisplay()
+{
+    const QVariantList kept = QSettings(QStringLiteral("Vortigaunt"), QStringLiteral("VortigauntTool")).value(QLatin1String(kDisplayKey)).toList();
+    if (kept.size() != 5) return;
+    const QString checks = kept[0].toString();
+    const std::vector<QCheckBox*> boxes = rememberedChecks();
+    // a list from another version is skipped
+    if (checks.size() == static_cast<int>(boxes.size()))
+        for (size_t i = 0; i < boxes.size(); ++i) boxes[i]->setChecked(checks[static_cast<int>(i)] == QLatin1Char('1'));
+    m_modeCombo->setCurrentIndex(std::clamp(kept[1].toInt(), 0, m_modeCombo->count() - 1));
+    m_opacitySlider->setValue(kept[2].toInt());
+    m_aspectWidth->setValue(kept[3].toInt());
+    m_aspectHeight->setValue(kept[4].toInt());
 }
 
 QByteArray ModelViewerWindow::layoutState() const
@@ -452,6 +543,7 @@ void ModelViewerWindow::showEvent(QShowEvent* event)
     const QByteArray kept = QSettings(QStringLiteral("Vortigaunt"), QStringLiteral("VortigauntTool")).value(QLatin1String(kLayoutKey)).toByteArray();
     if (!kept.isEmpty())
         restoreLayout(kept);
+    restoreDisplay();
 }
 
 QDockWidget* ModelViewerWindow::addPanel(const char* title, QWidget* panel, QDockWidget* tabWith, bool fill)
@@ -642,6 +734,11 @@ void ModelViewerWindow::buildMenus()
 {
     QMenu* file = menuBar()->addMenu(tr("File"));
     file->addAction(tr("Load..."), QKeySequence::Open, this, &ModelViewerWindow::openFiles);
+    QAction* addSmd = file->addAction(tr("Add SMD To This Model..."), this, [this]() {
+        const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Add SMD To This Model"), QString(), tr("SMD files (*.smd)"));
+        if (!paths.isEmpty()) addSmds(paths);
+    });
+    addSmd->setToolTip(tr("A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence"));
     file->addAction(tr("Save"), QKeySequence::Save, this, &ModelViewerWindow::saveCurrent);
     file->addAction(tr("Save As..."), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S), this, &ModelViewerWindow::saveCurrentAs);
     file->addAction(tr("Close"), QKeySequence(Qt::CTRL | Qt::Key_W), this, [this]() {
@@ -663,6 +760,10 @@ void ModelViewerWindow::buildMenus()
     redo->setShortcut(QKeySequence::Redo);
     editMenu->addAction(undo);
     editMenu->addAction(redo);
+    editMenu->addSeparator();
+    QAction* nameUnnamed = editMenu->addAction(tr("Name Unnamed Parts"), this, &ModelViewerWindow::nameUnnamed);
+    nameUnnamed->setObjectName(QStringLiteral("nameUnnamed"));
+    nameUnnamed->setToolTip(tr("Gives bones, sequences, textures, body parts and submodels without a name a made-up one"));
 
     QMenu* menu = menuBar()->addMenu(tr("Asset"));
     m_panelMenu = menu->addMenu(tr("Dock Widgets"));
@@ -694,6 +795,8 @@ void ModelViewerWindow::buildMenus()
     menu->addAction(tr("Restore View"), this, [this]() {
         if (m_hasSavedPlace) m_view->setViewPlace(m_savedPlace);
     });
+    menu->addAction(tr("Copy Camera"), this, &ModelViewerWindow::copyCamera);
+    menu->addAction(tr("Paste Camera"), this, &ModelViewerWindow::pasteCamera);
     menu->addSeparator();
     m_firstPersonViewModels = menu->addAction(tr("First Person Camera For View Models"));
     m_firstPersonViewModels->setCheckable(true);
@@ -706,6 +809,101 @@ void ModelViewerWindow::buildMenus()
     m_playSounds->setObjectName(QStringLiteral("playSounds"));
     m_playSounds->setCheckable(true);
     m_playSounds->setChecked(true);
+    m_moveMouth = audio->addAction(tr("Move Mouth With Sounds"));
+    m_moveMouth->setObjectName(QStringLiteral("moveMouth"));
+    m_moveMouth->setToolTip(tr("A playing sound opens the model's mouth controller as loud as it is"));
+    m_moveMouth->setCheckable(true);
+    m_moveMouth->setChecked(true);
+    connect(m_moveMouth, &QAction::toggled, this, [this](bool on) {
+        if (!on) stopMouth();
+    });
+
+    QMenu* compile = menuBar()->addMenu(tr("Compile"));
+    m_compileAction = compile->addAction(tr("Compile Model..."), this, [this]() { compileModel(); });
+    m_compileAction->setObjectName(QStringLiteral("compileModel"));
+    m_compileAction->setToolTip(tr("Compiles the shown SMD or QC model with studiomdl and opens the result"));
+    // only an SMD or QC model is compiled, one at a time
+    connect(compile, &QMenu::aboutToShow, this, [this]() {
+        const Asset* shown = asset();
+        m_compileAction->setEnabled(!m_compiling && shown && shown->model->IsPreview());
+    });
+}
+
+bool ModelViewerWindow::compileModel(const QString& modelPath)
+{
+    const Asset* shown = asset();
+    if (m_compiling || !shown || !shown->model->IsPreview())
+    {
+        if (shown && !shown->model->IsPreview()) VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Only a model opened from SMD or QC files is compiled"));
+        return false;
+    }
+    const QString studiomdl = SettingsDialog::getStudioMdlPath();
+    if (studiomdl.isEmpty() || !QFileInfo(studiomdl).isFile())
+    {
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: studiomdl was not found. Set its location in Settings."));
+        return false;
+    }
+    QString qc;
+    if (shown->model->IsQcPreview())
+    {
+        qc = shown->path;
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3%1 is compiled as it is on disk; changes made in the viewer are not in it").arg(QFileInfo(qc).fileName()));
+    }
+    else
+    {
+        const QFileInfo first(shown->path);
+        QString target = modelPath;
+        if (target.isEmpty())
+            target = QFileDialog::getSaveFileName(this, tr("Compile Model"), first.dir().filePath(first.completeBaseName() + QStringLiteral(".mdl")), tr("Studio models (*.mdl)"));
+        if (target.isEmpty()) return false;
+        target = QFileInfo(target).absoluteFilePath();
+        qc = first.dir().filePath(QFileInfo(target).completeBaseName() + QStringLiteral("_compile.qc"));
+        const QString textures = QFileInfo(target).completeBaseName() + QStringLiteral("_textures");
+        first.dir().mkpath(textures);
+        QStringList missing;
+        for (const StudioTexture& texture : shown->model->textures)
+        {
+            bool found = false;
+            for (const std::string& folder : shown->model->SourceFolders())
+                found = found || QFileInfo::exists(QDir(QString::fromStdString(folder)).filePath(QString::fromStdString(texture.name)));
+            if (!found) missing << QString::fromStdString(texture.name);
+            const QString file = first.dir().filePath(textures + QLatin1Char('/') + QString::fromStdString(texture.name));
+            if (texture.palette.size() < 768 || texture.pixels.size() < static_cast<size_t>(texture.width) * texture.height ||
+                !BMP::writeIndexed8Rgb(file.toStdString(), texture.width, texture.height, texture.palette.data(), texture.pixels.data()))
+                VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Could not write %1").arg(QDir::toNativeSeparators(file)));
+        }
+        if (!missing.isEmpty())
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3Not found, compiled as a grey checker: %1").arg(missing.join(QStringLiteral(", "))));
+        std::string error;
+        if (!shown->model->WritePreviewQc(qc.toStdString(), target.toStdString(), error, textures.toStdString()))
+        {
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: %1").arg(QString::fromStdString(error)));
+            return false;
+        }
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("QC written: %1").arg(QDir::toNativeSeparators(qc)));
+    }
+    VortigauntLog::Vortigaunt_Printf(QStringLiteral("Compiling %1 ...").arg(QFileInfo(qc).fileName()));
+    m_compiling = true;
+    auto result = std::make_shared<QCCompileResult>();
+    QThread* worker = QThread::create([result, studiomdl, qc]() { *result = QCFile::Compile(studiomdl.toStdString(), qc.toStdString()); });
+    connect(worker, &QThread::finished, this, [this, worker, result]() {
+        worker->deleteLater();
+        m_compiling = false;
+        if (!result->Ok)
+        {
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("^1Compile failed: %1").arg(QString::fromStdString(result->Error)));
+            const QStringList lines = QString::fromStdString(result->Output).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            for (const QString& line : lines.mid(std::max<qsizetype>(0, lines.size() - 12))) VortigauntLog::Vortigaunt_Printf(QStringLiteral("^9%1").arg(line.trimmed()));
+            emit compiled(false, QString());
+            return;
+        }
+        const QString model = QString::fromStdString(result->ModelPath);
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("^2Compiled: %1").arg(QDir::toNativeSeparators(model)));
+        load(model);
+        emit compiled(true, model);
+    });
+    worker->start();
+    return true;
 }
 
 QWidget* ModelViewerWindow::buildCameras()
@@ -723,6 +921,16 @@ QWidget* ModelViewerWindow::buildCameras()
     top->addStretch(1);
     top->addWidget(next);
     top->addStretch(1);
+    auto* copy = new QPushButton(tr("Copy"));
+    copy->setObjectName(QStringLiteral("copyCamera"));
+    copy->setToolTip(tr("Copy this camera, to paste it into another model's viewer"));
+    auto* paste = new QPushButton(tr("Paste"));
+    paste->setObjectName(QStringLiteral("pasteCamera"));
+    paste->setToolTip(tr("Use a copied camera"));
+    top->addWidget(copy);
+    top->addWidget(paste);
+    connect(copy, &QPushButton::clicked, this, &ModelViewerWindow::copyCamera);
+    connect(paste, &QPushButton::clicked, this, &ModelViewerWindow::pasteCamera);
     layout->addLayout(top);
     m_cameraStack = new QStackedWidget();
     layout->addWidget(m_cameraStack, 1);
@@ -982,6 +1190,12 @@ QWidget* ModelViewerWindow::buildDisplay()
     check(second, tr("Show Eye Position"), &Display::eyePosition);
     check(second, tr("Show Bounding Box"), &Display::boundingBox);
     check(second, tr("Show Clipping Box"), &Display::clippingBox);
+    check(second, tr("Show Animated Bounds"), &Display::animatedBounds)
+        ->setToolTip(tr("The box every vertex stays in, over every frame of every sequence"));
+    check(second, tr("Show Muzzle Flashes"), &Display::muzzleFlashes)
+        ->setToolTip(tr("Muzzle flash events (5001, 5011, 5021, 5031) show the game's muzzle flash sprite at their attachment"));
+    check(second, tr("Show Shell Ejection"), &Display::shells)
+        ->setToolTip(tr("As a view model fires, a shell is thrown from its second attachment"));
     check(second, tr("Show Normals"), &Display::normals);
     second->addStretch(1);
     row->addLayout(second);
@@ -2189,6 +2403,11 @@ bool ModelViewerWindow::isSoundEvent(int event)
     return event == 1004 || event == 1008 || event == 5004 || event == 1011 || event == 1012 || event == 1013;
 }
 
+int ModelViewerWindow::muzzleFlashAttachment(int event)
+{
+    return event == 5001 || event == 5011 || event == 5021 || event == 5031 ? (event - 5001) / 10 : -1;
+}
+
 QString ModelViewerWindow::findSound(const QString& modelPath, const QString& sound)
 {
     // prefix characters the engine allows on sound names
@@ -2196,6 +2415,11 @@ QString ModelViewerWindow::findSound(const QString& modelPath, const QString& so
     name.replace(QLatin1Char('\\'), QLatin1Char('/'));
     while (!name.isEmpty() && QStringLiteral("*!#$%^&()<>?@").contains(name.front())) name.remove(0, 1);
     if (name.isEmpty()) return {};
+    return findGameFile(modelPath, QStringLiteral("sound/") + name);
+}
+
+QString ModelViewerWindow::findGameFile(const QString& modelPath, const QString& relative)
+{
     // search up from the model, then the game of a _downloads folder, then valve
     QDir at = QFileInfo(modelPath).absoluteDir();
     for (int up = 0; up < 6; ++up)
@@ -2212,7 +2436,7 @@ QString ModelViewerWindow::findSound(const QString& modelPath, const QString& so
         }
         for (const QString& folder : folders)
         {
-            const QString file = QDir(folder).filePath(QStringLiteral("sound/") + name);
+            const QString file = QDir(folder).filePath(relative);
             if (QFileInfo::exists(file)) return file;
         }
         if (!at.cdUp()) break;
@@ -2233,12 +2457,79 @@ void ModelViewerWindow::playEvents()
     }
     const float before = m_soundFrame;
     m_soundFrame = now;
-    if (!shown || !m_playSounds->isChecked() || !m_view->isPlaying() || now == before) return;
+    if (!shown || !m_view->isPlaying() || now == before) return;
     if (sequence < 0 || sequence >= static_cast<int>(shown->model->sequences.size())) return;
     // from the last check, wrapping when the sequence loops
     auto passed = [before, now](int frame) { return before <= now ? (frame > before && frame <= now) : (frame > before || frame <= now); };
     for (const StudioEvent& event : shown->model->sequences[sequence].events)
-        if (isSoundEvent(event.event) && passed(event.frame)) playSound(QString::fromStdString(event.options));
+    {
+        if (!passed(event.frame)) continue;
+        if (isSoundEvent(event.event) && m_playSounds->isChecked()) playSound(QString::fromStdString(event.options));
+        if (muzzleFlashAttachment(event.event) >= 0) fireEffects(event);
+    }
+}
+
+//TODO: this is a bit of a hack the engine doesn't have a way to specify which attachment to use for shells,
+// so we just use the first one and hope it's right. and also add custom sprite support.
+void ModelViewerWindow::fireEffects(const StudioEvent& event)
+{
+    const Asset* shown = asset();
+    const StudioModelView::Display& display = m_view->display();
+    if (!shown || (!display.muzzleFlashes && !display.shells)) return;
+    const int attachment = muzzleFlashAttachment(event.event);
+    if (display.muzzleFlashes)
+    {
+        const int type = QString::fromStdString(event.options).trimmed().toInt();
+        const int index = type % 10 >= 0 && type % 10 <= 2 ? type % 10 : 0;
+        const float scale = type / 10 != 0 ? (type / 10) * 0.1f : 0.5f;
+        const QString sprite = QStringLiteral("sprites/muzzleflash%1.spr").arg(index + 1);
+        const QString key = QFileInfo(shown->path).absolutePath() + QLatin1Char('|') + sprite;
+        if (!m_flashPictures.contains(key))
+        {
+            std::vector<QImage> frames;
+            const QString file = findGameFile(shown->path, sprite);
+            SpriteLoader loader;
+            try
+            {
+                if (!file.isEmpty() && loader.loadFile(file.toStdString()))
+                    for (const SpriteFrame& frame : loader.getFrames())
+                        if (!frame.image.isNull()) frames.push_back(frame.image);
+            }
+            catch (const std::exception&)
+            {
+            }
+            if (frames.empty()) VortigauntLog::Vortigaunt_Printf(QStringLiteral("Muzzle flash sprite not found: %1").arg(sprite));
+            m_flashPictures.insert(key, frames);
+        }
+        const std::vector<QImage>& frames = m_flashPictures[key];
+        if (!frames.empty()) m_view->addFlash(attachment, frames[static_cast<size_t>(std::rand()) % frames.size()], scale);
+    }
+    if (display.shells && attachment == 0 && shown->model->attachments.size() > 1)
+    {
+        const QString name = QFileInfo(shown->path).completeBaseName().toLower();
+        QStringList shells{ QStringLiteral("models/rshell.mdl"), QStringLiteral("models/shell.mdl") };
+        static const QRegularExpression shotgun(QStringLiteral("m3|xm1014|shotgun|spas"));
+        static const QRegularExpression pistol(QStringLiteral("glock|usp|p228|deagle|elite|fiveseven|9mmhandgun|357|pistol"));
+        if (shotgun.match(name).hasMatch()) shells.prepend(QStringLiteral("models/shotgunshell.mdl"));
+        else if (pistol.match(name).hasMatch()) shells.prepend(QStringLiteral("models/pshell.mdl"));
+        const QString key = QFileInfo(shown->path).absolutePath() + QLatin1Char('|') + shells.front();
+        if (!m_shellModels.contains(key))
+        {
+            std::shared_ptr<const StudioModel> found;
+            for (const QString& shell : shells)
+            {
+                const QString file = findGameFile(shown->path, shell);
+                auto model = std::make_shared<StudioModel>();
+                if (!file.isEmpty() && model->Load(file.toStdString()))
+                {
+                    found = model;
+                    break;
+                }
+            }
+            m_shellModels.insert(key, found);
+        }
+        m_view->ejectShell(1, m_shellModels.value(key));
+    }
 }
 
 void ModelViewerWindow::playSound(const QString& sound)
@@ -2265,6 +2556,53 @@ void ModelViewerWindow::playSound(const QString& sound)
         if (effect->status() == QSoundEffect::Error) effect->deleteLater();
     });
     effect->play();
+    startMouth(file);
+}
+
+void ModelViewerWindow::startMouth(const QString& file)
+{
+    Asset* shown = asset();
+    if (!shown || !m_moveMouth->isChecked()) return;
+    bool hasMouth = false;
+    for (const StudioBoneController& controller : shown->model->controllers) hasMouth = hasMouth || controller.index == 4;
+    if (!hasMouth) return;
+    std::vector<float> levels = mouthLevels(file);
+    if (levels.empty()) return;
+    if (m_mouthLevels.empty()) m_mouthRest = shown->controllers;
+    m_mouthLevels = std::move(levels);
+    m_mouthClock.start();
+}
+
+void ModelViewerWindow::moveMouth()
+{
+    if (m_mouthLevels.empty()) return;
+    Asset* shown = asset();
+    const qint64 step = m_mouthClock.elapsed() * kMouthSteps / 1000;
+    if (!shown || step >= static_cast<qint64>(m_mouthLevels.size()) || shown->controllers.size() != m_mouthRest.size())
+    {
+        stopMouth();
+        return;
+    }
+    const float level = m_mouthLevels[static_cast<size_t>(step)];
+    for (size_t i = 0; i < shown->controllers.size() && i < shown->model->controllers.size(); ++i)
+    {
+        const StudioBoneController& controller = shown->model->controllers[i];
+        if (controller.index == 4) shown->controllers[i] = controller.start + (controller.end - controller.start) * level;
+    }
+    m_view->setControllers(0, shown->controllers);
+}
+
+void ModelViewerWindow::stopMouth()
+{
+    if (m_mouthLevels.empty()) return;
+    m_mouthLevels.clear();
+    Asset* shown = asset();
+    // the values set by hand come back
+    if (shown && shown->controllers.size() == m_mouthRest.size())
+    {
+        shown->controllers = m_mouthRest;
+        m_view->setControllers(0, shown->controllers);
+    }
 }
 
 void ModelViewerWindow::dragEnterEvent(QDragEnterEvent* event)
@@ -2275,7 +2613,7 @@ void ModelViewerWindow::dragEnterEvent(QDragEnterEvent* event)
 void ModelViewerWindow::dropEvent(QDropEvent* event)
 {
     const QStringList paths = modelPaths(event->mimeData());
-    for (const QString& path : paths) load(path);
+    openPaths(paths, true);
     if (!paths.isEmpty()) event->acceptProposedAction();
 }
 
@@ -2284,7 +2622,7 @@ ModelViewerWindow::Asset* ModelViewerWindow::asset()
     return m_current >= 0 && m_current < static_cast<int>(m_assets.size()) ? &m_assets[m_current] : nullptr;
 }
 
-bool ModelViewerWindow::load(const QString& path)
+bool ModelViewerWindow::load(const QString& path, const QStringList& joined)
 {
     const QString whole = QFileInfo(path).absoluteFilePath();
     for (size_t i = 0; i < m_assets.size(); ++i)
@@ -2294,10 +2632,30 @@ bool ModelViewerWindow::load(const QString& path)
             return true;
         }
     auto model = std::make_shared<StudioModel>();
-    if (!model->Load(whole.toStdString()))
+    const QString suffix = QFileInfo(whole).suffix().toLower();
+    const bool preview = suffix == QLatin1String("smd") || suffix == QLatin1String("qc");
+    const bool read = suffix == QLatin1String("smd") ? model->LoadSmd(whole.toStdString())
+                      : suffix == QLatin1String("qc") ? model->LoadQc(whole.toStdString())
+                                                       : model->Load(whole.toStdString());
+    if (!read)
     {
         VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Could not read %1: %2").arg(QDir::toNativeSeparators(whole), QString::fromStdString(model->GetError())));
         return false;
+    }
+    if (preview)
+    {
+        if (!model->GetError().empty()) VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3%1").arg(QString::fromStdString(model->GetError())));
+        for (const QString& other : joined)
+        {
+            std::string warning;
+            const bool added = model->AddSmd(QFileInfo(other).absoluteFilePath().toStdString(), warning);
+            if (!warning.empty())
+                VortigauntLog::Vortigaunt_Printf(QStringLiteral("%1%2: %3").arg(added ? QStringLiteral("^3") : QStringLiteral("ERROR: "), QFileInfo(other).fileName(), QString::fromStdString(warning)));
+        }
+        fillPreviewTextures(*model);
+        if (model->bodyParts.size() == 1 && model->bodyParts.front().models.front().vertices.empty())
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("%1 is an animation with no triangles; Show Bones draws its skeleton").arg(QFileInfo(whole).fileName()));
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("SMD and QC files are shown only; save the model by compiling its QC"));
     }
     VortigauntLog::Vortigaunt_Printf(QStringLiteral("Model opened: %1 (%2 sequences, %3 textures)")
                                          .arg(QDir::toNativeSeparators(whole))
@@ -2329,7 +2687,114 @@ bool ModelViewerWindow::load(const QString& path)
         showAsset(index);
     if (m_firstPersonViewModels->isChecked() && QFileInfo(path).fileName().startsWith(QStringLiteral("v_"), Qt::CaseInsensitive))
         m_cameraCombo->setCurrentIndex(1);
+    if (const int unnamed = model->CountUnnamed())
+    {
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3%1 has %2 parts without a name; Edit > Name Unnamed Parts can name them")
+                                             .arg(QFileInfo(whole).fileName())
+                                             .arg(unnamed));
+        if (!window()->testAttribute(Qt::WA_DontShowOnScreen)
+            && QMessageBox::question(this, tr("Unnamed parts"),
+                                     tr("%1 has %2 bones, sequences, textures or body parts without a name. Give them made-up names?").arg(QFileInfo(whole).fileName()).arg(unnamed))
+                   == QMessageBox::Yes)
+            nameUnnamed();
+    }
     return true;
+}
+
+void ModelViewerWindow::fillPreviewTextures(StudioModel& model)
+{
+    for (StudioTexture& texture : model.textures)
+    {
+        if (texture.width > 0) continue;
+        QImage picture;
+        for (const std::string& folder : model.SourceFolders())
+            if (picture.isNull()) picture = QImage(QDir(QString::fromStdString(folder)).filePath(QString::fromStdString(texture.name)));
+        if (picture.isNull())
+        {
+            picture = QImage(64, 64, QImage::Format_Indexed8);
+            picture.setColorTable({ qRgb(96, 96, 96), qRgb(160, 160, 160) });
+            for (int y = 0; y < 64; ++y)
+                for (int x = 0; x < 64; ++x) picture.setPixel(x, y, ((x / 8) + (y / 8)) & 1);
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3Texture not found beside the SMD or QC files: %1").arg(QString::fromStdString(texture.name)));
+        }
+        textureFromImage(picture, texture);
+    }
+}
+
+bool ModelViewerWindow::loadSmds(const QStringList& paths)
+{
+    if (paths.isEmpty()) return false;
+    // references first, so their pose makes the skeleton
+    QStringList ordered;
+    for (const QString& path : paths)
+        if (StudioModel::SmdHasTriangles(QFileInfo(path).absoluteFilePath().toStdString())) ordered << path;
+    for (const QString& path : paths)
+        if (!ordered.contains(path)) ordered << path;
+    return load(ordered.front(), ordered.mid(1));
+}
+
+bool ModelViewerWindow::addSmds(const QStringList& paths)
+{
+    Asset* shown = asset();
+    if (!shown || paths.isEmpty()) return false;
+    if (!shown->model->IsPreview())
+    {
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: SMD files join only a model opened from SMD or QC files"));
+        return false;
+    }
+    auto model = std::make_shared<StudioModel>(*shown->model);
+    int added = 0;
+    for (const QString& path : paths)
+    {
+        std::string warning;
+        const bool joined = model->AddSmd(QFileInfo(path).absoluteFilePath().toStdString(), warning);
+        added += joined;
+        if (!warning.empty())
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("%1%2: %3").arg(joined ? QStringLiteral("^3") : QStringLiteral("ERROR: "), QFileInfo(path).fileName(), QString::fromStdString(warning)));
+        else if (joined)
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("%1 added to %2").arg(QFileInfo(path).fileName(), QFileInfo(shown->path).fileName()));
+    }
+    if (!added) return false;
+    fillPreviewTextures(*model);
+    const StudioModelView::ViewPlace place = m_view->viewPlace();
+    const int sequence = m_view->sequence(0);
+    shown->model = model;
+    shown->undo->clear();
+    shown->body.resize(model->bodyParts.size(), 0);
+    shown->controllers.resize(model->controllers.size(), 0.0f);
+    showAsset(m_current);
+    m_view->setViewPlace(place);
+    // a new animation plays at once
+    if (model->sequences.size() > 1 && static_cast<int>(model->sequences.size()) - 1 != sequence)
+        m_sequenceCombo->setCurrentIndex(static_cast<int>(model->sequences.size()) - 1);
+    return true;
+}
+
+void ModelViewerWindow::openPaths(const QStringList& paths, bool joinShown)
+{
+    QStringList smds;
+    for (const QString& path : paths)
+    {
+        if (QFileInfo(path).suffix().compare(QLatin1String("smd"), Qt::CaseInsensitive) == 0)
+            smds << path;
+        else
+            load(path);
+    }
+    if (smds.isEmpty()) return;
+    const Asset* shown = asset();
+    if (joinShown && shown && shown->model->IsPreview())
+        addSmds(smds);
+    else
+        loadSmds(smds);
+}
+
+void ModelViewerWindow::nameUnnamed()
+{
+    const Asset* shown = asset();
+    if (!shown || !shown->model->CountUnnamed()) return;
+    int named = 0;
+    editModel(tr("Name Unnamed Parts"), QString(), [&named](StudioModel& model) { named = model.NameUnnamed(); });
+    VortigauntLog::Vortigaunt_Printf(QStringLiteral("Named %1 unnamed parts").arg(named));
 }
 
 void ModelViewerWindow::closeAsset(int index)
@@ -2347,6 +2812,7 @@ void ModelViewerWindow::closeAsset(int index)
 void ModelViewerWindow::showAsset(int index)
 {
     const Filling filling(m_filling);
+    stopMouth();
     m_current = index;
     m_view->clearModels();
     const Asset* shown = asset();
@@ -2768,6 +3234,8 @@ void ModelViewerWindow::saveCurrentAs()
 bool ModelViewerWindow::confirmClose(int index)
 {
     if (index < 0 || index >= static_cast<int>(m_assets.size()) || !m_assets[index].undo || m_assets[index].undo->isClean()) return true;
+    // an SMD or QC model has nothing to save to
+    if (m_assets[index].model->IsPreview()) return true;
     m_tabs->setCurrentIndex(index);
     const QMessageBox::StandardButton answer = QMessageBox::question(
         this, tr("Unsaved changes"), tr("%1 has changes that are not saved. Save them?").arg(QFileInfo(m_assets[index].path).fileName()),
@@ -2965,7 +3433,7 @@ void ModelViewerWindow::showSubModel(int sub)
     m_bodyValue->setText(QString::number(value));
 }
 
-QImage ModelViewerWindow::textureView(int index, double scale, bool picture, bool lines)
+QImage ModelViewerWindow::textureView(int index, double scale, bool picture, bool lines, bool wrap, bool solid)
 {
     const Asset* shown = asset();
     if (!shown || index < 0 || index >= static_cast<int>(shown->model->textures.size())) return QImage();
@@ -2977,8 +3445,9 @@ QImage ModelViewerWindow::textureView(int index, double scale, bool picture, boo
     if (!picture) image.fill(Qt::black);
     if (!lines) return image;
     QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing, m_smoothUv->isChecked());
-    painter.setPen(QColor(255, 255, 255, 200));
+    painter.setRenderHint(QPainter::Antialiasing, !solid && m_smoothUv->isChecked());
+    painter.setPen(QPen(solid ? QColor(255, 255, 255) : QColor(255, 255, 255, 200), 0));
+    painter.setBrush(Qt::NoBrush);
     // first mesh item = all meshes of the texture
     const int onlyMesh = m_meshCombo->currentIndex() - 1;
     int meshNumber = -1;
@@ -2992,8 +3461,25 @@ QImage ModelViewerWindow::textureView(int index, double scale, bool picture, boo
                 for (size_t i = 0; i + 2 < mesh.triangles.size(); i += 3)
                 {
                     QPointF corner[3];
-                    for (int k = 0; k < 3; ++k) corner[k] = QPointF(mesh.triangles[i + k].u * size.width(), mesh.triangles[i + k].v * size.height());
-                    painter.drawPolygon(corner, 3);
+                    double low[2] = { 1e9, 1e9 }, high[2] = { -1e9, -1e9 };
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        const StudioTriVertex& at = mesh.triangles[i + k];
+                        corner[k] = QPointF(at.u * size.width(), at.v * size.height());
+                        low[0] = std::min<double>(low[0], at.u), high[0] = std::max<double>(high[0], at.u);
+                        low[1] = std::min<double>(low[1], at.v), high[1] = std::max<double>(high[1], at.v);
+                    }
+                    // a copy for every texture tile the triangle crosses, moved onto this one
+                    const int fromU = wrap ? static_cast<int>(std::floor(low[0])) : 0, toU = wrap ? static_cast<int>(std::ceil(high[0])) - 1 : 0;
+                    const int fromV = wrap ? static_cast<int>(std::floor(low[1])) : 0, toV = wrap ? static_cast<int>(std::ceil(high[1])) - 1 : 0;
+                    if (toU - fromU > 64 || toV - fromV > 64) continue;
+                    for (int tileU = fromU; tileU <= std::max(fromU, toU); ++tileU)
+                        for (int tileV = fromV; tileV <= std::max(fromV, toV); ++tileV)
+                        {
+                            const QPointF shift(-tileU * size.width(), -tileV * size.height());
+                            const QPointF moved[3] = { corner[0] + shift, corner[1] + shift, corner[2] + shift };
+                            painter.drawPolygon(moved, 3);
+                        }
                 }
             }
     return image;
@@ -3195,6 +3681,42 @@ void ModelViewerWindow::applyCameraPlace()
     m_view->setViewPlace(place);
 }
 
+void ModelViewerWindow::copyCamera()
+{
+    const StudioModelView::ViewPlace place = m_view->viewPlace();
+    const int camera = std::clamp(m_cameraCombo->currentIndex(), 0, 2);
+    QStringList values{ QStringLiteral("VortigauntCamera"), QString::number(camera), QString::number(m_fovSpins[camera]->value()), QString::number(m_projectionCombo->currentIndex()) };
+    for (float value : { place.target.x(), place.target.y(), place.target.z(), place.freeEye.x(), place.freeEye.y(), place.freeEye.z(), place.distance, place.yaw, place.pitch })
+        values << QString::number(value, 'g', 9);
+    QApplication::clipboard()->setText(values.join(QLatin1Char(' ')));
+}
+
+bool ModelViewerWindow::pasteCamera()
+{
+    const QStringList values = QApplication::clipboard()->text().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (values.size() != 13 || values[0] != QLatin1String("VortigauntCamera")) return false;
+    float numbers[12];
+    for (int i = 0; i < 12; ++i)
+    {
+        bool ok = false;
+        numbers[i] = values[i + 1].toFloat(&ok);
+        if (!ok || !std::isfinite(numbers[i])) return false;
+    }
+    const int camera = std::clamp(static_cast<int>(numbers[0]), 0, 2);
+    m_cameraCombo->setCurrentIndex(camera);
+    m_fovSpins[camera]->setValue(numbers[1]);
+    m_projectionCombo->setCurrentIndex(std::clamp(static_cast<int>(numbers[2]), 0, 1));
+    StudioModelView::ViewPlace place;
+    place.target = QVector3D(numbers[3], numbers[4], numbers[5]);
+    place.freeEye = QVector3D(numbers[6], numbers[7], numbers[8]);
+    place.distance = numbers[9];
+    place.yaw = numbers[10];
+    place.pitch = numbers[11];
+    m_view->setViewPlace(place);
+    refresh();
+    return true;
+}
+
 void ModelViewerWindow::stepFrames(int frames)
 {
     m_playButton->setChecked(false);
@@ -3213,6 +3735,7 @@ void ModelViewerWindow::refresh()
 {
     if (!m_view->isVisible() && !testAttribute(Qt::WA_DontShowOnScreen)) return;
     playEvents();
+    moveMouth();
     const float position = m_view->framePosition();
     if (!m_frameSlider->isSliderDown())
     {
@@ -3249,8 +3772,8 @@ void ModelViewerWindow::refresh()
 
 void ModelViewerWindow::openFiles()
 {
-    const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Open a model"), QString(), tr("Studio models (*.mdl);;All files (*.*)"));
-    for (const QString& path : paths) load(path);
+    const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Open a model"), QString(), tr("Studio models (*.mdl *.qc *.smd);;All files (*.*)"));
+    openPaths(paths, false);
 }
 
 void ModelViewerWindow::saveScreenshot()
@@ -3291,9 +3814,27 @@ void ModelViewerWindow::exportUvMap()
     const int index = m_textureCombo->currentIndex();
     if (!shown || index < 0 || index >= static_cast<int>(shown->model->textures.size())) return;
     const QString name = QFileInfo(QString::fromStdString(shown->model->textures[index].name)).completeBaseName() + QStringLiteral("_uv.png");
+    QDialog options(this);
+    options.setWindowTitle(tr("Export UV Map"));
+    auto* form = new QFormLayout(&options);
+    auto* scale = new QSpinBox();
+    scale->setRange(1, 8);
+    scale->setSuffix(QStringLiteral("x"));
+    form->addRow(tr("Size"), scale);
+    auto* wrap = new QCheckBox(tr("Wrap UVs outside the texture back inside"));
+    wrap->setToolTip(tr("Parts mapped past the texture's edge are drawn where the game shows them, as the texture repeats"));
+    wrap->setChecked(true);
+    form->addRow(wrap);
+    auto* picture = new QCheckBox(tr("Draw the texture under the lines"));
+    form->addRow(picture);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &options, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &options, &QDialog::reject);
+    if (options.exec() != QDialog::Accepted) return;
     const QString path = QFileDialog::getSaveFileName(this, tr("Export UV Map"), name, tr("Images (*.png *.bmp)"));
     if (path.isEmpty()) return;
-    if (!textureView(index, 1.0, false, true).save(path))
+    if (!textureView(index, scale->value(), picture->isChecked(), true, wrap->isChecked(), true).save(path))
         VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Could not write %1").arg(QDir::toNativeSeparators(path)));
 }
 

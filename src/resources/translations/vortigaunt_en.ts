@@ -3220,8 +3220,8 @@ model</translation>
         <translation>Open a model</translation>
     </message>
     <message>
-        <source>Studio models (*.mdl);;All files (*.*)</source>
-        <translation>Studio models (*.mdl);;All files (*.*)</translation>
+        <source>Studio models (*.mdl *.qc *.smd);;All files (*.*)</source>
+        <translation>Studio models (*.mdl *.qc *.smd);;All files (*.*)</translation>
     </message>
     <message>
         <source>Save screenshot</source>
@@ -3306,6 +3306,126 @@ model</translation>
     <message>
         <source>Sequence %1 already has this name.</source>
         <translation>Sequence %1 already has this name.</translation>
+    </message>
+    <message>
+        <source>Copy Camera</source>
+        <translation>Copy Camera</translation>
+    </message>
+    <message>
+        <source>Paste Camera</source>
+        <translation>Paste Camera</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Copy this camera, to paste it into another model&apos;s viewer</source>
+        <translation>Copy this camera, to paste it into another model&apos;s viewer</translation>
+    </message>
+    <message>
+        <source>Use a copied camera</source>
+        <translation>Use a copied camera</translation>
+    </message>
+    <message>
+        <source>Show Animated Bounds</source>
+        <translation>Show Animated Bounds</translation>
+    </message>
+    <message>
+        <source>The box every vertex stays in, over every frame of every sequence</source>
+        <translation>The box every vertex stays in, over every frame of every sequence</translation>
+    </message>
+    <message>
+        <source>Show Muzzle Flashes</source>
+        <translation>Show Muzzle Flashes</translation>
+    </message>
+    <message>
+        <source>Muzzle flash events (5001, 5011, 5021, 5031) show the game&apos;s muzzle flash sprite at their attachment</source>
+        <translation>Muzzle flash events (5001, 5011, 5021, 5031) show the game&apos;s muzzle flash sprite at their attachment</translation>
+    </message>
+    <message>
+        <source>Show Shell Ejection</source>
+        <translation>Show Shell Ejection</translation>
+    </message>
+    <message>
+        <source>As a view model fires, a shell is thrown from its second attachment</source>
+        <translation>As a view model fires, a shell is thrown from its second attachment</translation>
+    </message>
+    <message>
+        <source>Name Unnamed Parts</source>
+        <translation>Name Unnamed Parts</translation>
+    </message>
+    <message>
+        <source>Gives bones, sequences, textures, body parts and submodels without a name a made-up one</source>
+        <translation>Gives bones, sequences, textures, body parts and submodels without a name a made-up one</translation>
+    </message>
+    <message>
+        <source>Unnamed parts</source>
+        <translation>Unnamed parts</translation>
+    </message>
+    <message>
+        <source>%1 has %2 bones, sequences, textures or body parts without a name. Give them made-up names?</source>
+        <translation>%1 has %2 bones, sequences, textures or body parts without a name. Give them made-up names?</translation>
+    </message>
+    <message>
+        <source>Move Mouth With Sounds</source>
+        <translation>Move Mouth With Sounds</translation>
+    </message>
+    <message>
+        <source>A playing sound opens the model&apos;s mouth controller as loud as it is</source>
+        <translation>A playing sound opens the model&apos;s mouth controller as loud as it is</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Wrap UVs outside the texture back inside</source>
+        <translation>Wrap UVs outside the texture back inside</translation>
+    </message>
+    <message>
+        <source>Parts mapped past the texture&apos;s edge are drawn where the game shows them, as the texture repeats</source>
+        <translation>Parts mapped past the texture&apos;s edge are drawn where the game shows them, as the texture repeats</translation>
+    </message>
+    <message>
+        <source>Draw the texture under the lines</source>
+        <translation>Draw the texture under the lines</translation>
+    </message>
+    <message>
+        <source>Add SMD To This Model...</source>
+        <translation>Add SMD To This Model...</translation>
+    </message>
+    <message>
+        <source>Add SMD To This Model</source>
+        <translation>Add SMD To This Model</translation>
+    </message>
+    <message>
+        <source>SMD files (*.smd)</source>
+        <translation>SMD files (*.smd)</translation>
+    </message>
+    <message>
+        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
+        <translation>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Compile</translation>
+    </message>
+    <message>
+        <source>Compile Model...</source>
+        <translation>Compile Model...</translation>
+    </message>
+    <message>
+        <source>Compile Model</source>
+        <translation>Compile Model</translation>
+    </message>
+    <message>
+        <source>Compiles the shown SMD or QC model with studiomdl and opens the result</source>
+        <translation>Compiles the shown SMD or QC model with studiomdl and opens the result</translation>
     </message>
 </context>
 <context>

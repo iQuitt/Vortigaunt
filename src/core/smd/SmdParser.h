@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <array>
 #include <string>
 #include <vector>
 #include <fstream>
@@ -46,6 +47,8 @@ public:
     // Get parsed data
     const std::vector<SmdBone>& GetBones() const { return m_bones; }
     const std::vector<SmdTriangle>& GetTriangles() const { return m_triangles; }
+    // position and angles of every bone in each "time" block; a bone left out keeps the last frame's
+    const std::vector<std::vector<std::array<float, 6>>>& GetFrames() const { return m_frames; }
     
     // Check if parsing was successful
     bool IsValid() const { return m_valid; }
@@ -62,6 +65,7 @@ public:
 private:
     std::vector<SmdBone> m_bones;
     std::vector<SmdTriangle> m_triangles;
+    std::vector<std::vector<std::array<float, 6>>> m_frames;
     bool m_valid = false;
     std::string m_error;
     

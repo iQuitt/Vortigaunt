@@ -18,6 +18,7 @@ std::string SmdParser::Trim(const std::string& str) {
 bool SmdParser::Parse(const std::string& filePath) {
     m_bones.clear();
     m_triangles.clear();
+    m_frames.clear();
     m_valid = false;
     m_error.clear();
 
@@ -131,6 +132,7 @@ bool SmdParser::ParseSkeleton(std::ifstream& file) {
         // Check for time marker
         if (line.substr(0, 4) == "time") {
             inTimeBlock = true;
+            m_frames.push_back(m_frames.empty() ? std::vector<std::array<float, 6>>(m_bones.size(), std::array<float, 6>{}) : m_frames.back());
             continue;
         }
 
@@ -155,6 +157,7 @@ bool SmdParser::ParseSkeleton(std::ifstream& file) {
             m_bones[boneIndex].rotX = rotX;
             m_bones[boneIndex].rotY = rotY;
             m_bones[boneIndex].rotZ = rotZ;
+            m_frames.back()[boneIndex] = { posX, posY, posZ, rotX, rotY, rotZ };
         }
 
     }

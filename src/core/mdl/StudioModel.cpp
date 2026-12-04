@@ -4,6 +4,7 @@
 #include "core/mdl/StudioModel.h"
 
 #include "utils/FileIO.h"
+#include "utils/util.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -1320,6 +1321,15 @@ bool StudioModel::ReadTextures(const std::vector<uint8_t>& file)
 void StudioModel::BoneValues(int sequence, int blendIndex, int frame, std::vector<std::array<float, 6>>& values) const
 {
     values.assign(bones.size(), {});
+    if (sequence >= 0 && sequence < static_cast<int>(m_looseFrames.size()) && !m_looseFrames[sequence].empty())
+    {
+        const auto& frames = m_looseFrames[sequence];
+        const auto& shown = frames[std::clamp(frame, 0, static_cast<int>(frames.size()) - 1)];
+        for (size_t i = 0; i < bones.size(); ++i)
+            if (i < shown.size()) values[i] = shown[i];
+            else std::memcpy(values[i].data(), bones[i].value, sizeof(bones[i].value));
+        return;
+    }
     const std::vector<uint8_t>* file = nullptr;
     size_t animBase = 0;
     if (sequence >= 0 && sequence < static_cast<int>(m_sequenceData.size()))
@@ -1463,6 +1473,84 @@ std::vector<aiMatrix4x4> StudioModel::LocalBoneTransforms(int sequence, int fram
         local[i].c4 = result.position[i].z;
     }
     return local;
+}
+
+bool StudioModel::AnimatedBounds(aiVector3D& low, aiVector3D& high) const
+{
+    bool any = false;
+    auto add = [&](const std::vector<aiMatrix4x4>& pose) {
+        for (const StudioBodyPart& part : bodyParts)
+            for (const StudioSubModel& sub : part.models)
+                for (size_t v = 0; v < sub.vertices.size() && v < sub.vertexBones.size(); ++v)
+                {
+                    const int bone = sub.vertexBones[v];
+                    if (bone < 0 || bone >= static_cast<int>(pose.size())) continue;
+                    const aiVector3D p = pose[bone] * sub.vertices[v];
+                    if (!any) low = high = p;
+                    low = aiVector3D(std::min(low.x, p.x), std::min(low.y, p.y), std::min(low.z, p.z));
+                    high = aiVector3D(std::max(high.x, p.x), std::max(high.y, p.y), std::max(high.z, p.z));
+                    any = true;
+                }
+    };
+    if (sequences.empty()) add(BoneTransforms(-1, 0));
+    for (size_t s = 0; s < sequences.size(); ++s)
+        for (int frame = 0; frame < std::max(sequences[s].frames, 1); ++frame)
+            for (int blend = 0; blend < std::max(sequences[s].blends, 1); ++blend)
+                add(BoneTransforms(static_cast<int>(s), frame, sequences[s].blends > 1 ? static_cast<float>(blend) / static_cast<float>(sequences[s].blends - 1) : 0.0f));
+    return any;
+}
+
+int StudioModel::CountUnnamed() const
+{
+    int count = 0;
+    for (const StudioBone& bone : bones) count += bone.name.empty();
+    for (const StudioSequence& sequence : sequences) count += sequence.name.empty();
+    for (const StudioTexture& texture : textures) count += texture.name.empty();
+    for (const StudioBodyPart& part : bodyParts)
+    {
+        count += part.name.empty();
+        for (const StudioSubModel& sub : part.models) count += sub.name.empty();
+    }
+    return count;
+}
+
+int StudioModel::NameUnnamed()
+{
+    int named = 0;
+    auto fill = [&named](std::vector<std::string*> names, const std::string& stem, const std::string& tail) {
+        auto taken = [&names](const std::string& name) {
+            for (const std::string* other : names)
+                if (String_EqualsNoCase(*other, name)) return true;
+            return false;
+        };
+        int next = 1;
+        for (std::string* name : names)
+        {
+            if (!name->empty()) continue;
+            std::string made;
+            do made = stem + std::to_string(next++) + tail;
+            while (taken(made));
+            *name = made;
+            ++named;
+        }
+    };
+    std::vector<std::string*> names;
+    for (StudioBone& bone : bones) names.push_back(&bone.name);
+    fill(names, "bone", "");
+    names.clear();
+    for (StudioSequence& sequence : sequences) names.push_back(&sequence.name);
+    fill(names, "sequence", "");
+    names.clear();
+    for (StudioTexture& texture : textures) names.push_back(&texture.name);
+    fill(names, "texture", ".bmp");
+    names.clear();
+    for (StudioBodyPart& part : bodyParts) names.push_back(&part.name);
+    fill(names, "body", "");
+    names.clear();
+    for (StudioBodyPart& part : bodyParts)
+        for (StudioSubModel& sub : part.models) names.push_back(&sub.name);
+    fill(names, "submodel", "");
+    return named;
 }
 
 std::vector<aiMatrix4x4> StudioModel::BoneTransforms(int sequence, int frame, float blend) const

@@ -125,6 +125,7 @@ set(VORTIGAUNT_CORE
     core/extractors/xfs/XfsExtractor.cpp
 
     core/smd/SmdParser.cpp
+    core/mdl/StudioPreview.cpp
     core/extractors/rez/RezExtractor.cpp
     utils/fsutils.cpp
     utils/Platform.cpp
