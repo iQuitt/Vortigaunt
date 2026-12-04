@@ -2065,6 +2065,14 @@ model</translation>
 <context>
     <name>ModelViewerWindow</name>
     <message>
+        <source>Recompile When Files Change</source>
+        <translation>Kompiluj ponownie po zmianie plików</translation>
+    </message>
+    <message>
+        <source>After a compile, compiles the QC again whenever it, its SMDs or its textures are saved, and shows the new model</source>
+        <translation>Po kompilacji kompiluje QC ponownie przy każdym zapisie jego, jego plików SMD lub tekstur i pokazuje nowy model</translation>
+    </message>
+    <message>
         <source>Open a model.</source>
         <translation>Otwórz model.</translation>
     </message>
@@ -3969,6 +3977,14 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use my own studiomdl instead of Vortigaunt&apos;s</source>
+        <translation>Użyj własnego studiomdl zamiast wbudowanego w Vortigaunt</translation>
+    </message>
+    <message>
+        <source>Vortigaunt comes with its own studiomdl, which reads PNG and TGA textures, splits parts over the vertex limit and tells the file and line of an error. Tick this to compile with another one.</source>
+        <translation>Vortigaunt ma własny studiomdl, który czyta tekstury PNG i TGA, dzieli części przekraczające limit wierzchołków i podaje plik oraz wiersz błędu. Zaznacz, aby kompilować innym.</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>Ustawienia</translation>
@@ -6081,6 +6097,17 @@ Tekstury: %1</translation>
     <message>
         <source>Save error</source>
         <translation>Błąd zapisu</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>Zapisz</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>Nie udało się zapisać %1.</translation>
     </message>
 </context>
 </TS>

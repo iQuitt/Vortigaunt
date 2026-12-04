@@ -21,6 +21,10 @@ public:
     static QString getModelViewerPath();
     static QString getStudioMdlPath();
     static void setStudioMdlPath(const QString& path);
+    static QString getBundledStudioMdlPath();
+    static QString getOwnStudioMdlPath();
+    static bool getUseOwnStudioMdl();
+    static void setUseOwnStudioMdl(bool enabled);
     static bool getDeveloperMode();
     static bool getMirrorUVY();
 	static bool getDiscordRpcMode();
@@ -71,6 +75,7 @@ private:
     QLineEdit* m_modelViewerEdit;
     QLineEdit* m_studioMdlEdit;
     QPushButton* m_browseStudioMdlButton;
+    QCheckBox* m_ownStudioMdlCheck;
     QLineEdit* m_extractPathEdit;
     QCheckBox* m_developerModeCheck;
 	QCheckBox* m_discordRpcCheck;

@@ -2064,6 +2064,14 @@ modelo</translation>
 <context>
     <name>ModelViewerWindow</name>
     <message>
+        <source>Recompile When Files Change</source>
+        <translation>Recompilar al cambiar los archivos</translation>
+    </message>
+    <message>
+        <source>After a compile, compiles the QC again whenever it, its SMDs or its textures are saved, and shows the new model</source>
+        <translation>Tras compilar, vuelve a compilar el QC cada vez que se guardan él, sus SMD o sus texturas, y muestra el modelo nuevo</translation>
+    </message>
+    <message>
         <source>Open a model.</source>
         <translation>Abre un modelo.</translation>
     </message>
@@ -3968,6 +3976,14 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use my own studiomdl instead of Vortigaunt&apos;s</source>
+        <translation>Usar mi propio studiomdl en lugar del de Vortigaunt</translation>
+    </message>
+    <message>
+        <source>Vortigaunt comes with its own studiomdl, which reads PNG and TGA textures, splits parts over the vertex limit and tells the file and line of an error. Tick this to compile with another one.</source>
+        <translation>Vortigaunt incluye su propio studiomdl, que lee texturas PNG y TGA, divide las partes que superan el límite de vértices e indica el archivo y la línea de cada error. Márcalo para compilar con otro.</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>Configuración</translation>
@@ -6077,6 +6093,17 @@ Texturas: %1</translation>
     <message>
         <source>Save error</source>
         <translation>Error al guardar</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>No se pudo guardar %1.</translation>
     </message>
 </context>
 </TS>

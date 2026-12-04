@@ -317,7 +317,7 @@ private:
     QCheckBox*      m_weaponUpsideDownCheck = nullptr;
     QPushButton*    m_showOnPlayerButton = nullptr;
     QCheckBox*     m_unityBmpCheck;         // Unity mode: convert textures to 8-bit BMP (unchecked = 32-bit PNG)
-    QPlainTextEdit* m_logEdit;
+    QPlainTextEdit* m_logEdit = nullptr;
 
     QGroupBox*     m_gr2AnimGroup;
     QListWidget*   m_animationListWidget;

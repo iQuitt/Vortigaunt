@@ -2064,6 +2064,14 @@ model</translation>
 <context>
     <name>ModelViewerWindow</name>
     <message>
+        <source>Recompile When Files Change</source>
+        <translation>Recompile When Files Change</translation>
+    </message>
+    <message>
+        <source>After a compile, compiles the QC again whenever it, its SMDs or its textures are saved, and shows the new model</source>
+        <translation>After a compile, compiles the QC again whenever it, its SMDs or its textures are saved, and shows the new model</translation>
+    </message>
+    <message>
         <source>Open a model.</source>
         <translation>Open a model.</translation>
     </message>
@@ -3968,6 +3976,14 @@ size) so the effect usually fits one .mdl.</translation>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use my own studiomdl instead of Vortigaunt&apos;s</source>
+        <translation>Use my own studiomdl instead of Vortigaunt&apos;s</translation>
+    </message>
+    <message>
+        <source>Vortigaunt comes with its own studiomdl, which reads PNG and TGA textures, splits parts over the vertex limit and tells the file and line of an error. Tick this to compile with another one.</source>
+        <translation>Vortigaunt comes with its own studiomdl, which reads PNG and TGA textures, splits parts over the vertex limit and tells the file and line of an error. Tick this to compile with another one.</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>Settings</translation>
@@ -6077,6 +6093,17 @@ Textures: %1</translation>
     <message>
         <source>Save error</source>
         <translation>Save error</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>%1 could not be saved.</translation>
     </message>
 </context>
 </TS>

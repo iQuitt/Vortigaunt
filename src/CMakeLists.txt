@@ -67,6 +67,7 @@ set(VORTIGAUNT_GUI_HEADERS
 
     ui/dialogs/SpriteFixDialog.h
     ui/dialogs/SettingsDialog.h
+    ui/dialogs/SourceLineDialog.h
     ui/dialogs/LoLModelDownloadDialog.h
     ui/dialogs/SteamWorkshopDownloaderDialog.h
     core/SteamWorkshopDownloader.h
@@ -185,6 +186,7 @@ set(VORTIGAUNT_GUI
 
     ui/dialogs/SpriteFixDialog.cpp
     ui/dialogs/SettingsDialog.cpp
+    ui/dialogs/SourceLineDialog.cpp
     ui/dialogs/LoLModelDownloadDialog.cpp
     ui/dialogs/SteamWorkshopDownloaderDialog.cpp
     core/SteamWorkshopDownloader.cpp

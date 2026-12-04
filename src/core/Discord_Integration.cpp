@@ -182,7 +182,7 @@ void Discord_Integration::UpdatePresence()
     char buffer[128];
     snprintf(buffer, sizeof(buffer), "Version %s", VORTIGAUNT_VERSION_STRING);
     activity.SetState(std::string(buffer));
-    activity.SetDetails(std::string("A Porting tool For Goldsrc Engine"));
+    activity.SetDetails(std::string("A Porting Tool for GoldSource Engine"));
 
     discordpp::ActivityTimestamps timestamps;
     timestamps.SetStart(static_cast<uint64_t>(epochtime));
@@ -207,10 +207,10 @@ void Discord_Integration::UpdatePresence()
     m_client->UpdateRichPresence(std::move(activity),
         [](discordpp::ClientResult result) {
             if (result.Successful()) {
-                Vortigaunt_Printf("Connected to Discord!");
+                Vortigaunt_Printf("Discord RPC is Working!");
             }
             else {
-                Vortigaunt_Printf("Failed to connect to Discord!");
+                Vortigaunt_Printf("Failed to connect to Discord. RPC is not working.");
             }
         });
 }

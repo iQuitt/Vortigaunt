@@ -31,6 +31,7 @@
 #include <QDropEvent>
 #include <QMimeData>
 #include <QUrl>
+#include <QMouseEvent>
 #include <QTextBlock>
 #include <QTextDocument>
 #include <QTextLayout>
@@ -109,6 +110,7 @@
 #endif
 #include "WadMakerDialog.h"
 #include "SettingsDialog.h"
+#include "SourceLineDialog.h"
 #include "dialogs/AboutDialog.h"
 #include "LanguageManager.h"
 
@@ -901,6 +903,8 @@ void MainWindow::setupDocks()
     m_logEdit->setFont(QFont("Consolas", 9));
     VortigauntLog::addLogWidget(m_logEdit);
     logLayout->addWidget(m_logEdit, 1);
+    // a double click on a compiler's file(line) message opens the file there
+    m_logEdit->viewport()->installEventFilter(this);
 
     connect(m_logFilterCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MainWindow::onLogFilterChanged);
     // new lines are filtered as they come
@@ -2010,6 +2014,7 @@ void MainWindow::compileModelIfWanted(const QString& qcPath)
 
     VortigauntLog::Vortigaunt_Printf(QStringLiteral("  Compiling %1 ...").arg(QFileInfo(qcPath).fileName()));
     const QCCompileResult result = QCFile::Compile(SettingsDialog::getStudioMdlPath().toStdString(), qcPath.toStdString());
+    SourceLineDialog::logMessages(result);
     if (result.Ok)
     {
         VortigauntLog::Vortigaunt_Printf(QStringLiteral("  ^2Compiled:^7 %1").arg(QString::fromStdString(result.ModelPath)));
@@ -2606,6 +2611,12 @@ void MainWindow::onClearLog()
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event)
 {
+    if (event->type() == QEvent::MouseButtonDblClick && m_logEdit && watched == m_logEdit->viewport())
+    {
+        const QTextCursor cursor = m_logEdit->cursorForPosition(static_cast<QMouseEvent*>(event)->position().toPoint());
+        if (SourceLineDialog::openFromLog(cursor.block().text(), this)) return true;
+    }
+
     if (event->type() == QEvent::KeyPress && watched->property("vortigauntTool").toBool())
     {
         const int key = static_cast<QKeyEvent*>(event)->key();

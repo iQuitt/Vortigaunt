@@ -32,6 +32,7 @@ static const QString SETTINGS_ORG = "Vortigaunt";
 static const QString SETTINGS_APP = "VortigauntTool";
 static const QString KEY_MODEL_VIEWER = "GoldSrc/ModelViewerPath";
 static const QString KEY_STUDIOMDL = "GoldSrc/StudioMdlPath";
+static const QString KEY_OWN_STUDIOMDL = "GoldSrc/UseOwnStudioMdl";
 static const QString KEY_DEVELOPER_MODE = "General/DeveloperMode";
 static const QString KEY_MIRROR_UV_Y = "GR2/MirrorUVY";
 static const QString KEY_DISCORD_RPC = "General/DiscordRPC";
@@ -65,7 +66,11 @@ void SettingsDialog::setupUI()
     modelLayout->addWidget(m_browseModelViewerButton);
     viewersLayout->addLayout(modelLayout);
 
-    // Model compiler
+    // Model compiler: Vortigaunt's own studiomdl unless the user ticks theirs
+    m_ownStudioMdlCheck = new QCheckBox(tr("Use my own studiomdl instead of Vortigaunt's"));
+    m_ownStudioMdlCheck->setToolTip(tr("Vortigaunt comes with its own studiomdl, which reads PNG and TGA textures, splits parts over the vertex limit and "
+                                       "tells the file and line of an error. Tick this to compile with another one."));
+    viewersLayout->addWidget(m_ownStudioMdlCheck);
     auto* compilerLayout = new QHBoxLayout();
     compilerLayout->addWidget(new QLabel(tr("Model Compiler:")));
     m_studioMdlEdit = new QLineEdit();
@@ -74,6 +79,10 @@ void SettingsDialog::setupUI()
     compilerLayout->addWidget(m_studioMdlEdit, 1);
     compilerLayout->addWidget(m_browseStudioMdlButton);
     viewersLayout->addLayout(compilerLayout);
+    connect(m_ownStudioMdlCheck, &QCheckBox::toggled, this, [this](bool own) {
+        m_studioMdlEdit->setEnabled(own);
+        m_browseStudioMdlButton->setEnabled(own);
+    });
 
     viewersGroup->setLayout(viewersLayout);
 
@@ -178,7 +187,10 @@ void SettingsDialog::setupUI()
 void SettingsDialog::loadSettings()
 {
     m_modelViewerEdit->setText(getModelViewerPath());
-    m_studioMdlEdit->setText(getStudioMdlPath());
+    m_studioMdlEdit->setText(QDir::toNativeSeparators(getOwnStudioMdlPath()));
+    m_ownStudioMdlCheck->setChecked(getUseOwnStudioMdl());
+    m_studioMdlEdit->setEnabled(m_ownStudioMdlCheck->isChecked());
+    m_browseStudioMdlButton->setEnabled(m_ownStudioMdlCheck->isChecked());
     m_extractPathEdit->setText(getDefaultExtractPath());
     m_developerModeCheck->setChecked(getDeveloperMode());
 	m_discordRpcCheck->setChecked(getDiscordRpcMode());
@@ -231,7 +243,11 @@ void SettingsDialog::onBrowseExtractPath()
 void SettingsDialog::onSave()
 {
     setModelViewerPath(m_modelViewerEdit->text().trimmed());
-    setStudioMdlPath(m_studioMdlEdit->text().trimmed());
+    {
+        QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+        settings.setValue(KEY_STUDIOMDL, QDir::fromNativeSeparators(m_studioMdlEdit->text().trimmed()));
+    }
+    setUseOwnStudioMdl(m_ownStudioMdlCheck->isChecked());
     setDefaultExtractPath(m_extractPathEdit->text().trimmed());
     setDeveloperMode(m_developerModeCheck->isChecked());
 	setDiscordRpcMode(m_discordRpcCheck->isChecked());
@@ -259,14 +275,45 @@ void SettingsDialog::setModelViewerPath(const QString& path)
 
 QString SettingsDialog::getStudioMdlPath()
 {
-    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
-    return settings.value(KEY_STUDIOMDL, "").toString();
+    const QString own = getOwnStudioMdlPath();
+    if (getUseOwnStudioMdl()) return own;
+    const QString bundled = getBundledStudioMdlPath();
+    return QFileInfo(bundled).isFile() || own.isEmpty() ? bundled : own;
 }
 
 void SettingsDialog::setStudioMdlPath(const QString& path)
 {
+    if (path.isEmpty() || QFileInfo(path) == QFileInfo(getBundledStudioMdlPath())) return;
     QSettings settings(SETTINGS_ORG, SETTINGS_APP);
     settings.setValue(KEY_STUDIOMDL, path);
+    settings.setValue(KEY_OWN_STUDIOMDL, true);
+}
+
+QString SettingsDialog::getBundledStudioMdlPath()
+{
+#ifdef Q_OS_WIN
+    return QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("studiomdl.exe"));
+#else
+    return QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("studiomdl"));
+#endif
+}
+
+QString SettingsDialog::getOwnStudioMdlPath()
+{
+    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+    return settings.value(KEY_STUDIOMDL, "").toString();
+}
+
+bool SettingsDialog::getUseOwnStudioMdl()
+{
+    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+    return settings.value(KEY_OWN_STUDIOMDL, false).toBool();
+}
+
+void SettingsDialog::setUseOwnStudioMdl(bool enabled)
+{
+    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+    settings.setValue(KEY_OWN_STUDIOMDL, enabled);
 }
 
 QString SettingsDialog::getDefaultExtractPath()

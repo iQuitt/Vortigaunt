@@ -24,6 +24,7 @@ class QRadioButton;
 class QDragEnterEvent;
 class QDropEvent;
 class QDoubleSpinBox;
+class QFileSystemWatcher;
 class QLabel;
 class QLineEdit;
 class QListWidget;
@@ -61,6 +62,10 @@ public:
     // the compiled model opens in a tab of its own
     bool compileModel(const QString& modelPath = QString());
     bool isCompiling() const { return m_compiling; }
+    // compiles a QC in the background and opens what it makes, or reads it again in its tab
+    void compileQc(const QString& qc);
+    // reads an open model again from its file, in the same tab
+    bool reload(const QString& path);
 
 signals:
     void compiled(bool ok, const QString& modelPath);
@@ -308,6 +313,15 @@ private:
     QAction* m_moveMouth = nullptr;
     QAction* m_compileAction = nullptr;
     bool m_compiling = false;
+    // Recompile When Files Change: the QC compiled last and the files it is made from
+    void watchSources(const QString& qc);
+    bool sourcesChanged();
+    QAction* m_watchAction = nullptr;
+    QFileSystemWatcher* m_watcher = nullptr;
+    QTimer* m_watchTimer = nullptr;
+    QString m_watchedQc;
+    QHash<QString, QPair<qint64, qint64>> m_watchStamps;  // file: time written, size
+    bool m_compileAgain = false;  // something changed while compiling
     // muzzle flash sprite frames and shell models by game file; empty when missing
     QHash<QString, std::vector<QImage>> m_flashPictures;
     QHash<QString, std::shared_ptr<const StudioModel>> m_shellModels;

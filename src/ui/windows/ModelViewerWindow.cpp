@@ -6,6 +6,7 @@
 #include "core/QCFile.h"
 #include "utils/Bmp.h"
 #include "ui/dialogs/SettingsDialog.h"
+#include "ui/dialogs/SourceLineDialog.h"
 #include "core/SpriteLoader.h"
 #include "core/VortigauntLog.h"
 #include "core/mdl/StudioModel.h"
@@ -26,6 +27,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QFrame>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -822,6 +824,37 @@ void ModelViewerWindow::buildMenus()
     m_compileAction = compile->addAction(tr("Compile Model..."), this, [this]() { compileModel(); });
     m_compileAction->setObjectName(QStringLiteral("compileModel"));
     m_compileAction->setToolTip(tr("Compiles the shown SMD or QC model with studiomdl and opens the result"));
+    m_watchAction = compile->addAction(tr("Recompile When Files Change"));
+    m_watchAction->setObjectName(QStringLiteral("watchSources"));
+    m_watchAction->setCheckable(true);
+    m_watchAction->setToolTip(tr("After a compile, compiles the QC again whenever it, its SMDs or its textures are saved, and shows the new model"));
+    m_watcher = new QFileSystemWatcher(this);
+    m_watchTimer = new QTimer(this);
+    m_watchTimer->setSingleShot(true);
+    m_watchTimer->setInterval(700);
+    // editors write a file in several steps: the compile waits until it has been quiet a moment
+    connect(m_watcher, &QFileSystemWatcher::fileChanged, m_watchTimer, qOverload<>(&QTimer::start));
+    connect(m_watcher, &QFileSystemWatcher::directoryChanged, m_watchTimer, qOverload<>(&QTimer::start));
+    connect(m_watchTimer, &QTimer::timeout, this, [this]() {
+        if (!m_watchAction->isChecked() || m_watchedQc.isEmpty() || !sourcesChanged()) return;
+        if (m_compiling)
+        {
+            m_compileAgain = true;
+            return;
+        }
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("Sources of %1 changed").arg(QFileInfo(m_watchedQc).fileName()));
+        compileQc(m_watchedQc);
+    });
+    connect(m_watchAction, &QAction::toggled, this, [this](bool on) {
+        if (on && !m_watchedQc.isEmpty())
+            watchSources(m_watchedQc);
+        else if (!on && m_watcher)
+        {
+            const QStringList files = m_watcher->files(), folders = m_watcher->directories();
+            if (!files.isEmpty()) m_watcher->removePaths(files);
+            if (!folders.isEmpty()) m_watcher->removePaths(folders);
+        }
+    });
     // only an SMD or QC model is compiled, one at a time
     connect(compile, &QMenu::aboutToShow, this, [this]() {
         const Asset* shown = asset();
@@ -847,7 +880,7 @@ bool ModelViewerWindow::compileModel(const QString& modelPath)
     if (shown->model->IsQcPreview())
     {
         qc = shown->path;
-        VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3%1 is compiled as it is on disk; changes made in the viewer are not in it").arg(QFileInfo(qc).fileName()));
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("^3%1 is compiled as it is on disk. changes made in the viewer are not in it").arg(QFileInfo(qc).fileName()));
     }
     else
     {
@@ -882,28 +915,138 @@ bool ModelViewerWindow::compileModel(const QString& modelPath)
         }
         VortigauntLog::Vortigaunt_Printf(QStringLiteral("QC written: %1").arg(QDir::toNativeSeparators(qc)));
     }
+    compileQc(qc);
+    return true;
+}
+
+void ModelViewerWindow::compileQc(const QString& qc)
+{
+    const QString studiomdl = SettingsDialog::getStudioMdlPath();
+    if (studiomdl.isEmpty() || !QFileInfo(studiomdl).isFile())
+    {
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: studiomdl was not found. Set its location in Settings."));
+        return;
+    }
     VortigauntLog::Vortigaunt_Printf(QStringLiteral("Compiling %1 ...").arg(QFileInfo(qc).fileName()));
     m_compiling = true;
+    m_compileAgain = false;
     auto result = std::make_shared<QCCompileResult>();
     QThread* worker = QThread::create([result, studiomdl, qc]() { *result = QCFile::Compile(studiomdl.toStdString(), qc.toStdString()); });
-    connect(worker, &QThread::finished, this, [this, worker, result]() {
+    connect(worker, &QThread::finished, this, [this, worker, result, qc]() {
         worker->deleteLater();
         m_compiling = false;
+        SourceLineDialog::logMessages(*result);
         if (!result->Ok)
         {
             VortigauntLog::Vortigaunt_Printf(QStringLiteral("^1Compile failed: %1").arg(QString::fromStdString(result->Error)));
-            const QStringList lines = QString::fromStdString(result->Output).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-            for (const QString& line : lines.mid(std::max<qsizetype>(0, lines.size() - 12))) VortigauntLog::Vortigaunt_Printf(QStringLiteral("^9%1").arg(line.trimmed()));
+            if (result->Messages.empty())
+            {
+                const QStringList lines = QString::fromStdString(result->Output).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+                for (const QString& line : lines.mid(std::max<qsizetype>(0, lines.size() - 12))) VortigauntLog::Vortigaunt_Printf(QStringLiteral("^9%1").arg(line.trimmed()));
+            }
             emit compiled(false, QString());
-            return;
         }
-        const QString model = QString::fromStdString(result->ModelPath);
-        VortigauntLog::Vortigaunt_Printf(QStringLiteral("^2Compiled: %1").arg(QDir::toNativeSeparators(model)));
-        load(model);
-        emit compiled(true, model);
+        else
+        {
+            const QString model = QString::fromStdString(result->ModelPath);
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("^2Compiled: %1").arg(QDir::toNativeSeparators(model)));
+            // a model already open is read again in its tab, keeping the view
+            if (!reload(model)) load(model);
+            emit compiled(true, model);
+        }
+        // a failed compile is watched too, so fixing the file compiles it again
+        if (m_watchAction->isChecked())
+        {
+            watchSources(qc);
+            if (m_compileAgain) m_watchTimer->start();
+        }
+        else
+            m_watchedQc = qc;
     });
     worker->start();
-    return true;
+}
+
+// the files a QC is made from: what is in its folder and the folders under it that studiomdl reads
+static QStringList qcSourceFiles(const QString& qc)
+{
+    static const QSet<QString> kinds = { QStringLiteral("qc"), QStringLiteral("qci"), QStringLiteral("smd"), QStringLiteral("bmp"), QStringLiteral("png"),
+                                         QStringLiteral("tga"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("fbx"), QStringLiteral("glb"),
+                                         QStringLiteral("gltf"), QStringLiteral("obj"), QStringLiteral("dff") };
+    QStringList files;
+    std::function<void(const QDir&, int)> walk = [&](const QDir& folder, int depth) {
+        for (const QFileInfo& entry : folder.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot))
+        {
+            if (files.size() > 4000) return;
+            if (entry.isDir())
+            {
+                // what Vortigaunt makes for a compile is not a source
+                if (depth < 3 && entry.fileName() != QLatin1String("vortigaunt_converted")) walk(QDir(entry.absoluteFilePath()), depth + 1);
+            }
+            else if (kinds.contains(entry.suffix().toLower()) && !entry.fileName().endsWith(QStringLiteral(".vortigaunt.qc"), Qt::CaseInsensitive))
+                files << entry.absoluteFilePath();
+        }
+    };
+    walk(QFileInfo(qc).absoluteDir(), 0);
+    return files;
+}
+
+void ModelViewerWindow::watchSources(const QString& qc)
+{
+    m_watchedQc = qc;
+    const QStringList old = m_watcher->files() + m_watcher->directories();
+    if (!old.isEmpty()) m_watcher->removePaths(old);
+    const QStringList files = qcSourceFiles(qc);
+    QSet<QString> folders;
+    for (const QString& file : files) folders.insert(QFileInfo(file).absolutePath());
+    if (!files.isEmpty()) m_watcher->addPaths(files);
+    if (!folders.isEmpty()) m_watcher->addPaths(QStringList(folders.begin(), folders.end()));
+    sourcesChanged();
+}
+
+bool ModelViewerWindow::sourcesChanged()
+{
+    QHash<QString, QPair<qint64, qint64>> stamps;
+    for (const QString& file : qcSourceFiles(m_watchedQc))
+    {
+        const QFileInfo info(file);
+        stamps.insert(file, { info.lastModified().toMSecsSinceEpoch(), info.size() });
+    }
+    const bool changed = stamps != m_watchStamps;
+    m_watchStamps = stamps;
+    if (changed)
+    {
+        QStringList lost;
+        for (auto it = stamps.begin(); it != stamps.end(); ++it)
+            if (!m_watcher->files().contains(it.key())) lost << it.key();
+        if (!lost.isEmpty()) m_watcher->addPaths(lost);
+    }
+    return changed;
+}
+
+bool ModelViewerWindow::reload(const QString& path)
+{
+    const QString whole = QFileInfo(path).absoluteFilePath();
+    for (size_t i = 0; i < m_assets.size(); ++i)
+    {
+        if (m_assets[i].path != whole) continue;
+        auto model = std::make_shared<StudioModel>();
+        if (!model->Load(whole.toStdString()))
+        {
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Could not read %1: %2").arg(QDir::toNativeSeparators(whole), QString::fromStdString(model->GetError())));
+            return true;
+        }
+        Asset& tab = m_assets[i];
+        tab.model = model;
+        tab.undo->clear();
+        tab.body.assign(model->bodyParts.size(), 0);
+        tab.controllers.assign(model->controllers.size(), 0.0f);
+        if (tab.sequence >= static_cast<int>(model->sequences.size())) tab.sequence = 0;
+        if (tab.skin >= static_cast<int>(model->skinFamilies.size())) tab.skin = 0;
+        if (static_cast<int>(i) == m_current) showAsset(static_cast<int>(i));
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("Model read again: %1").arg(QDir::toNativeSeparators(whole)));
+        return true;
+    }
+    return false;
 }
 
 QWidget* ModelViewerWindow::buildCameras()

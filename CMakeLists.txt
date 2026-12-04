@@ -94,6 +94,12 @@ endif()
 
 add_subdirectory(src)
 
+# studiomdl from the Half-Life SDK, changed for Vortigaunt; a program of its own next to the app, under the SDK's license
+add_subdirectory(tools/studiomdl)
+get_target_property(VORTIGAUNT_TOOL_DIR VortigauntTool BINARY_DIR)
+set_target_properties(studiomdl PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${VORTIGAUNT_TOOL_DIR}")
+add_dependencies(VortigauntTool studiomdl)
+
 option(VORTIGAUNT_TESTS "Build the regression tests (ctest)" ON)
 if(VORTIGAUNT_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
     enable_testing()

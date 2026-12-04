@@ -2063,6 +2063,14 @@ aç</translation>
 <context>
     <name>ModelViewerWindow</name>
     <message>
+        <source>Recompile When Files Change</source>
+        <translation>Dosyalar Değişince Yeniden Derle</translation>
+    </message>
+    <message>
+        <source>After a compile, compiles the QC again whenever it, its SMDs or its textures are saved, and shows the new model</source>
+        <translation>Bir derlemeden sonra QC, SMD&apos;leri veya texture&apos;ları her kaydedildiğinde QC&apos;yi yeniden derler ve yeni modeli gösterir</translation>
+    </message>
+    <message>
         <source>Open a model.</source>
         <translation>Bir model açın.</translation>
     </message>
@@ -3967,6 +3975,14 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use my own studiomdl instead of Vortigaunt&apos;s</source>
+        <translation>Vortigaunt&apos;unki yerine kendi studiomdl&apos;imi kullan</translation>
+    </message>
+    <message>
+        <source>Vortigaunt comes with its own studiomdl, which reads PNG and TGA textures, splits parts over the vertex limit and tells the file and line of an error. Tick this to compile with another one.</source>
+        <translation>Vortigaunt kendi studiomdl&apos;iyle gelir: PNG ve TGA texture okur, vertex sınırını aşan parçaları böler ve hatanın dosyasını ve satırını söyler. Başka bir derleyiciyle derlemek için bunu işaretleyin.</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>Ayarlar</translation>
@@ -6073,6 +6089,17 @@ Dokular: %1</translation>
     <message>
         <source>Save error</source>
         <translation>Kaydetme hatası</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>Kaydet</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>%1 kaydedilemedi.</translation>
     </message>
 </context>
 </TS>

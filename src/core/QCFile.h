@@ -51,12 +51,23 @@ struct QCTextureRenderMode
     std::string Mode;  // masked, additive
 };
 
+// a line of studiomdl's output as "file(line): error: text"; Vortigaunt's studiomdl writes them so
+struct QCMessage
+{
+    std::string File;  // empty when the message names none
+    int Line = 0;      // 0 when it names none
+    bool IsError = false;
+    std::string Text;
+};
+
 struct QCCompileResult
 {
     bool Ok = false;
     std::string ModelPath;  // the .mdl the QC names, when it was written
     std::string Output;     // everything the compiler printed
     std::string Error;      // why it failed, in a sentence
+    std::vector<QCMessage> Messages;
+    std::vector<std::string> Converted;  // FBX, GLB, OBJ and DFF files the QC names, turned into SMDs first
 };
 
 struct QCSequence
@@ -125,6 +136,9 @@ public:
 	*   Only the GUI build can do this; the command line build reports that it cannot.
     */
     static QCCompileResult Compile(const std::string& studiomdlPath, const std::string& qcPath);
+
+    // the file(line) error and warning lines of a compiler's output
+    static std::vector<QCMessage> ParseMessages(const std::string& output);
 
 private:
     QCFileSettings m_settings;
