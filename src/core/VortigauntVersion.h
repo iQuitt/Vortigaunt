@@ -9,9 +9,9 @@
 #define VORTIGAUNT_VERSION_STRING "2.0.0b"
 
 // Build info (populated by CMake at configure time)
-#define VORTIGAUNT_GIT_COMMIT "0832434"
+#define VORTIGAUNT_GIT_COMMIT "0330c4d"
 #define VORTIGAUNT_GIT_BRANCH "master"
-#define VORTIGAUNT_BUILD_TYPE "Debug"
+#define VORTIGAUNT_BUILD_TYPE "Release"
 #define VORTIGAUNT_OS "Windows"
 #define VORTIGAUNT_LINES_OF_CODE 88574
 

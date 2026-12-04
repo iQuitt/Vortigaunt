@@ -94,11 +94,13 @@ endif()
 
 add_subdirectory(src)
 
-# studiomdl from the Half-Life SDK, changed for Vortigaunt; a program of its own next to the app, under the SDK's license
-add_subdirectory(tools/studiomdl)
+# studiomdl from the Half-Life SDK, changed for Vortigaunt. For now its only support Windows
 get_target_property(VORTIGAUNT_TOOL_DIR VortigauntTool BINARY_DIR)
-set_target_properties(studiomdl PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${VORTIGAUNT_TOOL_DIR}")
-add_dependencies(VortigauntTool studiomdl)
+if(WIN32)
+    add_subdirectory(tools/studiomdl)
+    set_target_properties(studiomdl PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${VORTIGAUNT_TOOL_DIR}")
+    add_dependencies(VortigauntTool studiomdl)
+endif()
 
 # Plugins: every folder of plugins/ with a CMakeLists.txt, each built into <program>/plugins/<name>/<name>.dll.
 # A plugin's folder can live in another repository; Vortigaunt only needs src/plugin/VortigauntPlugin.h.
