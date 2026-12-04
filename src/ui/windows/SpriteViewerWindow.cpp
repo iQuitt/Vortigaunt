@@ -333,6 +333,18 @@ void SpriteViewerWindow::openSprite(const QString& filePath)
     loadSprite(filePath);
 }
 
+void SpriteViewerWindow::openDroppedSprites(const QStringList& files)
+{
+    if (files.isEmpty()) return;
+    if (m_modeStack->currentIndex() == static_cast<int>(Mode::Fix))
+    {
+        addSpritesToFixList(files);
+        return;
+    }
+    setMode(Mode::View);
+    loadSprite(files.first());
+}
+
 void SpriteViewerWindow::setupUI()
 {
     setWindowTitle(tr("Sprite Viewer"));
@@ -1075,18 +1087,11 @@ void SpriteViewerWindow::dropEvent(QDropEvent* event)
     if (sprFiles.isEmpty() && frameImages.isEmpty())
         return;
     
-    // Images become sprite frames, .spr files go to the fix list. The two file
-    // sets never overlap, so the drop does not depend on which tab is open -
-    // we just switch to the list that received something.
+    // sprites are viewed, or fixed while Fix is open; images become sprite frames
+    openDroppedSprites(sprFiles);
     if (!frameImages.isEmpty()) {
         addFramesToCreateList(frameImages, false);
         setMode(Mode::Create);
-    }
-    
-    if (!sprFiles.isEmpty()) {
-        addSpritesToFixList(sprFiles);
-        if (frameImages.isEmpty())
-            setMode(Mode::Fix);
     }
     
     event->acceptProposedAction();

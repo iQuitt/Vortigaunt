@@ -471,6 +471,7 @@ void MainWindow::setupRibbon()
     m_ribbon->addButton(textureExportGroup, texturesToWadAction);
 
     const int spriteTab = m_ribbon->addTab(tr("Sprites"));
+    m_spriteRibbonTab = spriteTab;
     m_persistentWorkspaces.push_back({ m_spriteWorkspace, spriteTab, tr("Sprites") });
     QWidget* spriteFileGroup = m_ribbon->addGroup(spriteTab, tr("Sprite"));
     m_ribbon->addButton(spriteFileGroup, m_spriteWorkspace->openAction());
@@ -486,6 +487,8 @@ void MainWindow::setupRibbon()
     m_ribbon->addButton(spriteModeGroup, m_spriteWorkspace->viewModeAction());
     m_ribbon->addButton(spriteModeGroup, m_spriteWorkspace->createModeAction());
     m_ribbon->addButton(spriteModeGroup, m_spriteWorkspace->fixModeAction());
+    QWidget* spriteMakeGroup = m_ribbon->addGroup(spriteTab, tr("Weapon"));
+    m_ribbon->addButton(spriteMakeGroup, m_hudSpriteAction);
 
     const int wadTab = m_ribbon->addTab(tr("WAD"));
     m_persistentWorkspaces.push_back({ m_wadWorkspace, wadTab, tr("WAD") });
@@ -532,8 +535,6 @@ void MainWindow::setupRibbon()
 #endif
     QWidget* animationGroup = m_ribbon->addGroup(toolsTab, tr("Animation"));
     m_ribbon->addButton(animationGroup, m_retargetAction);
-    QWidget* weaponGroup = m_ribbon->addGroup(toolsTab, tr("Weapon"));
-    m_ribbon->addButton(weaponGroup, m_hudSpriteAction);
 #if defined(ENABLE_AUTORIG) || defined(METIN2_SCRIPT_EFFECT)
     QWidget* experimentalGroup = m_ribbon->addGroup(toolsTab, tr("Experimental"));
 #endif
@@ -1263,6 +1264,7 @@ void MainWindow::onWorkspaceChanged(int index)
     {
         const QByteArray key = page->property("vortigauntToolKey").toByteArray();
         m_ribbon->setCurrentTab(key == "modelviewer" ? m_viewerRibbonTab
+                                : key == "hudsprite" ? m_spriteRibbonTab
                                 : key == "lol" || key == "workshop" ? m_downloadRibbonTab : m_toolsRibbonTab);
     }
 }
@@ -2370,6 +2372,15 @@ void MainWindow::dropEvent(QDropEvent* event)
         }
         if (!others.isEmpty())
             openPaths(others);
+    }
+    else if (m_workspaces->currentWidget() == m_spriteWorkspace)
+    {
+        QStringList sprites;
+        QStringList others;
+        for (const QString& p : paths)
+            (QFileInfo(p).suffix().compare(QLatin1String("spr"), Qt::CaseInsensitive) == 0 ? sprites : others) << p;
+        if (!sprites.isEmpty()) m_spriteWorkspace->openDroppedSprites(sprites);
+        if (!others.isEmpty()) openPaths(others);
     }
     else if (m_workspaces->currentWidget() == m_textureWorkspace)
     {

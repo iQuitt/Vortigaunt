@@ -247,6 +247,7 @@ private:
     RibbonBar*     m_ribbon = nullptr;
     std::vector<Workspace> m_persistentWorkspaces;
     int            m_toolsRibbonTab = -1;
+    int            m_spriteRibbonTab = -1;
     int            m_viewerRibbonTab = -1;
     int            m_downloadRibbonTab = -1;
     QTabWidget*    m_workspaces = nullptr;

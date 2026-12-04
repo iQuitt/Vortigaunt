@@ -90,6 +90,8 @@ public:
 
     // Public method to load sprite (for command-line support)
     void openSprite(const QString& filePath);
+    // dropped .spr files: into the fix list while Fix is open, otherwise the first one is viewed
+    void openDroppedSprites(const QStringList& files);
 
     void setMode(Mode mode);
 
