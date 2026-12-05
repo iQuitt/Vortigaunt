@@ -92,6 +92,7 @@ static QString pluginModelPatterns()
 #include "utils/ImageUtils.h"
 #include "core/VortigauntLog.h"
 #include "core/converters/DtxConverter.h"
+#include "core/converters/AudioConvert.h"
 #include "UiUtils.h"
 #include "widgets/GLBViewer.h"
 #include "widgets/RibbonBar.h"
@@ -1282,6 +1283,7 @@ if (ext == "fbx" || ext == "glb" || ext == "gltf" || ext == "obj") return FileOp
     if (ext == "mdl") return WeaponModelConverter::IsViewModelFile(path.toStdString()) ? FileOp::Weapon : FileOp::None;
     if (ext == "dtx") return FileOp::Dtx;
     if (ext == "dff") return FileOp::Dff;
+    if (ext == "mp3" || ext == "ogg") return FileOp::Audio;
     if (ModelPlugin::ForFile(path.toStdString())) return FileOp::PluginModel;
 if (!hasOwnTab(path) && UnityPorter::IsUnityFile(path.toStdString())) return FileOp::Unity;
     return FileOp::None;
@@ -1306,6 +1308,7 @@ QString MainWindow::fileOpName(FileOp op)
     case FileOp::Weapon: return tr("v_ to p_ / w_ model");
     case FileOp::Dtx: return tr("DTX to BMP");
     case FileOp::Unity: return tr("Extract Unity assets");
+    case FileOp::Audio: return tr("MP3/OGG to WAV");
     case FileOp::None: break;
     }
     return tr("Nothing to do");
@@ -1545,6 +1548,9 @@ void MainWindow::showPreview(const QString& path, FileOp op)
     case FileOp::Unity:
         showInfo(tr("Unity assets. Convert extracts meshes, textures and animation clips."));
         break;
+    case FileOp::Audio:
+        showInfo(tr("Sound. Convert writes a WAV GoldSrc plays: 22050 Hz, 16 bit, mono."));
+        break;
     default:
         showInfo(tr("Vortigaunt does not know what to do with this file. Pick an operation in Properties."));
         break;
@@ -1554,7 +1560,7 @@ void MainWindow::showPreview(const QString& path, FileOp op)
 void MainWindow::onAddFiles()
 {
     const QString filter = tr("Supported files (%1);;All files (*.*)")
-        .arg(QStringLiteral("*.ltb *.fbx *.glb *.gltf *.obj *.dff *.mdl *.dtx *.unity3d *.bundle *.assets ") + pluginModelPatterns());
+        .arg(QStringLiteral("*.ltb *.fbx *.glb *.gltf *.obj *.dff *.mdl *.dtx *.mp3 *.ogg *.unity3d *.bundle *.assets ") + pluginModelPatterns());
     addPaths(QFileDialog::getOpenFileNames(this, tr("Add Files"), QString(), filter));
 }
 
@@ -1756,6 +1762,7 @@ void MainWindow::onRun()
                 break;
             }
             case FileOp::Dtx: ok = convertDtx(job.path, job.outputDir); break;
+            case FileOp::Audio: ok = convertAudio(job.path, job.outputDir); break;
             case FileOp::Unity:
             {
                 UnityPorter porter;
@@ -1916,6 +1923,22 @@ bool MainWindow::convertDtx(const QString& inputPath, const QString& outputDir)
     DtxConverter converter;
     const ConvertAssets summary = runConverter(converter, inputPath, outputDir);
     return summary.total > 0 && summary.failed.empty();
+}
+
+bool MainWindow::convertAudio(const QString& inputPath, const QString& outputDir)
+{
+    // the default settings are what GoldSrc plays: 22050 Hz, 16 bit, mono
+    const QString outputPath = QDir(outputDir).filePath(QFileInfo(inputPath).completeBaseName() + QStringLiteral(".wav"));
+    QDir().mkpath(outputDir);
+    AudioConverter converter;
+    const AudioConvertResult result = converter.convertToWav(inputPath.toStdString(), outputPath.toStdString());
+    if (result != AUDIO_CONVERT_OK)
+    {
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: %1: %2").arg(QDir::toNativeSeparators(inputPath), QString::fromStdString(AudioConverter::getResultString(result))));
+        return false;
+    }
+    VortigauntLog::Vortigaunt_Printf(QStringLiteral("^2Converted:^7 %1").arg(QDir::toNativeSeparators(outputPath)));
+    return true;
 }
 
 void MainWindow::compileModelIfWanted(const QString& qcPath)

@@ -1774,6 +1774,14 @@ The operation is picked from the file type.</translation>
         <translation>Extract Unity assets</translation>
     </message>
     <message>
+        <source>MP3/OGG to WAV</source>
+        <translation>MP3/OGG to WAV</translation>
+    </message>
+    <message>
+        <source>Sound. Convert writes a WAV GoldSrc plays: 22050 Hz, 16 bit, mono.</source>
+        <translation>Sound. Convert writes a WAV GoldSrc plays: 22050 Hz, 16 bit, mono.</translation>
+    </message>
+    <message>
         <source>Nothing to do</source>
         <translation>Nothing to do</translation>
     </message>

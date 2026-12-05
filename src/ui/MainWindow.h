@@ -147,6 +147,7 @@ private:
         Dtx,
         Unity,
         Dff,
+        Audio,  // MP3 or OGG to a WAV GoldSrc plays
     };
 
     struct FileJob
@@ -226,6 +227,7 @@ private:
     void showSelectedOnPlayer();
 
     bool convertDtx(const QString& inputPath, const QString& outputDir);
+    bool convertAudio(const QString& inputPath, const QString& outputDir);
     bool convertDff(const QString& inputPath, const QString& outputDir, bool writeQC);
 
     // runs a converter over a file or folder: progress, QC compiling and the failures for the summary box

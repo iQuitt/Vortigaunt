@@ -1774,6 +1774,14 @@ Operacja jest wybierana według typu pliku.</translation>
         <translation>Wypakuj zasoby Unity</translation>
     </message>
     <message>
+        <source>MP3/OGG to WAV</source>
+        <translation>MP3/OGG do WAV</translation>
+    </message>
+    <message>
+        <source>Sound. Convert writes a WAV GoldSrc plays: 22050 Hz, 16 bit, mono.</source>
+        <translation>Dźwięk. Konwersja zapisuje plik WAV odtwarzany przez GoldSrc: 22050 Hz, 16 bitów, mono.</translation>
+    </message>
+    <message>
         <source>Nothing to do</source>
         <translation>Nic do zrobienia</translation>
     </message>

@@ -9,6 +9,9 @@
  * 
  */
 
+// before the decoders: stb_vorbis leaves macros that break windows.h
+#include "utils/FileIO.h"
+
 #define DR_MP3_IMPLEMENTATION
 #include "dr_mp3.h"
 
@@ -23,7 +26,9 @@
 #include <cstdio>
 
 #include <algorithm>
+#include <climits>
 #include <cmath>
+#include <fstream>
 #include <filesystem>
 
 
@@ -103,7 +108,8 @@ AudioConvertResult AudioConverter::convertMp3ToWav(const std::string& inputPath,
     VortigauntLog::LogF("AudioConvert: Target: %d Hz, %d-bit, Mono", 
              settings.sampleRate, settings.bitDepth);
 
-    if (!std::filesystem::exists(inputPath))
+    std::vector<unsigned char> bytes;
+    if (!FileIO::readBytes(inputPath, bytes))
     {
         VortigauntLog::LogF("%s: File not found: %s", __func__, inputPath.c_str());
         return AUDIO_CONVERT_FILE_NOT_FOUND;
@@ -112,8 +118,8 @@ AudioConvertResult AudioConverter::convertMp3ToWav(const std::string& inputPath,
     // Decode MP3 file
     drmp3_config mp3Config;
     drmp3_uint64 totalFrameCount;
-    float* mp3Samples = drmp3_open_file_and_read_pcm_frames_f32(
-        inputPath.c_str(), &mp3Config, &totalFrameCount, nullptr);
+    float* mp3Samples = drmp3_open_memory_and_read_pcm_frames_f32(
+        bytes.data(), bytes.size(), &mp3Config, &totalFrameCount, nullptr);
     
     if (!mp3Samples)
     {
@@ -144,7 +150,8 @@ AudioConvertResult AudioConverter::convertOggToWav(const std::string& inputPath,
     VortigauntLog::LogF("AudioConvert: Target: %d Hz, %d-bit, Mono", 
              settings.sampleRate, settings.bitDepth);
 
-    if (!std::filesystem::exists(inputPath))
+    std::vector<unsigned char> bytes;
+    if (!FileIO::readBytes(inputPath, bytes))
     {
         VortigauntLog::LogF("%s: File not found: %s", __func__, inputPath.c_str());
         return AUDIO_CONVERT_FILE_NOT_FOUND;
@@ -153,8 +160,10 @@ AudioConvertResult AudioConverter::convertOggToWav(const std::string& inputPath,
     // Decode OGG Vorbis file
     int oggChannels, oggSampleRate;
     short* oggSamples;
-    int sampleCount = stb_vorbis_decode_filename(
-        inputPath.c_str(), &oggChannels, &oggSampleRate, &oggSamples);
+    if (bytes.size() > static_cast<size_t>(INT_MAX))
+        return AUDIO_CONVERT_DECODE_FAILED;
+    int sampleCount = stb_vorbis_decode_memory(
+        bytes.data(), static_cast<int>(bytes.size()), &oggChannels, &oggSampleRate, &oggSamples);
     
     if (sampleCount <= 0)
     {
@@ -193,7 +202,8 @@ AudioConvertResult AudioConverter::convertWavToWav(const std::string& inputPath,
     VortigauntLog::LogF("AudioConvert: Target: %d Hz, %d-bit, Mono", 
              settings.sampleRate, settings.bitDepth);
 
-    if (!std::filesystem::exists(inputPath))
+    std::vector<unsigned char> bytes;
+    if (!FileIO::readBytes(inputPath, bytes))
     {
         VortigauntLog::LogF("%s: File not found: %s", __func__, inputPath.c_str());
         return AUDIO_CONVERT_FILE_NOT_FOUND;
@@ -203,8 +213,8 @@ AudioConvertResult AudioConverter::convertWavToWav(const std::string& inputPath,
     unsigned int wavChannels;
     unsigned int wavSampleRate;
     drwav_uint64 totalFrameCount;
-    float* wavSamples = drwav_open_file_and_read_pcm_frames_f32(
-        inputPath.c_str(), &wavChannels, &wavSampleRate, &totalFrameCount, nullptr);
+    float* wavSamples = drwav_open_memory_and_read_pcm_frames_f32(
+        bytes.data(), bytes.size(), &wavChannels, &wavSampleRate, &totalFrameCount, nullptr);
     
     if (!wavSamples)
     {
@@ -359,10 +369,13 @@ bool AudioConverter::writeWavFile(const std::string& outputPath, const void* pcm
     format.sampleRate = sampleRate;
     format.bitsPerSample = bitDepth;
     
+    // written in memory, then to the file through FileIO, which takes UTF-8 paths
     drwav wav;
-    if (!drwav_init_file_write(&wav, outputPath.c_str(), &format, nullptr))
+    void* data = nullptr;
+    size_t dataSize = 0;
+    if (!drwav_init_memory_write(&wav, &data, &dataSize, &format, nullptr))
     {
-        VortigauntLog::LogF("%s: Failed to open WAV file for writing: %s", __func__, outputPath.c_str());
+        VortigauntLog::LogF("%s: Failed to start the WAV file: %s", __func__, outputPath.c_str());
         return false;
     }
     
@@ -374,8 +387,14 @@ bool AudioConverter::writeWavFile(const std::string& outputPath, const void* pcm
     if (framesWritten != frameCount)
     {
         VortigauntLog::LogF("%s: Only wrote %llu of %zu frames", __func__, framesWritten, frameCount);
+        drwav_free(data, nullptr);
         return false;
     }
-    
-    return true;
+
+    std::ofstream file = FileIO::openWrite(outputPath, std::ios::binary);
+    const bool written = file && file.write(static_cast<const char*>(data), static_cast<std::streamsize>(dataSize));
+    drwav_free(data, nullptr);
+    if (!written)
+        VortigauntLog::LogF("%s: Failed to open WAV file for writing: %s", __func__, outputPath.c_str());
+    return written;
 }

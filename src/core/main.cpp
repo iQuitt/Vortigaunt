@@ -3,8 +3,10 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <shellapi.h>
 #endif
 #include <filesystem>
+#include <string>
 
 
 #ifdef ENABLE_LITHTECH
@@ -349,6 +351,21 @@ bool ExtractPAK(const std::string& pakPath, const std::string& outDir)
     printf("PAK extraction finished. %zu entries written to %s\n",
                 okCount, outDir.c_str());
     return okCount > 0;
+}
+
+// argument index as UTF-8; on Windows argv is in the ANSI code page, so it is read again from the wide command line
+static std::string utf8Argument(int argc, char** argv, int index)
+{
+#ifdef _WIN32
+	int count = 0;
+	if (LPWSTR* wide = CommandLineToArgvW(GetCommandLineW(), &count))
+	{
+		std::string argument = count == argc && index < count ? FileIO::fromPath(std::filesystem::path(wide[index])) : std::string();
+		LocalFree(wide);
+		if (!argument.empty()) return argument;
+	}
+#endif
+	return index < argc ? argv[index] : std::string();
 }
 
 int main(int argc,char** argv)
@@ -784,9 +801,10 @@ int main(int argc,char** argv)
 			printf("Usage: VortigauntTool -audio <input.mp3|ogg> <output.wav> [-rate 22050] [-bits 8]\n");
 			return 1;
 		}
-		std::string inputPath = argv[2];
-		std::string outputPath = argv[3];
-		
+		// the converter takes UTF-8 paths
+		std::string inputPath = utf8Argument(argc, argv, 2);
+		std::string outputPath = utf8Argument(argc, argv, 3);
+
 		AudioConvertSettings settings;
 		settings.sampleRate = 22050;
 		settings.bitDepth = 8;

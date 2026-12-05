@@ -1798,6 +1798,14 @@ The operation is picked from the file type.</source>
         <translation>Unity varlıklarını çıkar</translation>
     </message>
     <message>
+        <source>MP3/OGG to WAV</source>
+        <translation>MP3/OGG&apos;den WAV&apos;a</translation>
+    </message>
+    <message>
+        <source>Sound. Convert writes a WAV GoldSrc plays: 22050 Hz, 16 bit, mono.</source>
+        <translation>Ses. Convert, GoldSrc&apos;nin çaldığı bir WAV yazar: 22050 Hz, 16 bit, mono.</translation>
+    </message>
+    <message>
         <source>Nothing to do</source>
         <translation>Yapılacak bir şey yok</translation>
     </message>
