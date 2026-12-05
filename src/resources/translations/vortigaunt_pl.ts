@@ -394,8 +394,8 @@ Pomyślnie: %1 z %2</translation>
         <translation>Model</translation>
     </message>
     <message>
-        <source>The weapon&apos;s model: a w_ or a p_ model shows it whole</source>
-        <translation>Model broni: model w_ lub p_ pokazuje ją w całości</translation>
+        <source>Any model; for a weapon, its w_ or p_ model shows it whole</source>
+        <translation>Dowolny model; dla broni jej model w_ lub p_ pokazuje ją w całości</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -542,8 +542,8 @@ Pomyślnie: %1 z %2</translation>
         <translation>Zapisz sprite</translation>
     </message>
     <message>
-        <source>Open a weapon&apos;s model.</source>
-        <translation>Otwórz model broni.</translation>
+        <source>Open a model.</source>
+        <translation>Otwórz model.</translation>
     </message>
     <message>
         <source>Drag the red, green and blue rings to turn the model about X, Y and Z; drag elsewhere to look about it</source>
@@ -562,8 +562,8 @@ Pomyślnie: %1 z %2</translation>
         <translation>Arkusz w postaci, w jakiej zostanie zapisany</translation>
     </message>
     <message>
-        <source>Select the weapon&apos;s model</source>
-        <translation>Wybierz model broni</translation>
+        <source>Select the model</source>
+        <translation>Wybierz model</translation>
     </message>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
@@ -602,8 +602,8 @@ Pomyślnie: %1 z %2</translation>
         <translation>%1 i %2, na tym, co tam jest</translation>
     </message>
     <message>
-        <source>Open a weapon&apos;s model first.</source>
-        <translation>Najpierw otwórz model broni.</translation>
+        <source>Open a model first.</source>
+        <translation>Najpierw otwórz model.</translation>
     </message>
     <message>
         <source>Could not write %1</source>
@@ -1232,8 +1232,12 @@ modeli</translation>
         <translation>Retargeting animacji</translation>
     </message>
     <message>
-        <source>Make a weapon&apos;s 640hud sprite from its model...</source>
-        <translation>Utwórz sprite 640hud broni z jej modelu...</translation>
+        <source>Make a 640hud sprite from a model...</source>
+        <translation>Utwórz sprite 640hud z modelu...</translation>
+    </message>
+    <message>
+        <source>HUD</source>
+        <translation>HUD</translation>
     </message>
     <message>
         <source>HUD

@@ -404,7 +404,7 @@ void MainWindow::setupRibbon()
     m_retargetAction = new QAction(tr("Retarget motions onto a GoldSrc model's skeleton..."), this);
     tool(m_retargetAction, tr("Retarget\nanimation"), kIconRig);
     connect(m_retargetAction, &QAction::triggered, this, &MainWindow::onOpenRetargetDialog);
-    m_hudSpriteAction = new QAction(tr("Make a weapon's 640hud sprite from its model..."), this);
+    m_hudSpriteAction = new QAction(tr("Make a 640hud sprite from a model..."), this);
     tool(m_hudSpriteAction, tr("HUD\nsprite"), kIconSprite);
     connect(m_hudSpriteAction, &QAction::triggered, this, &MainWindow::onOpenHudSprite);
     m_lolModelAction = new QAction(tr("League of Legends Models..."), this);
@@ -483,7 +483,7 @@ void MainWindow::setupRibbon()
     m_ribbon->addButton(spriteModeGroup, m_spriteWorkspace->viewModeAction());
     m_ribbon->addButton(spriteModeGroup, m_spriteWorkspace->createModeAction());
     m_ribbon->addButton(spriteModeGroup, m_spriteWorkspace->fixModeAction());
-    QWidget* spriteMakeGroup = m_ribbon->addGroup(spriteTab, tr("Weapon"));
+    QWidget* spriteMakeGroup = m_ribbon->addGroup(spriteTab, tr("HUD"));
     m_ribbon->addButton(spriteMakeGroup, m_hudSpriteAction);
 
     const int wadTab = m_ribbon->addTab(tr("WAD"));

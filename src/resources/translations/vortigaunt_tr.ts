@@ -418,8 +418,8 @@ Başarılı: %1 / %2</translation>
         <translation>Model</translation>
     </message>
     <message>
-        <source>The weapon&apos;s model: a w_ or a p_ model shows it whole</source>
-        <translation>Silahın modeli: w_ ya da p_ modeli silahı bütün gösterir</translation>
+        <source>Any model; for a weapon, its w_ or p_ model shows it whole</source>
+        <translation>Herhangi bir model; silahlarda w_ ya da p_ modeli silahı bütün gösterir</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -566,8 +566,8 @@ Başarılı: %1 / %2</translation>
         <translation>Sprite&apos;ı kaydet</translation>
     </message>
     <message>
-        <source>Open a weapon&apos;s model.</source>
-        <translation>Bir silah modeli aç.</translation>
+        <source>Open a model.</source>
+        <translation>Bir model aç.</translation>
     </message>
     <message>
         <source>Drag the red, green and blue rings to turn the model about X, Y and Z; drag elsewhere to look about it</source>
@@ -586,8 +586,8 @@ Başarılı: %1 / %2</translation>
         <translation>Sheet&apos;in yazılacak hali</translation>
     </message>
     <message>
-        <source>Select the weapon&apos;s model</source>
-        <translation>Silahın modelini seç</translation>
+        <source>Select the model</source>
+        <translation>Modeli seç</translation>
     </message>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
@@ -626,8 +626,8 @@ Başarılı: %1 / %2</translation>
         <translation>%1 ve %2, içindekinin üstüne</translation>
     </message>
     <message>
-        <source>Open a weapon&apos;s model first.</source>
-        <translation>Önce bir silah modeli aç.</translation>
+        <source>Open a model first.</source>
+        <translation>Önce bir model aç.</translation>
     </message>
     <message>
         <source>Could not write %1</source>
@@ -1256,8 +1256,12 @@ görüntüleyici</translation>
         <translation>Animasyon Retargeting</translation>
     </message>
     <message>
-        <source>Make a weapon&apos;s 640hud sprite from its model...</source>
-        <translation>Modelinden silahın 640hud sprite&apos;ını yap...</translation>
+        <source>Make a 640hud sprite from a model...</source>
+        <translation>Bir modelden 640hud sprite&apos;ı yap...</translation>
+    </message>
+    <message>
+        <source>HUD</source>
+        <translation>HUD</translation>
     </message>
     <message>
         <source>HUD

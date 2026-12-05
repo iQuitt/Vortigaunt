@@ -107,7 +107,7 @@ HudSpriteDialog::HudSpriteDialog(QWidget* parent)
     auto* modelForm = new QFormLayout(modelGroup);
     m_modelEdit = new QLineEdit();
     m_modelEdit->setObjectName(QStringLiteral("model"));
-    m_modelEdit->setPlaceholderText(tr("The weapon's model: a w_ or a p_ model shows it whole"));
+    m_modelEdit->setPlaceholderText(tr("Any model; for a weapon, its w_ or p_ model shows it whole"));
     auto* modelBrowse = new QPushButton(tr("Browse..."));
     modelForm->addRow(tr("Model:"), UiUtils::browseRow(m_modelEdit, modelBrowse));
     m_handsCheck = new QCheckBox(tr("Hide the hands"));
@@ -214,7 +214,7 @@ HudSpriteDialog::HudSpriteDialog(QWidget* parent)
     auto* right = new QWidget(splitter);
     auto* rightLayout = new QVBoxLayout(right);
     m_view = new StudioModelView(right);
-    m_view->placeholder = tr("Open a weapon's model.");
+    m_view->placeholder = tr("Open a model.");
     m_view->setOrthographic(true);
     m_view->setPlaying(false);
     m_view->setMinimumHeight(220);
@@ -256,7 +256,7 @@ HudSpriteDialog::HudSpriteDialog(QWidget* parent)
     connect(m_renderTimer, &QTimer::timeout, this, &HudSpriteDialog::render);
 
     connect(modelBrowse, &QPushButton::clicked, this, [this]() {
-        const QString path = QFileDialog::getOpenFileName(this, tr("Select the weapon's model"), QFileInfo(m_modelEdit->text()).absolutePath(),
+        const QString path = QFileDialog::getOpenFileName(this, tr("Select the model"), QFileInfo(m_modelEdit->text()).absolutePath(),
                                                           tr("Studio models (*.mdl);;All files (*.*)"));
         if (!path.isEmpty()) openModel(path);
     });
@@ -576,7 +576,7 @@ void HudSpriteDialog::save()
 {
     if (m_weapon.isNull())
     {
-        m_status->setText(tr("Open a weapon's model first."));
+        m_status->setText(tr("Open a model first."));
         return;
     }
     const QString sprite = m_spriteEdit->text().trimmed().isEmpty() ? m_spriteEdit->placeholderText() : m_spriteEdit->text().trimmed();

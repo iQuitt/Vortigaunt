@@ -394,8 +394,8 @@ Successful: %1 of %2</translation>
         <translation>Model</translation>
     </message>
     <message>
-        <source>The weapon&apos;s model: a w_ or a p_ model shows it whole</source>
-        <translation>The weapon&apos;s model: a w_ or a p_ model shows it whole</translation>
+        <source>Any model; for a weapon, its w_ or p_ model shows it whole</source>
+        <translation>Any model; for a weapon, its w_ or p_ model shows it whole</translation>
     </message>
     <message>
         <source>Browse...</source>
@@ -542,8 +542,8 @@ Successful: %1 of %2</translation>
         <translation>Save sprite</translation>
     </message>
     <message>
-        <source>Open a weapon&apos;s model.</source>
-        <translation>Open a weapon&apos;s model.</translation>
+        <source>Open a model.</source>
+        <translation>Open a model.</translation>
     </message>
     <message>
         <source>Drag the red, green and blue rings to turn the model about X, Y and Z; drag elsewhere to look about it</source>
@@ -562,8 +562,8 @@ Successful: %1 of %2</translation>
         <translation>The sheet as it will be written</translation>
     </message>
     <message>
-        <source>Select the weapon&apos;s model</source>
-        <translation>Select the weapon&apos;s model</translation>
+        <source>Select the model</source>
+        <translation>Select the model</translation>
     </message>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
@@ -602,8 +602,8 @@ Successful: %1 of %2</translation>
         <translation>%1 and %2, over what is there</translation>
     </message>
     <message>
-        <source>Open a weapon&apos;s model first.</source>
-        <translation>Open a weapon&apos;s model first.</translation>
+        <source>Open a model first.</source>
+        <translation>Open a model first.</translation>
     </message>
     <message>
         <source>Could not write %1</source>
@@ -1232,8 +1232,12 @@ viewer</translation>
         <translation>Animation Retargeting</translation>
     </message>
     <message>
-        <source>Make a weapon&apos;s 640hud sprite from its model...</source>
-        <translation>Make a weapon&apos;s 640hud sprite from its model...</translation>
+        <source>Make a 640hud sprite from a model...</source>
+        <translation>Make a 640hud sprite from a model...</translation>
+    </message>
+    <message>
+        <source>HUD</source>
+        <translation>HUD</translation>
     </message>
     <message>
         <source>HUD
