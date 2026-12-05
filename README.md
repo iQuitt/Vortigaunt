@@ -1,4 +1,6 @@
 
+<img src="src/resources/app2.png" alt="Vortigaunt" width="110" align="right">
+
 # Vortigaunt
 
 [![License](https://img.shields.io/badge/license-GPLv3%20%2B%20terms-blue.svg)](ADDITIONAL-TERMS.md)
