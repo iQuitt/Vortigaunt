@@ -9,11 +9,11 @@
 #define VORTIGAUNT_VERSION_STRING "2.0.0"
 
 // Build info (populated by CMake at configure time)
-#define VORTIGAUNT_GIT_COMMIT "551e7c7"
+#define VORTIGAUNT_GIT_COMMIT "0d79812"
 #define VORTIGAUNT_GIT_BRANCH "master"
 #define VORTIGAUNT_BUILD_TYPE "Release"
 #define VORTIGAUNT_OS "Windows"
-#define VORTIGAUNT_LINES_OF_CODE 88784
+#define VORTIGAUNT_LINES_OF_CODE 88792
 
 // GitHub repository for update checks
 #define VORTIGAUNT_GITHUB_OWNER "iQuit (https://github.com/iQuitt)"
