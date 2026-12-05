@@ -4037,10 +4037,6 @@ size) so the effect usually fits one .mdl.</translation>
         <translation>Enable Discord Rich Presence</translation>
     </message>
     <message>
-        <source>Enable Dark Theme</source>
-        <translation>Enable Dark Theme</translation>
-    </message>
-    <message>
         <source>Save</source>
         <translation>Save</translation>
     </message>

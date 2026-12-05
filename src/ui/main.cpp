@@ -54,7 +54,7 @@ int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
 
-    ThemeManager::apply(SettingsDialog::getDarkThemeMode());
+    ThemeManager::apply();
 
 
     bool isInstalled = false;

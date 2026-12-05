@@ -4037,10 +4037,6 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
         <translation>Activar Discord Rich Presence</translation>
     </message>
     <message>
-        <source>Enable Dark Theme</source>
-        <translation>Activar Tema Oscuro</translation>
-    </message>
-    <message>
         <source>Save</source>
         <translation>Guardar</translation>
     </message>

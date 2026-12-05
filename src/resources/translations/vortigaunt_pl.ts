@@ -4038,10 +4038,6 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Włącz Discord Rich Presence</translation>
     </message>
     <message>
-        <source>Enable Dark Theme</source>
-        <translation>Włącz ciemny motyw</translation>
-    </message>
-    <message>
         <source>Save</source>
         <translation>Zapisz</translation>
     </message>

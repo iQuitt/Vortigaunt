@@ -27,7 +27,6 @@
 
 #include "LanguageManager.h"
 #include "ShellActionDialog.h"
-#include "ThemeManager.h"
 #include "core/VortigauntLog.h"
 #include "core/plugins/PluginManager.h"
 
@@ -40,7 +39,7 @@ static const QString KEY_DEVELOPER_MODE = "General/DeveloperMode";
 static const QString KEY_MIRROR_UV_Y = "Models/MirrorUVY";
 static const QString KEY_DISCORD_RPC = "General/DiscordRPC";
 static const QString KEY_EXTRACT_PATH = "General/ExtractPath";
-static const QString KEY_DARK_THEME = "General/DarkTheme";
+static const QString KEY_DARK_THEME = "General/DarkTheme";  // no longer read: the theme is always dark
 
 // one line per loaded plugin with the formats it reads, then the plugins that failed and why
 static QString pluginStatusHtml()
@@ -129,8 +128,6 @@ void SettingsDialog::setupUI()
 	m_discordRpcCheck = new QCheckBox(tr("Enable Discord Rich Presence"));
 	generalLayout->addWidget(m_discordRpcCheck);
 
-    m_darkModeCheck = new QCheckBox(tr("Enable Dark Theme"));
-    generalLayout->addWidget(m_darkModeCheck);
 
     generalGroup->setLayout(generalLayout);
 
@@ -235,7 +232,6 @@ void SettingsDialog::loadSettings()
     m_extractPathEdit->setText(getDefaultExtractPath());
     m_developerModeCheck->setChecked(getDeveloperMode());
 	m_discordRpcCheck->setChecked(getDiscordRpcMode());
-    m_darkModeCheck->setChecked(getDarkThemeMode());
 #ifdef Q_OS_WIN
     updateThumbnailerStatus();
     updateVtfThumbnailerStatus();
@@ -274,6 +270,7 @@ void SettingsDialog::onSave()
         QSettings settings(SETTINGS_ORG, SETTINGS_APP);
         // models open in Vortigaunt's own viewer; the old external viewer's path is dropped
         settings.remove(KEY_MODEL_VIEWER);
+        settings.remove(KEY_DARK_THEME);
         settings.setValue(KEY_STUDIOMDL, QDir::fromNativeSeparators(m_studioMdlEdit->text().trimmed()));
     }
     setUseOwnStudioMdl(m_ownStudioMdlCheck->isChecked());
@@ -281,11 +278,6 @@ void SettingsDialog::onSave()
     setDeveloperMode(m_developerModeCheck->isChecked());
 	setDiscordRpcMode(m_discordRpcCheck->isChecked());
 
-    if (m_darkModeCheck->isChecked() != getDarkThemeMode())
-    {
-        setDarkThemeMode(m_darkModeCheck->isChecked());
-        ThemeManager::apply(m_darkModeCheck->isChecked());
-    }
 
     accept();
 }
@@ -365,18 +357,6 @@ void SettingsDialog::setDiscordRpcMode(bool enabled)
 {
     QSettings settings(SETTINGS_ORG, SETTINGS_APP);
     settings.setValue(KEY_DISCORD_RPC, enabled);
-}
-
-bool SettingsDialog::getDarkThemeMode()
-{
-    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
-    return settings.value(KEY_DARK_THEME, true).toBool();
-}
-
-void SettingsDialog::setDarkThemeMode(bool enabled)
-{
-    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
-    settings.setValue(KEY_DARK_THEME, enabled);
 }
 
 bool SettingsDialog::getMirrorUVY()

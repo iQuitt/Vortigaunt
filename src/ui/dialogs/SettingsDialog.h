@@ -27,11 +27,9 @@ public:
     static bool getDeveloperMode();
     static bool getMirrorUVY();
 	static bool getDiscordRpcMode();
-    static bool getDarkThemeMode();
     static void setDeveloperMode(bool enabled);
     static void setMirrorUVY(bool enabled);
 	static void setDiscordRpcMode(bool enabled);
-    static void setDarkThemeMode(bool enabled);
 
     static QString getDefaultExtractPath();
     static void setDefaultExtractPath(const QString& path);
@@ -75,7 +73,6 @@ private:
     QLineEdit* m_extractPathEdit;
     QCheckBox* m_developerModeCheck;
 	QCheckBox* m_discordRpcCheck;
-    QCheckBox* m_darkModeCheck;
     QPushButton* m_browseExtractPathButton;
 
 #ifdef Q_OS_WIN

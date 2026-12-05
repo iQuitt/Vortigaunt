@@ -4088,10 +4088,6 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Discord Rich Presence&apos;ı Etkinleştir</translation>
     </message>
     <message>
-        <source>Enable Dark Theme</source>
-        <translation>Koyu Temayı Etkinleştir</translation>
-    </message>
-    <message>
         <source>Save</source>
         <translation>Kaydet</translation>
     </message>

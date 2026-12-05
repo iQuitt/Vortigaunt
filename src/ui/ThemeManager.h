@@ -3,9 +3,9 @@
 
 #pragma once
 
-// Applies the application-wide theme (Fusion dark palette or the platform default light look).
+// Applies the program's theme: Fusion with a dark palette.
 class ThemeManager
 {
 public:
-    static void apply(bool dark);
+    static void apply();
 };

@@ -504,15 +504,11 @@ bool ModelViewerWindow::restoreLayout(const QByteArray& state)
 
 void ModelViewerWindow::fitPanelTabs()
 {
-    // the program's own style draws them, with half the room beside the name; made again when the theme changes it
-    const QString name = QApplication::style()->name();
-    QStyle* old = nullptr;
-    if (!m_tabStyle || m_tabStyle->property("vortigauntBase").toString() != name)
+    // Fusion as the program's theme, with half the room beside the name
+    if (!m_tabStyle)
     {
-        old = m_tabStyle;
-        m_tabStyle = new TightTabStyle(QStyleFactory::create(name));
+        m_tabStyle = new TightTabStyle(QStyleFactory::create(QStringLiteral("Fusion")));
         m_tabStyle->setParent(this);
-        m_tabStyle->setProperty("vortigauntBase", name);
     }
     for (QTabBar* bar : m_edit->findChildren<QTabBar*>(Qt::FindDirectChildrenOnly))
     {
@@ -520,7 +516,6 @@ void ModelViewerWindow::fitPanelTabs()
         bar->setElideMode(Qt::ElideNone);
         bar->setUsesScrollButtons(true);
     }
-    delete old;
 }
 
 void ModelViewerWindow::changeEvent(QEvent* event)
