@@ -744,6 +744,8 @@ int main(int argc,char** argv)
 		if (!plugin)
 		{
 			printf("%s\n", ModelPlugin::MissingMessage(inputPath).c_str());
+			for (const PluginLoadFailure& failure : PluginManager::Instance().Failures())
+				printf("ERROR: plugin %s failed to load: %s\n", failure.path.c_str(), failure.reason.c_str());
 			return 1;
 		}
 

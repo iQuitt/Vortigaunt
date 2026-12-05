@@ -18,6 +18,8 @@
 #include <QStandardPaths>
 #include <QFile>
 #include <QLibrary>
+#include <QDesktopServices>
+#include <QUrl>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -27,6 +29,7 @@
 #include "ShellActionDialog.h"
 #include "ThemeManager.h"
 #include "core/VortigauntLog.h"
+#include "core/plugins/PluginManager.h"
 
 static const QString SETTINGS_ORG = "Vortigaunt";
 static const QString SETTINGS_APP = "VortigauntTool";
@@ -38,6 +41,31 @@ static const QString KEY_MIRROR_UV_Y = "Models/MirrorUVY";
 static const QString KEY_DISCORD_RPC = "General/DiscordRPC";
 static const QString KEY_EXTRACT_PATH = "General/ExtractPath";
 static const QString KEY_DARK_THEME = "General/DarkTheme";
+
+// one line per loaded plugin with the formats it reads, then the plugins that failed and why
+static QString pluginStatusHtml()
+{
+    PluginManager& manager = PluginManager::Instance();
+    if (manager.Plugins().empty() && manager.Failures().empty())
+        return SettingsDialog::tr("No plugins installed. A plugin goes in its own folder: plugins/&lt;name&gt;/&lt;name&gt;.dll");
+    QStringList lines;
+    for (const LoadedPlugin& loaded : manager.Plugins())
+    {
+        const VtPlugin* plugin = loaded.plugin;
+        QStringList extensions;
+        for (int32_t i = 0; i < plugin->modelFormatCount; ++i)
+            extensions << QString::fromUtf8(plugin->modelFormats[i]->extensions).split(QLatin1Char(';'), Qt::SkipEmptyParts);
+        QString line = QStringLiteral("<span style=\"color:#3cb371\">%1</span> <b>%2</b>").arg(SettingsDialog::tr("Loaded:"), QString::fromUtf8(plugin->name).toHtmlEscaped());
+        if (plugin->version) line += QLatin1Char(' ') + QString::fromUtf8(plugin->version).toHtmlEscaped();
+        if (!extensions.isEmpty()) line += QStringLiteral(" (%1)").arg(extensions.join(QLatin1Char(' ')).toHtmlEscaped());
+        lines << line;
+    }
+    for (const PluginLoadFailure& failure : manager.Failures())
+        lines << QStringLiteral("<span style=\"color:#e05050\">%1</span> %2: %3")
+                     .arg(SettingsDialog::tr("Not loaded:"), QFileInfo(QString::fromStdString(failure.path)).fileName().toHtmlEscaped(),
+                          QString::fromStdString(failure.reason).toHtmlEscaped());
+    return lines.join(QStringLiteral("<br>"));
+}
 
 SettingsDialog::SettingsDialog(QWidget* parent)
     : QDialog(parent)
@@ -53,18 +81,8 @@ void SettingsDialog::setupUI()
 
     auto* mainLayout = new QVBoxLayout(this);
 
-    auto* viewersGroup = new QGroupBox(tr("Model Viewers (Half-Life)"));
+    auto* viewersGroup = new QGroupBox(tr("Model Compiler (Half-Life)"));
     auto* viewersLayout = new QVBoxLayout();
-
-    // Model Viewer
-    auto* modelLayout = new QHBoxLayout();
-    modelLayout->addWidget(new QLabel(tr("Model Viewer (.mdl):")));
-    m_modelViewerEdit = new QLineEdit();
-    m_modelViewerEdit->setPlaceholderText(tr("Path your Half-Life Model Viewer..."));
-    m_browseModelViewerButton = new QPushButton(tr("Browse..."));
-    modelLayout->addWidget(m_modelViewerEdit, 1);
-    modelLayout->addWidget(m_browseModelViewerButton);
-    viewersLayout->addLayout(modelLayout);
 
     // Model compiler: Vortigaunt's own studiomdl unless the user ticks theirs
     m_ownStudioMdlCheck = new QCheckBox(tr("Use my own studiomdl instead of Vortigaunt's"));
@@ -115,7 +133,31 @@ void SettingsDialog::setupUI()
     generalLayout->addWidget(m_darkModeCheck);
 
     generalGroup->setLayout(generalLayout);
-    
+
+    // which plugins are installed, and why one did not load
+    auto* pluginsGroup = new QGroupBox(tr("Plugins"));
+    auto* pluginsLayout = new QVBoxLayout();
+    auto* pluginsLabel = new QLabel(pluginStatusHtml());
+    pluginsLabel->setTextFormat(Qt::RichText);
+    pluginsLabel->setWordWrap(true);
+    pluginsLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    pluginsLayout->addWidget(pluginsLabel);
+    const QString pluginFolder = QString::fromStdString(PluginManager::Folder());
+    auto* pluginFolderLayout = new QHBoxLayout();
+    auto* pluginFolderLabel = new QLabel(tr("Folder: %1").arg(QDir::toNativeSeparators(pluginFolder)));
+    pluginFolderLabel->setWordWrap(true);
+    pluginFolderLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto* openPluginFolderButton = new QPushButton(tr("Open Folder"));
+    openPluginFolderButton->setEnabled(!pluginFolder.isEmpty());
+    pluginFolderLayout->addWidget(pluginFolderLabel, 1);
+    pluginFolderLayout->addWidget(openPluginFolderButton);
+    pluginsLayout->addLayout(pluginFolderLayout);
+    pluginsGroup->setLayout(pluginsLayout);
+    connect(openPluginFolderButton, &QPushButton::clicked, this, [pluginFolder]() {
+        QDir().mkpath(pluginFolder);
+        QDesktopServices::openUrl(QUrl::fromLocalFile(pluginFolder));
+    });
+
     // Buttons
     auto* buttonLayout = new QHBoxLayout();
     buttonLayout->addStretch();
@@ -127,6 +169,7 @@ void SettingsDialog::setupUI()
     mainLayout->addWidget(viewersGroup);
     mainLayout->addWidget(pathsGroup);
     mainLayout->addWidget(generalGroup);
+    mainLayout->addWidget(pluginsGroup);
 #ifdef Q_OS_WIN
     auto* shellGroup = new QGroupBox(tr("Shells"));
     auto* shellLayout = new QVBoxLayout();
@@ -169,7 +212,6 @@ void SettingsDialog::setupUI()
     mainLayout->addLayout(buttonLayout);
 
     // Connections
-    connect(m_browseModelViewerButton, &QPushButton::clicked, this, &SettingsDialog::onBrowseModelViewer);
     connect(m_browseStudioMdlButton, &QPushButton::clicked, this, &SettingsDialog::onBrowseStudioMdl);
     connect(m_browseExtractPathButton, &QPushButton::clicked, this, &SettingsDialog::onBrowseExtractPath);
     connect(saveButton, &QPushButton::clicked, this, &SettingsDialog::onSave);
@@ -186,7 +228,6 @@ void SettingsDialog::setupUI()
 
 void SettingsDialog::loadSettings()
 {
-    m_modelViewerEdit->setText(getModelViewerPath());
     m_studioMdlEdit->setText(QDir::toNativeSeparators(getOwnStudioMdlPath()));
     m_ownStudioMdlCheck->setChecked(getUseOwnStudioMdl());
     m_studioMdlEdit->setEnabled(m_ownStudioMdlCheck->isChecked());
@@ -200,19 +241,6 @@ void SettingsDialog::loadSettings()
     updateVtfThumbnailerStatus();
     updateContextMenuStatus();
 #endif
-}
-
-void SettingsDialog::onBrowseModelViewer()
-{
-    QString path = QFileDialog::getOpenFileName(
-        this,
-        tr("Select Model Viewer Executable"),
-        m_modelViewerEdit->text(),
-        tr("Executables (*.exe);;All files (*.*)")
-    );
-
-    if (!path.isEmpty())
-        m_modelViewerEdit->setText(path);
 }
 
 void SettingsDialog::onBrowseStudioMdl()
@@ -242,9 +270,10 @@ void SettingsDialog::onBrowseExtractPath()
 
 void SettingsDialog::onSave()
 {
-    setModelViewerPath(m_modelViewerEdit->text().trimmed());
     {
         QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+        // models open in Vortigaunt's own viewer; the old external viewer's path is dropped
+        settings.remove(KEY_MODEL_VIEWER);
         settings.setValue(KEY_STUDIOMDL, QDir::fromNativeSeparators(m_studioMdlEdit->text().trimmed()));
     }
     setUseOwnStudioMdl(m_ownStudioMdlCheck->isChecked());
@@ -259,18 +288,6 @@ void SettingsDialog::onSave()
     }
 
     accept();
-}
-
-QString SettingsDialog::getModelViewerPath()
-{
-    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
-    return settings.value(KEY_MODEL_VIEWER, "").toString();
-}
-
-void SettingsDialog::setModelViewerPath(const QString& path)
-{
-    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
-    settings.setValue(KEY_MODEL_VIEWER, path);
 }
 
 QString SettingsDialog::getStudioMdlPath()

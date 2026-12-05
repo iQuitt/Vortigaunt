@@ -41,6 +41,8 @@ public:
     ~TextureWorkspace() override;
 
     static bool isTexture(const QString& path);
+    // the extensions isTexture takes, lower case, without the dot
+    static const QStringList& textureExtensions();
     // ext without the dot, lower case
     static Decoded decode(const QString& ext, const QByteArray& data, int frame = 0, int face = 0, int mipmap = 0);
 

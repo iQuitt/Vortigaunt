@@ -125,7 +125,6 @@ typedef const VtPlugin* (*VtPluginInitFunction)(const VtHost* host);
 
 // ---- extensions ----
 
-// "metin2.room_light.1": the lightmapped triangles of a Metin2 dungeon room
 typedef struct VtLitTriangle
 {
     float position[3][3];
@@ -139,7 +138,6 @@ typedef void (*VtLitTriangleSink)(void* context, const VtLitTriangle* triangle);
 typedef struct VtRoomLightExtension
 {
     uint32_t size;
-    // the triangles and the lightmap pictures' paths; VT_ERROR_NO_MESH when the room has none
     int (*read)(const char* path, VtLitTriangleSink triangles, VtStringSink lightmaps, void* context);
 } VtRoomLightExtension;
 

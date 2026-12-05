@@ -75,6 +75,7 @@
 #include "core/converters/LtbConverter.h"
 #include "core/VortigauntVersion.h"
 #include "core/plugins/ModelPlugin.h"
+#include "core/plugins/PluginManager.h"
 
 // "*.xyz" for every extension the plugins read
 static QString pluginModelPatterns()
@@ -324,19 +325,16 @@ void MainWindow::setupRibbon()
 
     QAction* openArchiveAction = command(tr("Open\narchive"), tr("Open REZ, PAK, NAR, XFS, VPK, GMA or IMG archives"), kIconArchive);
     QAction* closeArchiveAction = command(tr("Close\narchive"), tr("Close the archive shown"), kIconClose);
-    QAction* extractSelectedAction = command(tr("Extract\nselected"), tr("Extract the selected files to the output folder"), kIconExtract);
-    QAction* extractAllAction = command(tr("Extract\nall"), tr("Extract every file of the archive to the output folder"), kIconExtractAll);
     QAction* extractArchivesAction = command(tr("Extract\nall archives"), tr("Extract every open archive to the output folder, each into a folder of its name"), kIconArchiveAdd);
-    QAction* sendToConvertAction = command(tr("Send to\nConvert"), tr("Extract the selected files and add them to the Convert list"), kIconSend);
+    // the archive's own action: enabled only while a file the Convert list takes is selected
+    QAction* sendToConvertAction = m_archiveWorkspace->convertAction();
+    tool(sendToConvertAction, tr("Send to\nConvert"), kIconSend);
     connect(openArchiveAction, &QAction::triggered, this, [this]() {
         showWorkspace(m_archiveWorkspace);
         m_archiveWorkspace->openArchiveDialog();
     });
     connect(closeArchiveAction, &QAction::triggered, m_archiveWorkspace, &ArchiveWorkspace::closeCurrentArchive);
-    connect(extractSelectedAction, &QAction::triggered, m_archiveWorkspace, &ArchiveWorkspace::extractSelected);
-    connect(extractAllAction, &QAction::triggered, m_archiveWorkspace, &ArchiveWorkspace::extractAll);
     connect(extractArchivesAction, &QAction::triggered, m_archiveWorkspace, &ArchiveWorkspace::extractAllArchives);
-    connect(sendToConvertAction, &QAction::triggered, m_archiveWorkspace, &ArchiveWorkspace::sendSelectedToConvert);
 
     QAction* openTexturesAction = command(tr("Open\ntextures"), tr("Open DTX, VTF, DDS, TGA, BMP, PNG or JPG files"), kIconTextureAdd);
     QAction* openTextureFolderAction = command(tr("Open\nfolder"), tr("Open every texture in a folder and its sub-folders"), kIconFolder);
@@ -450,8 +448,6 @@ void MainWindow::setupRibbon()
     m_ribbon->addButton(archiveGroup, openArchiveAction);
     m_ribbon->addButton(archiveGroup, closeArchiveAction);
     QWidget* extractGroup = m_ribbon->addGroup(archiveTab, tr("Extract"));
-    m_ribbon->addButton(extractGroup, extractSelectedAction);
-    m_ribbon->addButton(extractGroup, extractAllAction);
     m_ribbon->addButton(extractGroup, extractArchivesAction);
     m_ribbon->addButton(extractGroup, sendToConvertAction);
 
@@ -546,7 +542,7 @@ void MainWindow::setupRibbon()
     m_ribbon->addButton(experimentalGroup, m_mseViewAction);
 #endif
 
-    m_downloadRibbonTab = m_ribbon->addTab(tr("Download"));
+    m_downloadRibbonTab = m_ribbon->addTab(tr("Other"));
     QWidget* downloadGroup = m_ribbon->addGroup(m_downloadRibbonTab, tr("Download"));
     m_ribbon->addButton(downloadGroup, m_lolModelAction);
     m_ribbon->addButton(downloadGroup, m_steamWorkshopAction);
@@ -909,6 +905,7 @@ m_animationGroup = new QGroupBox(tr("Animation Files"), properties);
     m_logEdit->setAcceptDrops(false);
     m_logEdit->setFont(QFont("Consolas", 9));
     VortigauntLog::addLogWidget(m_logEdit);
+    PluginManager::Instance().LogStatus();
     logLayout->addWidget(m_logEdit, 1);
     // a double click on a compiler's file(line) message opens the file there
     m_logEdit->viewport()->installEventFilter(this);
@@ -1000,6 +997,8 @@ void MainWindow::setupPreview()
         m_textureWorkspace->addFromMemory(name, data);
     });
     connect(m_archiveWorkspace, &ArchiveWorkspace::openSprite, this, &MainWindow::openSprite);
+    connect(m_archiveWorkspace, &ArchiveWorkspace::openModel, this, &MainWindow::openModel);
+    m_archiveWorkspace->setConvertible([](const QString& name) { return canConvert(name); });
 
     m_textureWorkspace = new TextureWorkspace([this]() { return outputDir(); }, this);
     m_textureWorkspace->hide();
@@ -1269,6 +1268,12 @@ void MainWindow::onWorkspaceChanged(int index)
     }
 }
 
+bool MainWindow::canConvert(const QString& path)
+{
+    // what addPaths puts in the list for a file; the rest opens in a tab of its own or is refused
+    return !hasOwnTab(path) && (detectFileOp(path) != FileOp::None || QFileInfo(path).suffix().compare(QStringLiteral("mdl"), Qt::CaseInsensitive) == 0);
+}
+
 MainWindow::FileOp MainWindow::detectFileOp(const QString& path)
 {
     const QString ext = QFileInfo(path).suffix().toLower();
@@ -1354,7 +1359,7 @@ void MainWindow::addPaths(const QStringList& paths)
             {
                 elsewhere << file;
             }
-            else if (detectFileOp(file) != FileOp::None || info.suffix().compare(QStringLiteral("mdl"), Qt::CaseInsensitive) == 0)
+            else if (canConvert(file))
             {
                 addFileRow(file, QString());
                 listed.insert(file);

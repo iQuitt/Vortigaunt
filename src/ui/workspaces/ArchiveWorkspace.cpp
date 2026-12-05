@@ -10,6 +10,7 @@
 #include "ui/workspaces/TextureWorkspace.h"
 #include "utils/FileIO.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QComboBox>
 #include <QDir>
@@ -22,6 +23,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProgressBar>
@@ -69,6 +71,14 @@ constexpr int kKindRole = Qt::UserRole + 2;
 
 // bigger entries are not read just to be shown
 constexpr qint64 kMaxPreviewBytes = 64ll * 1024 * 1024;
+// a model and what it needs, taken out to be shown in the model viewer
+constexpr qint64 kMaxModelBytes = 256ll * 1024 * 1024;
+
+// what Vortigaunt's model viewer reads (ModelViewerWindow::load)
+bool isViewableModel(const QString& ext)
+{
+    return ext == QLatin1String("mdl") || ext == QLatin1String("smd");
+}
 constexpr qint64 kMaxTextPreviewBytes = 256 * 1024;
 
 EntryKind kindOf(const QString& ext)
@@ -141,6 +151,7 @@ ArchiveWorkspace::ArchiveWorkspace(std::function<QString()> outputDir, QWidget* 
     m_entryList->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_entryList->header()->setSectionResizeMode(1, QHeaderView::Interactive);
     m_entryList->header()->resizeSection(1, 240);
+    m_entryList->setContextMenuPolicy(Qt::CustomContextMenu);
     centreLayout->addWidget(m_entryList, 1);
 
     auto* bottomRow = new QHBoxLayout();
@@ -180,12 +191,10 @@ ArchiveWorkspace::ArchiveWorkspace(std::function<QString()> outputDir, QWidget* 
     m_infoLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     rightLayout->addWidget(m_infoLabel);
     m_openButton = new QPushButton(tr("Open in viewer"), right);
-    m_extractButton = new QPushButton(tr("Extract selected"), right);
-    m_convertButton = new QPushButton(tr("Send to Convert list"), right);
-    m_convertButton->setToolTip(tr("Extract the selected files to the output folder and add them to the Convert list"));
+    m_convertAction = new QAction(tr("Send to Convert list"), this);
+    m_convertAction->setToolTip(tr("Extract the selected files the Convert list takes and add them to it"));
+    m_convertAction->setEnabled(false);
     rightLayout->addWidget(m_openButton);
-    rightLayout->addWidget(m_extractButton);
-    rightLayout->addWidget(m_convertButton);
     m_wadButton = new QPushButton(tr("Send to WAD"), right);
     m_wadButton->setToolTip(tr("Add the selected textures to the WAD open in the WAD tab"));
     rightLayout->addWidget(m_wadButton);
@@ -205,8 +214,8 @@ ArchiveWorkspace::ArchiveWorkspace(std::function<QString()> outputDir, QWidget* 
     connect(m_entryList, &QTreeWidget::itemSelectionChanged, this, &ArchiveWorkspace::updatePreview);
     connect(m_entryList, &QTreeWidget::itemDoubleClicked, this, &ArchiveWorkspace::openSelectedInViewer);
     connect(m_openButton, &QPushButton::clicked, this, &ArchiveWorkspace::openSelectedInViewer);
-    connect(m_extractButton, &QPushButton::clicked, this, &ArchiveWorkspace::extractSelected);
-    connect(m_convertButton, &QPushButton::clicked, this, &ArchiveWorkspace::sendSelectedToConvert);
+    connect(m_convertAction, &QAction::triggered, this, &ArchiveWorkspace::sendSelectedToConvert);
+    connect(m_entryList, &QWidget::customContextMenuRequested, this, &ArchiveWorkspace::showEntryMenu);
     connect(m_wadButton, &QPushButton::clicked, this, &ArchiveWorkspace::sendSelectedToWad);
 
     showArchive(-1);
@@ -304,7 +313,7 @@ void ArchiveWorkspace::showArchive(int index)
     ArchiveSource* source = index >= 0 && index < static_cast<int>(m_archives.size()) ? m_archives[index].get() : nullptr;
     if (!source)
     {
-        m_countLabel->setText(tr("Open an archive from the ribbon, or drop one here."));
+        m_countLabel->setText(tr("Open an archive or drop one here."));
         updatePreview();
         return;
     }
@@ -413,8 +422,8 @@ void ArchiveWorkspace::updatePreview()
     const std::vector<size_t> selected = selectedEntries();
     ArchiveSource* source = current();
     m_openButton->setEnabled(false);
-    m_extractButton->setEnabled(source && !selected.empty() && !m_busy);
-    m_convertButton->setEnabled(source && !selected.empty() && !m_busy);
+    const bool convertible = source && !m_busy && selectionConvertible();
+    m_convertAction->setEnabled(convertible);
     bool textures = false;
     for (size_t index : selected)
         textures = textures || (source && TextureWorkspace::isTexture(source->entries()[index].path));
@@ -434,11 +443,12 @@ void ArchiveWorkspace::updatePreview()
     const EntryKind kind = kindOf(ext);
     m_infoLabel->setText(QStringLiteral("<b>%1</b><br>%2<br>%3")
                              .arg(QFileInfo(entry.path).fileName().toHtmlEscaped(), entry.path.toHtmlEscaped(), UiUtils::formatSize(entry.size)));
-    m_openButton->setEnabled(kind == EntryKind::Texture || kind == EntryKind::Sprite);
+    m_openButton->setEnabled(kind == EntryKind::Texture || kind == EntryKind::Sprite || isViewableModel(ext));
 
     if ((kind != EntryKind::Texture && kind != EntryKind::Text) || entry.size > static_cast<quint64>(kMaxPreviewBytes))
     {
         m_previewNote->setText(kind == EntryKind::Sprite ? tr("Open the sprite in the viewer to see its frames.")
+                               : isViewableModel(ext)    ? tr("Open the model in the viewer to see it.")
                                                          : tr("No preview for this type."));
         m_previewStack->setCurrentWidget(m_previewNote);
         return;
@@ -514,7 +524,119 @@ void ArchiveWorkspace::openSelectedInViewer()
         out.write(data.constData(), data.size());
         out.close();
         emit openSprite(file);
+        return;
     }
+
+    if (isViewableModel(ext))
+    {
+        // GoldSrc keeps textures and sequences in <name>t.mdl / <name>01.mdl beside the
+        // model; an SMD names its textures by file name in its own folder. Those come out
+        // with it, under the archive's own folders, so the viewer finds them.
+        const int slash = entry.path.lastIndexOf('/');
+        const QString folder = slash >= 0 ? entry.path.left(slash) : QString();
+        const QString base = QFileInfo(name).completeBaseName().toLower();
+        const QString root = QDir(QDir::temp().filePath("VortigauntArchive")).filePath(QFileInfo(source->filePath()).completeBaseName());
+        const std::vector<ArchiveSource::Entry>& entries = source->entries();
+        std::vector<size_t> take{ selected.front() };
+        qint64 total = static_cast<qint64>(entry.size);
+        for (size_t i = 0; i < entries.size(); ++i)
+        {
+            if (i == selected.front())
+                continue;
+            const int otherSlash = entries[i].path.lastIndexOf('/');
+            if ((otherSlash >= 0 ? entries[i].path.left(otherSlash) : QString()).compare(folder, Qt::CaseInsensitive) != 0)
+                continue;
+            const QFileInfo other(entries[i].path);
+            const QString otherExt = other.suffix().toLower();
+            const bool belongs = ext == QLatin1String("mdl")
+                ? otherExt == QLatin1String("mdl") && other.completeBaseName().toLower().startsWith(base)
+                : TextureWorkspace::isTexture(other.fileName()) || otherExt == QLatin1String("smd");
+            if (!belongs || total + static_cast<qint64>(entries[i].size) > kMaxModelBytes)
+                continue;
+            take.push_back(i);
+            total += static_cast<qint64>(entries[i].size);
+        }
+
+        QString modelFile;
+        for (size_t index : take)
+        {
+            QByteArray bytes;
+            if (index == selected.front())
+                bytes = data;
+            else if (!source->read(index, bytes))
+                continue;
+            const QString file = QDir(root).filePath(ArchiveSource::safeRelativePath(entries[index].path));
+            QDir().mkpath(QFileInfo(file).absolutePath());
+            std::ofstream out = FileIO::openWrite(file.toStdString(), std::ios::binary);
+            out.write(bytes.constData(), bytes.size());
+            out.close();
+            if (index == selected.front())
+                modelFile = out.good() || QFileInfo::exists(file) ? file : QString();
+        }
+        if (!modelFile.isEmpty())
+            emit openModel(modelFile);
+        else
+            VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Could not take %1 out of the archive").arg(entry.path));
+    }
+}
+
+void ArchiveWorkspace::setConvertible(std::function<bool(const QString&)> convertible)
+{
+    m_convertible = std::move(convertible);
+    updatePreview();
+}
+
+bool ArchiveWorkspace::selectionConvertible() const
+{
+    ArchiveSource* source = current();
+    if (!source || !m_convertible)
+        return false;
+    for (size_t index : selectedEntries())
+        if (m_convertible(QFileInfo(source->entries()[index].path).fileName()))
+            return true;
+    return false;
+}
+
+void ArchiveWorkspace::showEntryMenu(const QPoint& pos)
+{
+    ArchiveSource* source = current();
+    if (!source)
+        return;
+    // a right click on a file outside the selection works on that file
+    QTreeWidgetItem* clicked = m_entryList->itemAt(pos);
+    if (clicked && !clicked->isSelected())
+    {
+        m_entryList->clearSelection();
+        clicked->setSelected(true);
+        m_entryList->setCurrentItem(clicked);
+    }
+    const size_t count = selectedEntries().size();
+
+    QMenu menu(this);
+    QAction* open = menu.addAction(tr("Open in viewer"));
+    open->setEnabled(m_openButton->isEnabled());
+    menu.addSeparator();
+    QAction* extract = menu.addAction(count > 1 ? tr("Extract %1 files").arg(count) : tr("Extract"));
+    extract->setEnabled(count > 0 && !m_busy);
+    QAction* extractAllFiles = menu.addAction(tr("Extract the whole archive"));
+    extractAllFiles->setEnabled(!source->entries().empty() && !m_busy);
+    menu.addSeparator();
+    QAction* convert = menu.addAction(tr("Send to Convert list"));
+    convert->setEnabled(m_convertAction->isEnabled());
+    QAction* wad = menu.addAction(tr("Send to WAD"));
+    wad->setEnabled(m_wadButton->isEnabled());
+
+    QAction* chosen = menu.exec(m_entryList->viewport()->mapToGlobal(pos));
+    if (chosen == open)
+        openSelectedInViewer();
+    else if (chosen == extract)
+        extractSelected();
+    else if (chosen == extractAllFiles)
+        extractAll();
+    else if (chosen == convert)
+        sendSelectedToConvert();
+    else if (chosen == wad)
+        sendSelectedToWad();
 }
 
 void ArchiveWorkspace::extractSelected()
@@ -574,9 +696,14 @@ QString ArchiveWorkspace::currentArchivePath() const
 
 void ArchiveWorkspace::sendSelectedToConvert()
 {
-    std::vector<size_t> selected = selectedEntries();
     ArchiveSource* source = current();
-    if (selected.empty() || !source)
+    if (!source)
+        return;
+    std::vector<size_t> selected;
+    for (size_t index : selectedEntries())
+        if (!m_convertible || m_convertible(QFileInfo(source->entries()[index].path).fileName()))
+            selected.push_back(index);
+    if (selected.empty())
         return;
     // a GTA model reads the TXD of its name from its folder, so that comes out with it
     QSet<QString> txds;

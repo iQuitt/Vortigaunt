@@ -190,6 +190,8 @@ private:
     void setupKeyboardShortcuts();
 
     static FileOp detectFileOp(const QString& path);
+    // a file the Convert list takes (by its name and, for some, its contents)
+    static bool canConvert(const QString& path);
 
     static QString fileOpName(FileOp op);
 

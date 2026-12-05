@@ -13,6 +13,7 @@
 #include <vector>
 
 class ArchiveSource;
+class QAction;
 class QComboBox;
 class QLabel;
 class QLineEdit;
@@ -37,6 +38,10 @@ public:
     int openArchives(const QStringList& paths);
     bool isBusy() const { return m_busy; }
     QString currentArchivePath() const;
+    // which entries "Send to Convert" takes, by name (MainWindow::canConvert)
+    void setConvertible(std::function<bool(const QString&)> convertible);
+    // for the ribbon: enabled only while the selection holds a file the Convert list takes
+    QAction* convertAction() const { return m_convertAction; }
 
 public slots:
     void openArchiveDialog();
@@ -54,6 +59,8 @@ signals:
     void addToConvert(const QStringList& paths);
     void openTexture(const QString& name, const QByteArray& data);
     void openSprite(const QString& path);
+    // a model extracted to a temporary folder, for Vortigaunt's model viewer
+    void openModel(const QString& path);
     void sendToWad(const QList<QPair<QString, QImage>>& images);
 
 private:
@@ -62,6 +69,8 @@ private:
     void applyFilter();
     void updatePreview();
     void openSelectedInViewer();
+    void showEntryMenu(const QPoint& pos);
+    bool selectionConvertible() const;
     std::vector<size_t> selectedEntries() const;
     // in the background; done gets the written files, on the UI thread
     void extract(ArchiveSource* source, const std::vector<size_t>& indices, const std::function<void(const QStringList&)>& done);
@@ -72,6 +81,7 @@ private:
     ArchiveSource* current() const;
 
     std::function<QString()> m_outputDir;
+    std::function<bool(const QString&)> m_convertible;
     std::vector<std::unique_ptr<ArchiveSource>> m_archives;
     bool m_busy = false;
     std::vector<ArchiveSource*> m_extractQueue;  // what extractAllArchives still has to do
@@ -90,7 +100,6 @@ private:
     QLabel*         m_previewNote = nullptr;
     QLabel*         m_infoLabel = nullptr;
     QPushButton*    m_openButton = nullptr;
-    QPushButton*    m_extractButton = nullptr;
-    QPushButton*    m_convertButton = nullptr;
     QPushButton*    m_wadButton = nullptr;
+    QAction*        m_convertAction = nullptr;
 };

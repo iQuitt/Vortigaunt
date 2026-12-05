@@ -246,10 +246,15 @@ TextureWorkspace::TextureWorkspace(std::function<QString()> outputDir, QWidget* 
 
 TextureWorkspace::~TextureWorkspace() = default;
 
-bool TextureWorkspace::isTexture(const QString& path)
+const QStringList& TextureWorkspace::textureExtensions()
 {
     static const QStringList extensions = { "dtx", "vtf", "dds", "tga", "bmp", "png", "jpg", "jpeg" };
-    return extensions.contains(QFileInfo(path).suffix().toLower());
+    return extensions;
+}
+
+bool TextureWorkspace::isTexture(const QString& path)
+{
+    return textureExtensions().contains(QFileInfo(path).suffix().toLower());
 }
 
 TextureWorkspace::Decoded TextureWorkspace::decode(const QString& ext, const QByteArray& data, int frame, int face, int mipmap)
@@ -486,7 +491,12 @@ void TextureWorkspace::showLayer()
     // DTX alpha is gloss: shown only when asked for on its own
     const auto channels = static_cast<TextureView::Channels>(m_channelCombo->currentData().toInt());
     m_view->setChannels(m_decoded.alphaIsGloss && channels == TextureView::Channels::ColorAndAlpha ? TextureView::Channels::Color : channels);
-    m_view->placeholder = m_current >= 0 ? tr("This texture could not be decoded.") : tr("Open textures from the ribbon, or drop them here.");
+    QStringList formats;
+    for (const QString& ext : textureExtensions())
+        if (ext != QLatin1String("jpeg"))  // the same as jpg
+            formats << ext.toUpper();
+    m_view->placeholder = m_current >= 0 ? tr("This texture could not be decoded.")
+                                         : tr("Open a texture or drop it here (%1)").arg(formats.join(QStringLiteral(", ")));
     m_view->setImage(m_decoded.image, keepView);
     updateInfo();
 }

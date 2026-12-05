@@ -165,10 +165,7 @@ void PluginManager::load()
 
 void PluginManager::loadFile(const std::string& path)
 {
-    auto fail = [&](const std::string& reason) {
-        m_failures.push_back({ path, reason });
-        VortigauntLog::Vortigaunt_Printf("WARNING: plugin " + path + " not loaded: " + reason);
-    };
+    auto fail = [&](const std::string& reason) { m_failures.push_back({ path, reason }); };
 
     std::string error;
     void* library = openLibrary(FileIO::toPath(path), error);
@@ -192,7 +189,32 @@ void PluginManager::loadFile(const std::string& path)
         if (const std::string problem = checkModelFormat(plugin->modelFormats[i]); !problem.empty()) return fail(problem);
 
     m_plugins.push_back({ path, plugin });
-    VortigauntLog::Vortigaunt_Printf("Plugin: " + std::string(plugin->name) + " " + (hasText(plugin->version) ? plugin->version : "") + " (" + path + ")");
+}
+
+void PluginManager::LogStatus()
+{
+    load();
+    if (m_plugins.empty() && m_failures.empty())
+    {
+        const std::string folder = Folder();
+        VortigauntLog::Vortigaunt_Printf("No plugins in " + (folder.empty() ? std::string("the plugins folder") : folder));
+        return;
+    }
+    for (const LoadedPlugin& loaded : m_plugins)
+    {
+        const VtPlugin* plugin = loaded.plugin;
+        std::string formats;
+        for (int32_t i = 0; i < plugin->modelFormatCount; ++i)
+        {
+            std::string extensions = plugin->modelFormats[i]->extensions;
+            std::replace(extensions.begin(), extensions.end(), ';', ' ');
+            formats += (formats.empty() ? "" : " ") + extensions;
+        }
+        VortigauntLog::Vortigaunt_Printf("^2Plugin loaded:^7 " + std::string(plugin->name) + (hasText(plugin->version) ? std::string(" ") + plugin->version : std::string())
+                                         + (formats.empty() ? std::string() : " (" + formats + ")") + " - " + loaded.path);
+    }
+    for (const PluginLoadFailure& failure : m_failures)
+        VortigauntLog::Vortigaunt_Printf("ERROR: Plugin " + failure.path + " failed to load: " + failure.reason);
 }
 
 const std::vector<LoadedPlugin>& PluginManager::Plugins()

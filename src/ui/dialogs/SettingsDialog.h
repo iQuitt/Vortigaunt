@@ -18,7 +18,6 @@ class SettingsDialog : public QDialog
 public:
     explicit SettingsDialog(QWidget* parent = nullptr);
 
-    static QString getModelViewerPath();
     static QString getStudioMdlPath();
     static void setStudioMdlPath(const QString& path);
     static QString getBundledStudioMdlPath();
@@ -29,7 +28,6 @@ public:
     static bool getMirrorUVY();
 	static bool getDiscordRpcMode();
     static bool getDarkThemeMode();
-    static void setModelViewerPath(const QString& path);
     static void setDeveloperMode(bool enabled);
     static void setMirrorUVY(bool enabled);
 	static void setDiscordRpcMode(bool enabled);
@@ -49,7 +47,6 @@ public:
 
 
 private slots:
-    void onBrowseModelViewer();
     void onBrowseStudioMdl();
     void onBrowseExtractPath();
     void onSave();
@@ -72,7 +69,6 @@ private:
     bool callThumbnailerDllFunction(const QString& dllFileName, const char* functionName);
 #endif
 
-    QLineEdit* m_modelViewerEdit;
     QLineEdit* m_studioMdlEdit;
     QPushButton* m_browseStudioMdlButton;
     QCheckBox* m_ownStudioMdlCheck;
@@ -80,7 +76,6 @@ private:
     QCheckBox* m_developerModeCheck;
 	QCheckBox* m_discordRpcCheck;
     QCheckBox* m_darkModeCheck;
-    QPushButton* m_browseModelViewerButton;
     QPushButton* m_browseExtractPathButton;
 
 #ifdef Q_OS_WIN

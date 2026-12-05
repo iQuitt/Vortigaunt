@@ -237,6 +237,30 @@
         <source>Extracted %1 archive(s) to %2</source>
         <translation>%1 arşiv %2 konumuna çıkarıldı</translation>
     </message>
+    <message>
+        <source>Open an archive or drop one here.</source>
+        <translation>Bir arşiv açın ya da buraya bırakın.</translation>
+    </message>
+    <message>
+        <source>Open the model in the viewer to see it.</source>
+        <translation>Modeli görmek için görüntüleyicide açın.</translation>
+    </message>
+    <message>
+        <source>Extract the selected files the Convert list takes and add them to it</source>
+        <translation>Seçili dosyalardan Dönüştür listesinin aldıklarını çıkarır ve listeye ekler</translation>
+    </message>
+    <message>
+        <source>Extract %1 files</source>
+        <translation>%1 dosyayı çıkar</translation>
+    </message>
+    <message>
+        <source>Extract</source>
+        <translation>Çıkar</translation>
+    </message>
+    <message>
+        <source>Extract the whole archive</source>
+        <translation>Tüm arşivi çıkar</translation>
+    </message>
 </context>
 <context>
     <name>AudioConvertDialog</name>
@@ -2062,6 +2086,10 @@ aç</translation>
     <message>
         <source>Archives, sprites, WADs and other textures open in their own tabs.</source>
         <translation>Arşivler, sprite&apos;lar, WAD&apos;lar ve diğer dokular kendi sekmelerinde açılır.</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Diğer</translation>
     </message>
 </context>
 <context>
@@ -3980,6 +4008,30 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
+        <source>Plugins</source>
+        <translation>Eklentiler</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>Klasör: %1</translation>
+    </message>
+    <message>
+        <source>Open Folder</source>
+        <translation>Klasörü Aç</translation>
+    </message>
+    <message>
+        <source>No plugins installed. A plugin goes in its own folder: plugins/&amp;lt;name&amp;gt;/&amp;lt;name&amp;gt;.dll</source>
+        <translation>Yüklü eklenti yok. Her eklenti kendi klasörüne konur: plugins/&amp;lt;ad&amp;gt;/&amp;lt;ad&amp;gt;.dll</translation>
+    </message>
+    <message>
+        <source>Loaded:</source>
+        <translation>Yüklendi:</translation>
+    </message>
+    <message>
+        <source>Not loaded:</source>
+        <translation>Yüklenemedi:</translation>
+    </message>
+    <message>
         <source>Use my own studiomdl instead of Vortigaunt&apos;s</source>
         <translation>Vortigaunt&apos;unki yerine kendi studiomdl&apos;imi kullan</translation>
     </message>
@@ -4178,6 +4230,10 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Select Model Viewer Executable</source>
         <translation>Model Görüntüleyici Uygulaması Seç</translation>
+    </message>
+    <message>
+        <source>Model Compiler (Half-Life)</source>
+        <translation>Model Derleyici (Half-Life)</translation>
     </message>
 </context>
 <context>
@@ -5468,6 +5524,10 @@ Hata: %1</translation>
     <message>
         <source>Saved %1 texture(s) to %2</source>
         <translation>%1 doku %2 konumuna kaydedildi</translation>
+    </message>
+    <message>
+        <source>Open a texture or drop it here (%1)</source>
+        <translation>Bir doku açın ya da buraya bırakın (%1)</translation>
     </message>
 </context>
 <context>

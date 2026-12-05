@@ -33,6 +33,8 @@ public:
 
     const std::vector<LoadedPlugin>& Plugins();
     const std::vector<PluginLoadFailure>& Failures();
+    // writes the loaded plugins and the ones that failed to the log
+    void LogStatus();
 
     // the model format that reads this file's extension, or null
     const VtModelFormat* ModelFormatFor(const std::string& path);
