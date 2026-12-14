@@ -87,6 +87,10 @@ public:
     static bool textureFromImage(const QImage& source, StudioTexture& texture);
     StudioModelView* view() const { return m_view; }
     QMainWindow* editWindow() const { return m_edit; }
+#ifdef ENABLE_AUTORIG
+    // the rig panel compares the shown model's rigging against this model's
+    bool setOriginalRigging(const QString& path);
+#endif
     // restore the default layout
     void resetLayout();
     // the panels, the UV editor's split and, as a window of its own, its place on screen
@@ -145,6 +149,12 @@ private:
     QWidget* buildControllers();
     QWidget* buildAttachments();
     QWidget* buildHitboxes();
+    // how the vertices are rigged: a bone's vertices, every bone's, stray ones, stretch in the sequence
+    QWidget* buildRig();
+    // bone list with vertex counts, for the shown model
+    void fillRigBones();
+    // colours and skeleton for the rig panel's choice, on the shown model and sequence
+    void applyRigPaint();
     QWidget* buildConsole();
     QWidget* buildTransform();
     QWidget* buildUvMap();
@@ -442,4 +452,13 @@ private:
     QSpinBox* m_hitboxGroup = nullptr;
     VectorEdit m_hitboxMin, m_hitboxMax;
     QLineEdit* m_hitboxQc = nullptr;
+
+    QComboBox* m_rigBone = nullptr;
+    QComboBox* m_rigMode = nullptr;
+    QPushButton* m_rigPick = nullptr;
+    QCheckBox* m_rigSkeleton = nullptr;
+    QLabel* m_rigSummary = nullptr;
+    QLabel* m_rigOriginalName = nullptr;
+    // the same mesh rigged another way, to compare with (Auto-Rig builds)
+    std::shared_ptr<const StudioModel> m_rigOriginal;
 };

@@ -11,6 +11,7 @@
 #include <QWidget>
 #include <QPoint>
 #include <QVector3D>
+#include <QVector4D>
 
 #include <assimp/matrix4x4.h>
 
@@ -130,6 +131,11 @@ public:
     const Scene& scene() const { return m_scene; }
     // highlights in the first model; -1 for none
     void setHighlight(int bone, int attachment, int hitbox);
+    // colours over the first model per body part, submodel and vertex: rgb, and in alpha how much; empty for none
+    using VertexPaint = std::vector<std::vector<std::vector<QVector4D>>>;
+    void setVertexPaint(VertexPaint paint);
+    // the first model's skeleton with a bone red, the bones under it green and the rest blue; -1 for none
+    void setSkeletonFocus(int bone);
     float framesPerSecond() const { return m_fps; }
     int drawnTriangles() const { return m_triangles; }
     bool bounds(QVector3D& low, QVector3D& high, int onlyModel = -1) const;
@@ -220,6 +226,8 @@ private:
         std::vector<unsigned int> textures; 
         unsigned int vao = 0;
         unsigned int vbo = 0;
+        unsigned int paintVbo = 0;
+        bool painted = false;  // the paint buffer matches the paint and the meshes
         bool uploaded = false;
         int animatedBounds = -1;  // unknown, none, found
         aiVector3D animatedLow, animatedHigh;
@@ -234,6 +242,8 @@ private:
     void releaseTextures(Model& model);
     void buildVertices(const Model& model, std::vector<float>& out) const;
     void upload(Model& model);
+    // the first model's paint per corner, or none
+    void uploadPaint(Model& model);
     void release(Model& model);
     void releaseAll();
     void drawModel(Model& model, bool additivePass);
@@ -296,6 +306,8 @@ private:
     QColor m_background;
     Display m_display;
     int m_highlightBone = -1, m_highlightAttachment = -1, m_highlightHitbox = -1;
+    VertexPaint m_paint;
+    int m_skeletonFocus = -1;
     int m_looping = SequenceLooping;
     float m_speed = 1.0f;
     int m_camera = ArcBall;

@@ -26,6 +26,7 @@ set(VORTIGAUNT_CORE_HEADERS
     core/mdl/StudioModel.h
     core/mdl/StudioSimplify.h
     core/mdl/StudioSplit.h
+    core/mdl/StudioRigCheck.h
     core/mdl/StudioDecompiler.h
     core/autorig/SkeletonMath.h
     core/autorig/Retarget.h
@@ -102,6 +103,7 @@ set(VORTIGAUNT_GUI_HEADERS
 
     ui/ThemeManager.h
     ui/UiUtils.h
+    ui/InstanceChannel.h
 
     core/LanguageManager.h
     core/VortigauntUpdateCheck.h
@@ -120,6 +122,7 @@ set(VORTIGAUNT_CORE
     core/mdl/StudioModel.cpp
     core/mdl/StudioSimplify.cpp
     core/mdl/StudioSplit.cpp
+    core/mdl/StudioRigCheck.cpp
     core/mdl/StudioDecompiler.cpp
     core/autorig/SkeletonMath.cpp
     core/autorig/Retarget.cpp
@@ -183,6 +186,7 @@ set(VORTIGAUNT_GUI
     ui/MainWindow.cpp
     ui/ThemeManager.cpp
     ui/UiUtils.cpp
+    ui/InstanceChannel.cpp
 
     ui/dialogs/SpriteFixDialog.cpp
     ui/dialogs/SettingsDialog.cpp
@@ -257,6 +261,10 @@ if(VORTIGAUNT_AUTORIG)
         core/autorig/HeatRig.h core/autorig/HeatRig.cpp
         core/autorig/MeshBvh.h core/autorig/MeshBvh.cpp
         core/autorig/WeightTransfer.h core/autorig/WeightTransfer.cpp
+        core/autorig/JointDetect.h core/autorig/JointDetect.cpp
+        core/autorig/PoseTransfer.h core/autorig/PoseTransfer.cpp
+        core/autorig/JointHelpers.h core/autorig/JointHelpers.cpp
+        core/autorig/RigMath.h core/autorig/RigMath.cpp
         core/mdl/HandSwap.h core/mdl/HandSwap.cpp
     )
     target_compile_definitions(VortigauntTool PRIVATE ENABLE_AUTORIG)
@@ -322,6 +330,11 @@ if(BUILD_GUI)
         core/autorig/HeatRig.h core/autorig/HeatRig.cpp
         core/autorig/MeshBvh.h core/autorig/MeshBvh.cpp
         core/autorig/WeightTransfer.h core/autorig/WeightTransfer.cpp
+        core/autorig/JointDetect.h core/autorig/JointDetect.cpp
+        core/autorig/PoseTransfer.h core/autorig/PoseTransfer.cpp
+        core/autorig/JointHelpers.h core/autorig/JointHelpers.cpp
+        core/autorig/RigMath.h core/autorig/RigMath.cpp
+        core/autorig/RigCompare.h core/autorig/RigCompare.cpp
         ui/dialogs/AutoRigDialog.h ui/dialogs/AutoRigDialog.cpp
         core/autorig/LolRig.h core/autorig/LolRig.cpp
         ui/widgets/LolRigPanel.h ui/widgets/LolRigPanel.cpp
@@ -360,6 +373,10 @@ if(BUILD_GUI)
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/HeatRig.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/MeshBvh.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/WeightTransfer.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/JointDetect.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/PoseTransfer.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/JointHelpers.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigCompare.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/map/*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/mdl/HandSwap.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/ui/dialogs/AutoRigDialog.*"

@@ -1196,7 +1196,8 @@ void MainWindow::openPaths(const QStringList& paths)
             openWad(path);
         else if (ext == "mdl" && info.fileName().startsWith(QStringLiteral("p_"), Qt::CaseInsensitive))
             openWeaponFit(path);
-        else if (ext == "mdl" && detectFileOp(path) == FileOp::None)
+        // a v_ model opened is to be looked at too; v_ to p_ is chosen on Convert
+        else if (ext == "mdl")
             openModel(path);
         else
             others << path;

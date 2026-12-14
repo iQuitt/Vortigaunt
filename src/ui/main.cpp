@@ -13,6 +13,9 @@
 #include <QColor>
 #include <QDir>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <QLockFile>
+#include <QThread>
 #include <QStandardPaths>
 #include "ThemeManager.h"
 #include "Discord_Integration.h"
@@ -25,6 +28,7 @@
 #endif
 
 #include "MainWindow.h"
+#include "InstanceChannel.h"
 
 #ifdef METIN2_SCRIPT_EFFECT
 #include "windows/MseViewerWindow.h"
@@ -53,6 +57,38 @@ __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
+
+    // files opened from Explorer while a window is open go to that window, as tabs of its viewers;
+    // this launch leaves before it opens the log, which would empty that window's
+    QStringList files;
+    const QStringList launch = app.arguments();
+    const bool view = launch.size() >= 4 && launch.at(1) == QLatin1String("--shell") && launch.at(2) == QLatin1String("view");
+    for (const QString& arg : launch.mid(view ? 3 : 1))
+        if (QFileInfo::exists(arg))
+            files << QFileInfo(arg).absoluteFilePath();
+    const bool shell = launch.size() >= 2 && launch.at(1) == QLatin1String("--shell");
+    // Explorer starts one launch per selected file, all at once: the one that takes this lock opens the window, the
+    // others wait for it to listen and hand their files over. The lock goes with its process, even a crashed one
+    QLockFile firstLaunch(QDir(QDir::tempPath()).filePath(InstanceChannel::name(QStringLiteral("main")) + QStringLiteral(".lock")));
+    const bool first = !shell && firstLaunch.tryLock(0);
+    if ((!shell || view) && !files.isEmpty())
+    {
+        if (InstanceChannel::send(QStringLiteral("main"), files))
+            return 0;
+        if (!shell && !first)
+        {
+            QElapsedTimer waited;
+            waited.start();
+            while (waited.elapsed() < 20000)
+            {
+                QThread::msleep(100);
+                if (InstanceChannel::send(QStringLiteral("main"), files))
+                    return 0;
+            }
+        }
+        if (view && InstanceChannel::send(QStringLiteral("shell-view"), files))
+            return 0;
+    }
 
     ThemeManager::apply();
 
@@ -167,7 +203,22 @@ int main(int argc, char* argv[])
 
 
 
+    MainWindow* window = nullptr;
+    const bool listening = InstanceChannel::listen(QStringLiteral("main"), &app, [&window](const QStringList& more) {
+        if (!window)
+            return;
+        window->openPaths(more);
+        if (window->isMinimized())
+            window->showNormal();
+        window->raise();
+        window->activateWindow();
+    }) != nullptr;
+    // another launch may have started listening a moment ago
+    if (!listening && !files.isEmpty() && InstanceChannel::send(QStringLiteral("main"), files))
+        return 0;
+
     MainWindow wndw;
+    window = &wndw;
     wndw.show();
     if (args.size() > 1)
         wndw.openPaths(args.mid(1));

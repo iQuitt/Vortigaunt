@@ -5,12 +5,14 @@
 
 #include "utils/util.hpp"
 #include "core/mdl/StudioModel.h"
+#include "core/mdl/StudioRigCheck.h"
 #include "core/VortigauntLog.h"
 
 #include <QKeyEvent>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
+#include <QOpenGLFunctions>
 #include <QOpenGLPaintDevice>
 #include <QMouseEvent>
 #include <QOpenGLShaderProgram>
@@ -45,15 +47,18 @@ const char* kVertexShader = R"(
 layout(location = 0) in vec3 position;
 layout(location = 1) in vec3 normal;
 layout(location = 2) in vec2 texCoord;
+layout(location = 3) in vec4 paint;
 uniform mat4 viewProjection;
 out vec3 vNormal;
 out vec3 vPosition;
 out vec2 vTexCoord;
+out vec4 vPaint;
 void main()
 {
     vNormal = normal;
     vPosition = position;
     vTexCoord = texCoord;
+    vPaint = paint;
     gl_Position = viewProjection * vec4(position, 1.0);
 }
 )";
@@ -63,40 +68,41 @@ const char* kFragmentShader = R"(
 in vec3 vNormal;
 in vec3 vPosition;
 in vec2 vTexCoord;
+in vec4 vPaint;
 uniform sampler2D tex;
 uniform int mode;
 uniform vec3 lightDirection;
 uniform vec4 tint;
 uniform float opacity;
 out vec4 color;
-void main()
+vec4 shade()
 {
     if (mode == 5)
-    {
-        color = tint;
-        return;
-    }
+        return tint;
     if (mode == 4)
     {
         vec3 facing = normalize(cross(dFdx(vPosition), dFdy(vPosition)));
-        color = vec4(tint.rgb * min(0.55 + 0.6 * abs(dot(facing, lightDirection)), 1.2), tint.a);
-        return;
+        return vec4(tint.rgb * min(0.55 + 0.6 * abs(dot(facing, lightDirection)), 1.2), tint.a);
     }
     float light = 0.55 + 0.6 * max(dot(normalize(vNormal), -lightDirection), 0.0);
     if (mode == 3)
-    {
-        color = vec4(tint.rgb * min(light, 1.2), tint.a);
-        return;
-    }
+        return vec4(tint.rgb * min(light, 1.2), tint.a);
     vec4 texel = texture(tex, vTexCoord);
     if (mode == 1 && texel.a < 0.5)
         discard;
     if (mode == 2)
+        return vec4(texel.rgb * opacity, 1.0);
+    return vec4(texel.rgb * min(light, 1.2), opacity);
+}
+void main()
+{
+    color = shade();
+    // painted: lines take the colour, surfaces keep their light and texture in it
+    if (vPaint.a > 0.0)
     {
-        color = vec4(texel.rgb * opacity, 1.0);
-        return;
+        float bright = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+        color.rgb = mix(color.rgb, mode == 5 ? vPaint.rgb : vPaint.rgb * (0.35 + 0.65 * bright), vPaint.a);
     }
-    color = vec4(texel.rgb * min(light, 1.2), opacity);
 }
 )";
 
@@ -419,6 +425,7 @@ void StudioModelView::replaceModel(int index, std::shared_ptr<const StudioModel>
     shown.data = std::move(model);
     // rebuild meshes and textures
     shown.arranged = false;
+    shown.painted = false;
     shown.textured = false;
     shown.animatedBounds = -1;
     redraw();
@@ -489,6 +496,7 @@ void StudioModelView::setBody(int model, int part, int subModel)
         entry.body.resize(part + 1, 0);
     entry.body[part] = subModel;
     entry.arranged = false;
+    entry.painted = false;
     redraw();
 }
 
@@ -529,6 +537,20 @@ void StudioModelView::setHighlight(int bone, int attachment, int hitbox)
     m_highlightBone = bone;
     m_highlightAttachment = attachment;
     m_highlightHitbox = hitbox;
+    redraw();
+}
+
+void StudioModelView::setVertexPaint(VertexPaint paint)
+{
+    m_paint = std::move(paint);
+    if (!m_models.empty())
+        m_models[0].painted = false;
+    redraw();
+}
+
+void StudioModelView::setSkeletonFocus(int bone)
+{
+    m_skeletonFocus = bone;
     redraw();
 }
 
@@ -854,6 +876,47 @@ void StudioModelView::upload(Model& model)
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(6 * sizeof(float)));
     glBindVertexArray(0);
     model.uploaded = true;
+    model.painted = false;
+}
+
+void StudioModelView::uploadPaint(Model& model)
+{
+    model.painted = true;
+    // corners in the order buildVertices writes them; a paint of another shape is none
+    std::vector<float> corners;
+    bool any = false;
+    const StudioModel& data = *model.data;
+    if (&model == &m_models.front() && m_paint.size() == data.bodyParts.size())
+    {
+        for (size_t part = 0; part < data.bodyParts.size(); ++part)
+        {
+            const StudioSubModel* shown = shownSubModel(model, part);
+            if (!shown)
+                continue;
+            const size_t sub = static_cast<size_t>(shown - data.bodyParts[part].models.data());
+            const std::vector<QVector4D>* colours = sub < m_paint[part].size() && m_paint[part][sub].size() == shown->vertices.size() ? &m_paint[part][sub] : nullptr;
+            for (const StudioMesh& mesh : shown->meshes)
+                for (const StudioTriVertex& corner : mesh.triangles)
+                {
+                    const QVector4D colour = colours && corner.vertex >= 0 && corner.vertex < static_cast<int>(colours->size()) ? (*colours)[corner.vertex] : QVector4D();
+                    corners.insert(corners.end(), { colour.x(), colour.y(), colour.z(), colour.w() });
+                    any = any || colour.w() > 0.0f;
+                }
+        }
+    }
+    glBindVertexArray(model.vao);
+    if (any)
+    {
+        if (!model.paintVbo)
+            glGenBuffers(1, &model.paintVbo);
+        glBindBuffer(GL_ARRAY_BUFFER, model.paintVbo);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(corners.size() * sizeof(float)), corners.data(), GL_STATIC_DRAW);
+        glEnableVertexAttribArray(3);
+        glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), nullptr);
+    }
+    else
+        glDisableVertexAttribArray(3);
+    glBindVertexArray(0);
 }
 
 void StudioModelView::release(Model& model)
@@ -863,9 +926,12 @@ void StudioModelView::release(Model& model)
     releaseTextures(model);
     model.textured = false;
     glDeleteBuffers(1, &model.vbo);
+    if (model.paintVbo)
+        glDeleteBuffers(1, &model.paintVbo);
     glDeleteVertexArrays(1, &model.vao);
-    model.vbo = model.vao = 0;
+    model.vbo = model.vao = model.paintVbo = 0;
     model.uploaded = false;
+    model.painted = false;
 }
 
 void StudioModelView::setScene(const Scene& scene)
@@ -1377,7 +1443,31 @@ void StudioModelView::drawOverlays()
         // overlays: drawn over the model
         glDisable(GL_DEPTH_TEST);
         std::vector<float> points;
-        if (d.bones)
+        if (first && m_skeletonFocus >= 0 && m_skeletonFocus < static_cast<int>(model.bones.size()))
+        {
+            // each bone and the line from its parent: the focus red, under it green, the rest blue
+            const std::vector<bool> under = BoneAndDescendants(data, m_skeletonFocus);
+            std::vector<float> lines[3], joints[3];
+            for (size_t i = 0; i < data.bones.size() && i < model.bones.size(); ++i)
+            {
+                const int kind = static_cast<int>(i) == m_skeletonFocus ? 0 : under[i] ? 1 : 2;
+                addPoint(joints[kind], boneOrigin(model.bones[i]));
+                const int parent = data.bones[i].parent;
+                if (parent < 0 || parent >= static_cast<int>(model.bones.size()))
+                    continue;
+                addPoint(lines[kind], boneOrigin(model.bones[parent]));
+                addPoint(lines[kind], boneOrigin(model.bones[i]));
+            }
+            const QColor colours[3] = { QColor(255, 50, 50), QColor(60, 230, 60), QColor(70, 110, 255) };
+            for (int kind = 2; kind >= 0; --kind)
+                drawLines(lines[kind], colours[kind], GL_LINES);
+            for (int kind = 2; kind >= 0; --kind)
+            {
+                glPointSize(kind == 0 ? 10.0f : 6.0f);
+                drawLines(joints[kind], colours[kind], GL_POINTS);
+            }
+        }
+        else if (d.bones)
         {
             std::vector<float> lines;
             for (size_t i = 0; i < data.bones.size() && i < model.bones.size(); ++i)
@@ -1773,6 +1863,8 @@ void StudioModelView::paintGL()
     m_program->setUniformValue("tex", 0);
     m_program->setUniformValue("lightDirection", QVector3D(-0.4f, 0.3f, -1.0f).normalized());
     m_program->setUniformValue("opacity", m_display.opacity);
+    // what a buffer without paint reads: none
+    m_context->functions()->glVertexAttrib4f(3, 0.0f, 0.0f, 0.0f, 0.0f);
     glActiveTexture(GL_TEXTURE0);
     drawBackground();
 
@@ -1786,6 +1878,8 @@ void StudioModelView::paintGL()
             uploadTextures(model);
         if (!model.arranged)
             arrange(model);
+        if (!model.painted)
+            uploadPaint(model);
         buildVertices(model, vertices);
         m_triangles += static_cast<int>(vertices.size()) / kFloatsPerVertex / 3;
         glBindBuffer(GL_ARRAY_BUFFER, model.vbo);
@@ -1819,6 +1913,16 @@ void StudioModelView::paintGL()
     glDepthMask(GL_TRUE);
     for (Model& model : m_models)
         drawModel(model, false);
+    // a painted wireframe shows its vertices as points, as MilkShape does
+    if (m_display.mode == Display::Wireframe && !m_paint.empty() && !m_models.empty())
+    {
+        glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
+        glPointSize(4.0f);
+        m_program->setUniformValue("tint", QVector4D(1.0f, 1.0f, 1.0f, 1.0f));
+        drawModel(m_models.front(), false);
+        glPointSize(1.0f);
+        m_program->setUniformValue("tint", solid);
+    }
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE);

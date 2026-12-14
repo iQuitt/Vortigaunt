@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-GPLv3%20%2B%20terms-blue.svg)](ADDITIONAL-TERMS.md)
 [![GitHub Stars](https://img.shields.io/github/stars/iQuitt/Vortigaunt?style=social)](https://github.com/iQuitt/Vortigaunt)
 [![GitHub Issues](https://img.shields.io/github/issues/iQuitt/Vortigaunt)](https://github.com/iQuitt/Vortigaunt/issues)
-[![Version](https://img.shields.io/badge/version-1.2.0b-green.svg)](https://github.com/iQuitt/Vortigaunt/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-green.svg)](https://github.com/iQuitt/Vortigaunt/releases)
 ![Qt Version](https://img.shields.io/badge/Qt-6.8+-41CD52?style=flat&logo=qt&logoColor=white)
 [![Discord](https://img.shields.io/discord/1463565216485867622?style=flat&logo=discord&logoColor=white&label=discord&color=5865F2)](https://discord.gg/PZ9JzgHHKa)
 
@@ -19,8 +19,40 @@ This Project Main Purpose is Convert game assets from various engines to GoldSrc
 
 ## Features
 
+Every tool opens as a tab in one window, with its commands in the ribbon on top. Files opened from Explorer go to their own tab,
+and Convert runs in the background and can be stopped.
+
+### Model Viewer
+- **View GoldSrc models** - Cameras, scene, body parts, textures, model data, bone controllers, bones, attachments, hitboxes
+  and transformation panels, with a console.
+- **Edit while viewing** - Add or remove attachments, rename sequences, name unnamed parts, reduce polygons and split
+  body parts that are over the limits on save
+- **UV Map Editor** - Edit the UV map, and fix it when textures are imported
+- **SMD and QC preview** - Open an SMD or QC and see the parts joined and the animations played before compiling
+- **Effects** - Muzzle flashes and shells, animated bounds and a mouth that follows the sound
+- **Double-sided faces** - Render the unseen side of a mesh
+- **Warnings** - A model with more than 4 attachments gives a warning, because the game keeps four per entity
+
+### Model Compiler and Decompiler
+- **Vortigaunt StudioMDL** (Only Windows) - Vortigaunt comes with its own `studiomdl`, built from the Half-Life 1 SDK:
+  - Reads BMP, PNG, TGA and JPEG textures and reduces them to 256 colors
+  - Splits a body part over the vertex, normal or triangle limit into extra body parts
+  - Errors show the file and line they come from, and how to fix them
+  - The changes are listed in [tools/studiomdl/README.md](tools/studiomdl/README.md). Settings can switch to your own studiomdl.
+- **MDL Decompiler** - Decompile GoldSrc models to SMD, animation SMDs, BMP textures and a QC that compiles back
+- **Explorer Context Menu** (Only Windows) - Compile, decompile and view models from the right-click menu of
+  .mdl, .qc, .fbx and .glb files. Register it in Settings.
+
+### Animation
+- **Animation Retargeting** - Retarget motions from FBX, GLB, SMD and MDL onto a GoldSrc model's skeleton, also between
+  different skeletons
+- FBX and GLB files without a mesh are written as a skeleton SMD
+
 ### Model Exports
 - **LTB to SMD** (Only Windows) - Export LithTech Models to Valve SMD with Animations and Bone [Watch Video](https://youtu.be/I2yra8eqjds?t=18)
+- **FBX/GLB/OBJ to SMD** - Export meshes to SMD, with their bones and animations when the file has them
+- **v_ to p_ / w_ model** - Make the p_ and w_ models of a weapon from its v_ model, and see the p_ model in the hands of a
+  player model (Counter-Strike, Half-Life, Sven Co-op)
 - **Plugins** - More model formats to SMD through plugins: a plugin is `plugins/<name>/<name>.dll` next to the program,
   written against [src/plugin/VortigauntPlugin.h](src/plugin/VortigauntPlugin.h). `VortigauntTool -plugins` lists them.
 - **DFF to SMD** - Export GTA San Andreas Models to Valve SMD with Bones, Textures (TXD) and QC
@@ -48,12 +80,15 @@ This Project Main Purpose is Convert game assets from various engines to GoldSrc
 - **CSO/CSN/CSOL Sprite Fix** - Extract DDS-based sprites (v3) to GoldSrc format (v2)
 - **Create Sprite from Image** - Create Sprites (v2 and v3) from different images (PNG, JPG, BMP, TGA)
 - **LithTech Sprite View** (Only Windows) - View Lithtech Engine sprite and Extract as Goldsrc Sprite)
+- **HUD Sprite** - Make a 640hud sprite and its txt file by rendering a model. Any model works; for a weapon, its w_ or p_
+  model shows it whole
 
 ### Other
 - **League of Legends Integration** - Download champion models without installing the game Via [Khada](https://modelviewer.lol/)
   - The logic is simple. Vortigaunt will download and start displaying your chosen model from Khada, and you can quickly convert it to SMD, including textures, bones, and animations. [Watch Video](https://youtu.be/45ddtHjq5Cg)
+- **Steam Workshop Downloader** - Download Steam Workshop items
 
-- Convert MP3/OGG to WAV (16 Bit Resolution, 22050 Sampling rate and Mono Channel)
+- Convert MP3/OGG to WAV (16 Bit Resolution, 22050 Sampling rate and Mono Channel), from the Convert list too
 - DTX Thumbnail Extension.
 	- View DTX files as thumbnails in Windows Explorer
 	- View VTF Files as thumbnails in Windows Explorer

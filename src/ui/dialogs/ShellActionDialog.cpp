@@ -3,6 +3,7 @@
 
 #include "ShellActionDialog.h"
 #include "SettingsDialog.h"
+#include "ui/InstanceChannel.h"
 #include "core/QCFile.h"
 #include "core/converters/FbxGlbConverter.h"
 #include "core/mdl/StudioDecompiler.h"
@@ -16,8 +17,6 @@
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QListWidget>
-#include <QLocalServer>
-#include <QLocalSocket>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProgressBar>
@@ -42,22 +41,9 @@ enum Role
     DetailsRole
 };
 
-QString serverName(const QString& action)
+QString channelOf(const QString& action)
 {
-    return QStringLiteral("VortigauntShell-") + action;
-}
-
-// hands the files to a window already open for the command
-bool sendToRunning(const QString& action, const QStringList& files)
-{
-    QLocalSocket socket;
-    socket.connectToServer(serverName(action));
-    if (!socket.waitForConnected(300)) return false;
-    socket.write(files.join(QLatin1Char('\n')).toUtf8());
-    socket.flush();
-    socket.waitForBytesWritten(2000);
-    socket.disconnectFromServer();
-    return true;
+    return QStringLiteral("shell-") + action;
 }
 
 void openViewer(const QString& model)
@@ -66,6 +52,35 @@ void openViewer(const QString& model)
     viewer->setAttribute(Qt::WA_DeleteOnClose);
     viewer->load(model);
     viewer->show();
+}
+
+void bringToFront(QWidget* window)
+{
+    if (window->isMinimized()) window->showNormal();
+    window->raise();
+    window->activateWindow();
+}
+
+// one viewer window: models viewed from Explorer later open as its tabs
+int runViewer(const QStringList& files)
+{
+    // the main window, when open, takes them into its Model Viewer
+    if (InstanceChannel::send(QStringLiteral("main"), files) || InstanceChannel::send(channelOf(QStringLiteral("view")), files)) return 0;
+    auto* viewer = new ModelViewerWindow();
+    viewer->setAttribute(Qt::WA_DeleteOnClose);
+    auto open = [viewer](const QStringList& models) {
+        for (const QString& model : models) viewer->load(model);
+        bringToFront(viewer);
+    };
+    if (!InstanceChannel::listen(channelOf(QStringLiteral("view")), viewer, open)
+        && InstanceChannel::send(channelOf(QStringLiteral("view")), files))
+    {
+        delete viewer;
+        return 0;
+    }
+    viewer->show();
+    open(files);
+    return QApplication::exec();
 }
 }
 
@@ -262,32 +277,21 @@ void ShellActionDialog::showItem()
 
 int ShellActionDialog::run(const QString& action, const QStringList& files)
 {
-    if (action == QLatin1String("view"))
-    {
-        for (const QString& file : files) openViewer(file);
-        return QApplication::exec();
-    }
-    if (sendToRunning(action, files)) return 0;
-    auto* server = new QLocalServer(qApp);
-    // another launch may have started listening a moment ago
-    if (!server->listen(serverName(action)) && sendToRunning(action, files)) return 0;
+    if (action == QLatin1String("view")) return runViewer(files);
+    if (InstanceChannel::send(channelOf(action), files)) return 0;
 
     auto* dialog = new ShellActionDialog(action);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    QObject::connect(server, &QLocalServer::newConnection, dialog, [server, dialog]() {
-        while (QLocalSocket* socket = server->nextPendingConnection())
-        {
-            auto* received = new QByteArray();
-            QObject::connect(socket, &QLocalSocket::readyRead, socket, [socket, received]() { *received += socket->readAll(); });
-            QObject::connect(socket, &QLocalSocket::disconnected, dialog, [socket, received, dialog]() {
-                *received += socket->readAll();
-                dialog->addFiles(QString::fromUtf8(*received).split(QLatin1Char('\n'), Qt::SkipEmptyParts));
-                dialog->raise();
-                delete received;
-                socket->deleteLater();
-            });
-        }
-    });
+    // another launch may have started listening a moment ago
+    if (!InstanceChannel::listen(channelOf(action), dialog, [dialog](const QStringList& more) {
+            dialog->addFiles(more);
+            bringToFront(dialog);
+        })
+        && InstanceChannel::send(channelOf(action), files))
+    {
+        delete dialog;
+        return 0;
+    }
     dialog->show();
     dialog->addFiles(files);
     return QApplication::exec();

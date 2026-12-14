@@ -12,7 +12,11 @@
 #include "core/mdl/StudioModel.h"
 #include "core/mdl/StudioSimplify.h"
 #include "core/mdl/StudioSplit.h"
+#include "core/mdl/StudioRigCheck.h"
 #include "ui/widgets/UvMapEditor.h"
+#ifdef ENABLE_AUTORIG
+#include "core/autorig/RigCompare.h"
+#endif
 
 #include <QApplication>
 #include <QClipboard>
@@ -73,7 +77,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <iterator>
+#include <numeric>
 
 namespace
 {
@@ -387,6 +393,7 @@ ModelViewerWindow::ModelViewerWindow(QWidget* parent)
     addPanel(QT_TR_NOOP("Bone Controllers"), buildControllers(), first);
     addPanel(QT_TR_NOOP("Attachments"), buildAttachments(), first);
     addPanel(QT_TR_NOOP("Hitboxes"), buildHitboxes(), first);
+    addPanel(QT_TR_NOOP("Rig"), buildRig(), first);
     addPanel(QT_TR_NOOP("Transformation"), buildTransform(), first);
     addPanel(QT_TR_NOOP("Console"), buildConsole(), first, true);
     m_displayDock->raise();
@@ -2316,6 +2323,260 @@ QWidget* ModelViewerWindow::buildHitboxes()
     return panel;
 }
 
+namespace
+{
+// the rig panel's colourings, in its list's order
+enum RigColouring { RigOff, RigBone, RigAllBones, RigStray, RigStretch, RigAgainstOriginal };
+}
+
+QWidget* ModelViewerWindow::buildRig()
+{
+    auto* panel = new QWidget();
+    auto* row = new QHBoxLayout(panel);
+    auto* grid = new QGridLayout();
+    grid->addWidget(new QLabel(tr("Colour")), 0, 0);
+    m_rigMode = new QComboBox();
+    m_rigMode->setObjectName(QStringLiteral("rigMode"));
+    m_rigMode->addItems({ tr("Off"), tr("Selected Bone"), tr("All Bones"), tr("Stray Vertices"), tr("Stretch in Sequence") });
+#ifdef ENABLE_AUTORIG
+    m_rigMode->addItem(QStringLiteral("Against Original Rigging"));
+#endif
+    grid->addWidget(m_rigMode, 0, 1);
+    grid->addWidget(new QLabel(tr("Bone")), 1, 0);
+    m_rigBone = new QComboBox();
+    m_rigBone->setObjectName(QStringLiteral("rigBone"));
+    m_rigBone->setMinimumWidth(220);
+    grid->addWidget(m_rigBone, 1, 1);
+    m_rigPick = new QPushButton(tr("Pick on Model"));
+    m_rigPick->setObjectName(QStringLiteral("rigPick"));
+    m_rigPick->setToolTip(tr("Click the model to choose the bone of the vertex nearest the click; dragging still turns the view"));
+    m_rigPick->setCheckable(true);
+    grid->addWidget(m_rigPick, 2, 1);
+    m_rigSkeleton = new QCheckBox(tr("Show Skeleton"));
+    m_rigSkeleton->setToolTip(tr("The chosen bone red, the bones under it green, the rest blue"));
+    m_rigSkeleton->setChecked(true);
+    grid->addWidget(m_rigSkeleton, 3, 1);
+    grid->setRowStretch(4, 1);
+    grid->setColumnStretch(1, 1);
+    row->addLayout(grid, 1);
+
+    auto* column = new QVBoxLayout();
+#ifdef ENABLE_AUTORIG
+    auto* original = new QHBoxLayout();
+    auto* pickOriginal = new QPushButton(QStringLiteral("Original Rigging..."));
+    pickOriginal->setToolTip(QStringLiteral("The same mesh with the rigging it should have, such as the model before Auto-Rig"));
+    original->addWidget(pickOriginal);
+    m_rigOriginalName = new QLabel(QStringLiteral("None"));
+    original->addWidget(m_rigOriginalName, 1);
+    column->addLayout(original);
+    connect(pickOriginal, &QPushButton::clicked, this, [this]() {
+        const Asset* shown = asset();
+        const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Original Rigging"), shown ? QFileInfo(shown->path).absolutePath() : QString(),
+                                                          QStringLiteral("Studio models (*.mdl)"));
+        if (!path.isEmpty()) setOriginalRigging(path);
+    });
+#endif
+    m_rigSummary = new QLabel();
+    m_rigSummary->setObjectName(QStringLiteral("rigSummary"));
+    m_rigSummary->setWordWrap(true);
+    m_rigSummary->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_rigSummary->setMinimumWidth(260);
+    column->addWidget(m_rigSummary);
+    column->addStretch(1);
+    row->addLayout(column, 2);
+
+    connect(m_rigMode, &QComboBox::currentIndexChanged, this, &ModelViewerWindow::applyRigPaint);
+    connect(m_rigSkeleton, &QCheckBox::toggled, this, &ModelViewerWindow::applyRigPaint);
+    connect(m_rigBone, &QComboBox::currentIndexChanged, this, [this](int bone) {
+        // the Bones panel shows the same bone
+        if (bone >= 0 && bone < m_boneCombo->count()) m_boneCombo->setCurrentIndex(bone);
+        applyRigPaint();
+    });
+    // one click picks for the rig panel or places an attachment, not both
+    connect(m_rigPick, &QPushButton::toggled, this, [this](bool on) {
+        if (on) m_placeAttachment->setChecked(false);
+        m_view->setSurfacePicking(on || m_placeAttachment->isChecked());
+    });
+    connect(m_placeAttachment, &QPushButton::toggled, this, [this](bool on) {
+        if (on) m_rigPick->setChecked(false);
+    });
+    connect(m_view, &StudioModelView::surfacePicked, this, [this](int bone) {
+        if (!m_rigPick->isChecked() || bone < 0 || bone >= m_rigBone->count()) return;
+        if (m_rigMode->currentIndex() == RigOff) m_rigMode->setCurrentIndex(RigBone);
+        m_rigBone->setCurrentIndex(bone);
+    });
+    applyRigPaint();
+    return panel;
+}
+
+#ifdef ENABLE_AUTORIG
+bool ModelViewerWindow::setOriginalRigging(const QString& path)
+{
+    auto loaded = std::make_shared<StudioModel>();
+    if (!loaded->Load(path.toStdString()))
+    {
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("ERROR: Could not read %1: %2").arg(QDir::toNativeSeparators(path), QString::fromStdString(loaded->GetError())));
+        return false;
+    }
+    m_rigOriginal = loaded;
+    m_rigOriginalName->setText(QFileInfo(path).fileName());
+    m_rigOriginalName->setToolTip(QDir::toNativeSeparators(path));
+    if (m_rigMode->currentIndex() != RigAgainstOriginal)
+        m_rigMode->setCurrentIndex(RigAgainstOriginal);
+    else
+        applyRigPaint();
+    return true;
+}
+#endif
+
+void ModelViewerWindow::fillRigBones()
+{
+    const Asset* shown = asset();
+    const int was = m_rigBone->currentIndex();
+    const QSignalBlocker block(m_rigBone);
+    m_rigBone->clear();
+    if (!shown) return;
+    const StudioModel& data = *shown->model;
+    const std::vector<int> counts = CountBoneVertices(data, &shown->body);
+    for (size_t i = 0; i < data.bones.size(); ++i)
+        m_rigBone->addItem(tr("%1 - %2 vertices").arg(indexed(data.bones[i].name, static_cast<int>(i))).arg(counts[i]));
+    m_rigBone->setCurrentIndex(std::clamp(was, 0, m_rigBone->count() - 1));
+}
+
+void ModelViewerWindow::applyRigPaint()
+{
+    if (!m_rigMode || !m_rigBone) return;
+    const Asset* shown = asset();
+    const int mode = m_rigMode->currentIndex();
+    const int bone = m_rigBone->currentIndex();
+    m_view->setSkeletonFocus(shown && mode != RigOff && m_rigSkeleton->isChecked() ? bone : -1);
+    if (!shown || mode == RigOff)
+    {
+        m_view->setVertexPaint({});
+        m_rigSummary->setText(tr("Choose a colouring to see which bone moves each vertex."));
+        return;
+    }
+    const StudioModel& data = *shown->model;
+    StudioModelView::VertexPaint paint(data.bodyParts.size());
+    for (size_t p = 0; p < data.bodyParts.size(); ++p)
+        for (const StudioSubModel& sub : data.bodyParts[p].models) paint[p].emplace_back(sub.vertices.size(), QVector4D());
+    // colour of each vertex shown from its place and bone; the counts are of what is shown
+    auto each = [&](const std::function<QVector4D(size_t, size_t, size_t, int)>& colourOf) {
+        for (size_t p = 0; p < data.bodyParts.size(); ++p)
+            for (size_t m = 0; m < data.bodyParts[p].models.size(); ++m)
+            {
+                const int chosen = p < shown->body.size() ? shown->body[p] : 0;
+                if (static_cast<int>(m) != std::clamp(chosen, 0, static_cast<int>(data.bodyParts[p].models.size()) - 1)) continue;
+                const StudioSubModel& sub = data.bodyParts[p].models[m];
+                for (size_t v = 0; v < sub.vertices.size() && v < sub.vertexBones.size(); ++v) paint[p][m][v] = colourOf(p, m, v, sub.vertexBones[v]);
+            }
+    };
+    auto rgba = [](const QColor& colour, float amount) { return QVector4D(colour.redF(), colour.greenF(), colour.blueF(), amount); };
+    auto boneName = [&data](int b) { return b >= 0 && b < static_cast<int>(data.bones.size()) ? QString::fromStdString(data.bones[b].name) : QString(); };
+    const std::vector<int> counts = CountBoneVertices(data, &shown->body);
+    QString summary;
+
+    if (mode == RigBone)
+    {
+        each([&](size_t, size_t, size_t, int b) { return b == bone ? rgba(QColor(255, 40, 40), 0.9f) : QVector4D(); });
+        summary = bone >= 0 && bone < static_cast<int>(counts.size()) ? tr("%1 moves %2 vertices, shown red.").arg(boneName(bone)).arg(counts[bone]) : QString();
+    }
+    else if (mode == RigAllBones)
+    {
+        // hues spread by the golden ratio, so neighbouring bones differ
+        each([&](size_t, size_t, size_t, int b) {
+            return b < 0 ? QVector4D() : rgba(QColor::fromHsvF(std::fmod(b * 0.618034f, 1.0f), 0.8f, 1.0f), 0.85f);
+        });
+        const auto used = std::count_if(counts.begin(), counts.end(), [](int n) { return n > 0; });
+        summary = tr("%1 of %2 bones move vertices, each in a colour of its own.").arg(used).arg(counts.size());
+    }
+    else if (mode == RigStray)
+    {
+        const StudioPerVertex<bool> stray = FindStrayVertices(data);
+        std::vector<int> perBone(data.bones.size(), 0);
+        int total = 0;
+        each([&](size_t p, size_t m, size_t v, int b) {
+            if (!stray[p][m][v]) return QVector4D();
+            ++total;
+            if (b >= 0 && b < static_cast<int>(perBone.size())) ++perBone[b];
+            return rgba(QColor(255, 220, 0), 1.0f);
+        });
+        if (total == 0)
+            summary = tr("No stray vertices: every bone's vertices are one piece in each submodel.");
+        else
+        {
+            std::vector<int> order(perBone.size());
+            std::iota(order.begin(), order.end(), 0);
+            std::sort(order.begin(), order.end(), [&](int a, int b) { return perBone[a] > perBone[b]; });
+            QStringList worst;
+            for (int b : order)
+                if (perBone[b] > 0 && worst.size() < 6) worst << QStringLiteral("%1 (%2)").arg(boneName(b)).arg(perBone[b]);
+            summary = tr("%1 stray vertices, shown yellow: cut off from the rest of their bone and lying on other bones. Most on: %2")
+                          .arg(total)
+                          .arg(worst.join(QStringLiteral(", ")));
+        }
+    }
+    else if (mode == RigStretch)
+    {
+        if (data.sequences.empty())
+            summary = tr("The model has no sequence to measure.");
+        else
+        {
+            const int sequence = std::clamp(shown->sequence, 0, static_cast<int>(data.sequences.size()) - 1);
+            const StudioPerVertex<float> stretch = MeasureStretch(data, sequence);
+            float most = 0.0f;
+            int mostBone = -1;
+            each([&](size_t p, size_t m, size_t v, int b) {
+                const float s = stretch[p][m][v];
+                if (s > most) most = s, mostBone = b;
+                // joints of a rigid rig bend some anyway: blue from a sixth of an edge, red from a whole edge
+                constexpr float kFrom = 0.15f, kTo = 1.0f;
+                if (s < kFrom) return QVector4D();
+                const float t = std::clamp((s - kFrom) / (kTo - kFrom), 0.0f, 1.0f);
+                return rgba(QColor::fromHsvF((1.0f - t) * 240.0f / 360.0f, 1.0f, 1.0f), 0.9f);
+            });
+            summary = most < 0.15f ? tr("Nothing stretches much in %1.").arg(QString::fromStdString(data.sequences[sequence].name))
+                                   : tr("Most stretched in %1: an edge by %2% of its length, at %3. Blue changes by a sixth of an edge, red by a whole edge or more.")
+                                         .arg(QString::fromStdString(data.sequences[sequence].name))
+                                         .arg(qRound(most * 100.0f))
+                                         .arg(boneName(mostBone));
+        }
+    }
+#ifdef ENABLE_AUTORIG
+    else if (mode == RigAgainstOriginal)
+    {
+        if (!m_rigOriginal)
+            summary = QStringLiteral("Pick the original rigging: the same mesh rigged as it should be.");
+        else
+        {
+            const autorig::RigComparison compared = autorig::CompareRigging(data, *m_rigOriginal);
+            if (!compared.error.empty())
+                summary = QString::fromStdString(compared.error);
+            else
+            {
+                int tally[4] = {};  // same bone, same limb, other limb, unmatched
+                each([&](size_t p, size_t m, size_t v, int) {
+                    switch (compared.agreement[p][m][v])
+                    {
+                    case autorig::RigSameBone: ++tally[0]; return rgba(QColor(60, 220, 60), 0.85f);
+                    case autorig::RigSameLimb: ++tally[1]; return rgba(QColor(255, 210, 0), 0.9f);
+                    case autorig::RigOtherLimb: ++tally[2]; return rgba(QColor(255, 40, 40), 0.95f);
+                    default: ++tally[3]; return rgba(QColor(150, 150, 150), 0.6f);
+                    }
+                });
+                const int matched = tally[0] + tally[1] + tally[2];
+                auto share = [matched](int n) { return QString::number(matched ? 100.0 * n / matched : 0.0, 'f', 1); };
+                summary = QStringLiteral("Green same bone %1%, yellow same limb %2%, red another limb %3%; grey: %4 vertices with no original vertex at their place.")
+                              .arg(share(tally[0]), share(tally[1]), share(tally[2]))
+                              .arg(tally[3]);
+            }
+        }
+    }
+#endif
+    m_view->setVertexPaint(std::move(paint));
+    m_rigSummary->setText(summary);
+}
+
 QWidget* ModelViewerWindow::buildConsole()
 {
     auto* panel = new QWidget();
@@ -2953,11 +3214,13 @@ void ModelViewerWindow::showAsset(int index)
     stopMouth();
     m_current = index;
     m_view->clearModels();
+    m_view->setVertexPaint({});
+    m_view->setSkeletonFocus(-1);
     const Asset* shown = asset();
     m_undoGroup->setActiveStack(shown ? shown->undo : nullptr);
     QComboBox* combos[] = { m_sequenceCombo, m_eventCombo,      m_partCombo,      m_subModelCombo, m_skinCombo,      m_textureCombo, m_meshCombo,
                             m_boneCombo,     m_controllerCombo, m_controllerBone, m_attachmentCombo, m_attachmentBone, m_hitboxCombo,  m_hitboxBone,
-                            m_uvTexture,     m_uvMesh,          m_reducePart,    m_reduceSubModel, m_reduceTexture };
+                            m_uvTexture,     m_uvMesh,          m_reducePart,    m_reduceSubModel, m_reduceTexture, m_rigBone };
     {
         std::vector<std::unique_ptr<QSignalBlocker>> blocks;
         for (QComboBox* combo : combos)
@@ -3031,6 +3294,8 @@ void ModelViewerWindow::showAsset(int index)
     showController(m_controllerCombo->currentIndex());
     showAttachment(m_attachmentCombo->currentIndex());
     showHitbox(m_hitboxCombo->currentIndex());
+    fillRigBones();
+    applyRigPaint();
 }
 
 void ModelViewerWindow::editModel(const QString& what, const QString& key, const std::function<void(StudioModel&)>& change)
@@ -3277,6 +3542,9 @@ void ModelViewerWindow::refreshPanels()
     showController(m_controllerCombo->currentIndex());
     showAttachment(m_attachmentCombo->currentIndex());
     showHitbox(m_hitboxCombo->currentIndex());
+    // an edit may have moved vertices between bones
+    fillRigBones();
+    applyRigPaint();
 }
 
 void ModelViewerWindow::updateTabTitle(int index)
@@ -3458,6 +3726,7 @@ void ModelViewerWindow::showSequence(int index)
     shown->sequence = index;
     m_view->setSequence(0, index);
     fillSequence(index);
+    if (m_rigMode->currentIndex() == RigStretch) applyRigPaint();
 }
 
 void ModelViewerWindow::fillSequence(int index)
@@ -3569,6 +3838,9 @@ void ModelViewerWindow::showSubModel(int sub)
         base *= std::max<int>(1, static_cast<int>(shown->model->bodyParts[i].models.size()));
     }
     m_bodyValue->setText(QString::number(value));
+    // the rig panel counts what is shown
+    fillRigBones();
+    applyRigPaint();
 }
 
 QImage ModelViewerWindow::textureView(int index, double scale, bool picture, bool lines, bool wrap, bool solid)
