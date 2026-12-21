@@ -742,7 +742,7 @@ void ModelViewerWindow::buildMenus()
         const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Add SMD To This Model"), QString(), tr("SMD files (*.smd)"));
         if (!paths.isEmpty()) addSmds(paths);
     });
-    addSmd->setToolTip(tr("A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence"));
+    addSmd->setToolTip(tr("A reference Rigged SMD for v_ models"));
     file->addAction(tr("Save"), QKeySequence::Save, this, &ModelViewerWindow::saveCurrent);
     file->addAction(tr("Save As..."), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S), this, &ModelViewerWindow::saveCurrentAs);
     file->addAction(tr("Close"), QKeySequence(Qt::CTRL | Qt::Key_W), this, [this]() {
@@ -3056,6 +3056,8 @@ bool ModelViewerWindow::load(const QString& path, const QStringList& joined)
             VortigauntLog::Vortigaunt_Printf(QStringLiteral("%1 is an animation with no triangles; Show Bones draws its skeleton").arg(QFileInfo(whole).fileName()));
         VortigauntLog::Vortigaunt_Printf(QStringLiteral("SMD and QC files are shown only; save the model by compiling its QC"));
     }
+    if (model->fileVersion != 10)
+        VortigauntLog::Vortigaunt_Printf(QStringLiteral("%1 is a CSO model of version %2, opened and saved as version 10").arg(QFileInfo(whole).fileName()).arg(model->fileVersion));
     VortigauntLog::Vortigaunt_Printf(QStringLiteral("Model opened: %1 (%2 sequences, %3 textures)")
                                          .arg(QDir::toNativeSeparators(whole))
                                          .arg(model->sequences.size())
@@ -3610,6 +3612,11 @@ bool ModelViewerWindow::saveAs(const QString& path)
     Asset* shown = asset();
     if (!shown) return false;
     const QString whole = QFileInfo(path).absoluteFilePath();
+    const int fileVersion = shown->model->fileVersion;
+    if (fileVersion != 10 && whole == shown->path &&
+        QMessageBox::question(this, tr("Save"), tr("%1 is a CSO model of version %2 and is saved as a GoldSrc model of version 10. Replace the file?").arg(QFileInfo(whole).fileName()).arg(fileVersion),
+                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+        return false;
     std::string error;
     if (!shown->model->Save(whole.toStdString(), error))
     {
@@ -3619,6 +3626,7 @@ bool ModelViewerWindow::saveAs(const QString& path)
     }
     VortigauntLog::Vortigaunt_Printf(QStringLiteral("Model saved: %1").arg(QDir::toNativeSeparators(whole)));
     shown->path = whole;
+    shown->model->fileVersion = 10;
     if (shown->undo) shown->undo->setClean();
     updateTabTitle(m_current);
     return true;

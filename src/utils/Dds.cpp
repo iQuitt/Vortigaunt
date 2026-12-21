@@ -2,6 +2,8 @@
 // Additional terms under GPL section 7: see ADDITIONAL-TERMS.md
 
 #include "utils/Dds.h"
+#define BCDEC_IMPLEMENTATION
+#include "utils/bcdec.h"
 #include <fstream>
 #include <cstring>
 #include <filesystem>
@@ -183,6 +185,22 @@ void decodeDXT5Block(const uint8_t* block, uint32_t* output, int x, int y, int w
     }
 }
 
+void decodeBC7(const uint8_t* src, uint32_t* output, int width, int height)
+{
+    for (int by = 0; by < height; by += 4) {
+        for (int bx = 0; bx < width; bx += 4, src += BCDEC_BC7_BLOCK_SIZE) {
+            uint8_t rgba[4 * 4 * 4];
+            bcdec_bc7(src, rgba, 16);
+            for (int y = by; y < std::min(by + 4, height); ++y) {
+                for (int x = bx; x < std::min(bx + 4, width); ++x) {
+                    const uint8_t* p = rgba + ((y - by) * 4 + (x - bx)) * 4;
+                    output[y * width + x] = uint32_t(p[3]) << 24 | uint32_t(p[0]) << 16 | uint32_t(p[1]) << 8 | p[2];
+                }
+            }
+        }
+    }
+}
+
 void decodeDXT1(const uint8_t* src, uint32_t* output, int width, int height)
 {
     int blockWidth = (width + 3) / 4;
@@ -268,6 +286,7 @@ std::vector<uint32_t> decodeDdsToPixels(const std::vector<uint8_t>& data, uint32
     bool isDXT3 = (fourCC == FOURCC_DXT3);
     bool isDXT5 = (fourCC == FOURCC_DXT5);
     bool isDX10 = (fourCC == FOURCC_DX10);
+    bool isBC7 = false;
     
     size_t dataOffset = 4 + sizeof(DDS_HEADER);
     
@@ -293,12 +312,16 @@ std::vector<uint32_t> decodeDdsToPixels(const std::vector<uint8_t>& data, uint32
             case DXGI_FORMAT_BC3_UNORM_SRGB:
                 isDXT5 = true;
                 break;
+            case DXGI_FORMAT_BC7_UNORM:
+            case DXGI_FORMAT_BC7_UNORM_SRGB:
+                isBC7 = true;
+                break;
             default:
                 return {};
         }
     }
 
-    if (!isDXT1 && !isDXT3 && !isDXT5)
+    if (!isDXT1 && !isDXT3 && !isDXT5 && !isBC7)
         return {};
     
     uint32_t blockWidth = (width + 3) / 4;
@@ -317,6 +340,8 @@ std::vector<uint32_t> decodeDdsToPixels(const std::vector<uint8_t>& data, uint32
         decodeDXT1(compressedData, pixels.data(), static_cast<int>(width), static_cast<int>(height));
     } else if (isDXT3) {
         decodeDXT3(compressedData, pixels.data(), static_cast<int>(width), static_cast<int>(height));
+    } else if (isBC7) {
+        decodeBC7(compressedData, pixels.data(), static_cast<int>(width), static_cast<int>(height));
     } else {
         decodeDXT5(compressedData, pixels.data(), static_cast<int>(width), static_cast<int>(height));
     }

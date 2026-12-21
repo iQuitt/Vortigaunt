@@ -197,6 +197,7 @@ public:
     std::vector<StudioBoneController> controllers;
     // for each skin family, the texture of each skin reference
     std::vector<std::vector<int>> skinFamilies;
+    int fileVersion = 10;  // as the file had it; what CSO changed is turned into 10 on loading
     int flags = 0;
     aiVector3D eyePosition, boundsMin, boundsMax, clipMin, clipMax;
     bool externalTextures = false;  // in nameT.mdl

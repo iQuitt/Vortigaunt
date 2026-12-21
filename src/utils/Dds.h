@@ -61,6 +61,8 @@ enum DXGI_FORMAT_SUPPORTED {
     DXGI_FORMAT_BC2_UNORM_SRGB = 75,
     DXGI_FORMAT_BC3_UNORM = 77,
     DXGI_FORMAT_BC3_UNORM_SRGB = 78,
+    DXGI_FORMAT_BC7_UNORM = 98,
+    DXGI_FORMAT_BC7_UNORM_SRGB = 99,
 };
 
 constexpr uint32_t DDS_MAGIC = 0x20534444;  // "DDS "
@@ -86,6 +88,7 @@ void decodeDXT5Block(const uint8_t* block, uint32_t* output, int x, int y, int w
 void decodeDXT1(const uint8_t* src, uint32_t* output, int width, int height);
 void decodeDXT3(const uint8_t* src, uint32_t* output, int width, int height);
 void decodeDXT5(const uint8_t* src, uint32_t* output, int width, int height);
+void decodeBC7(const uint8_t* src, uint32_t* output, int width, int height);
 bool isDdsFile(const std::string& filePath);
 std::vector<uint32_t> decodeDdsToPixels(const std::vector<uint8_t>& data, uint32_t& width, uint32_t& height);
 

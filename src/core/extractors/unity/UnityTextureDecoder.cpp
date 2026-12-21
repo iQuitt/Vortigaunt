@@ -9,7 +9,6 @@
 #include "utils/BinaryUtils.h"
 #include "utils/FileIO.h"
 
-#define BCDEC_IMPLEMENTATION
 #include "utils/bcdec.h"
 #define ETCDEC_IMPLEMENTATION
 #include "utils/etcdec.h"
@@ -172,8 +171,6 @@ std::uint8_t HalfToByte(const std::uint8_t* p, bool bigEndian) {
     return FloatToByte(Utils::Float16ToFloat32(Utils::Read16(p, bigEndian)));
 }
 
-// Decodes tightly packed per-pixel data. Stops when either the source bytes or
-// the destination pixels run out, so truncated data cannot overrun.
 template <typename PixelFn>
 void DecodeRaw(const std::vector<std::uint8_t>& src, std::size_t bytesPerPixel,
                std::uint32_t* dst, std::size_t pixelCount, PixelFn&& pixel)
@@ -185,13 +182,9 @@ void DecodeRaw(const std::vector<std::uint8_t>& src, std::size_t bytesPerPixel,
     }
 }
 
-// Generic driver for 4x4 block-compressed formats. blockFn decodes one compressed
-// block into a 16-pixel RGBA8 staging buffer; only pixels inside the image are
-// copied out, which handles non-multiple-of-4 dimensions. Returns false when the
-// source data is too small for the expected block count.
+
 template <typename BlockFn>
-bool DecodeBlocks(const std::vector<std::uint8_t>& src, std::size_t blockSize,
-                  int width, int height, std::uint32_t* dst, BlockFn&& blockFn)
+bool DecodeBlocks(const std::vector<std::uint8_t>& src, std::size_t blockSize, int width, int height, std::uint32_t* dst, BlockFn&& blockFn)
 {
     const int blocksX = (width + 3) / 4;
     const int blocksY = (height + 3) / 4;

@@ -3,6 +3,7 @@
 
 #include "core/mdl/StudioModel.h"
 
+#include "core/mdl/CsoStudio.h"
 #include "utils/FileIO.h"
 #include "utils/util.hpp"
 
@@ -139,13 +140,11 @@ bool StudioModel::Load(const std::string& path)
     {
         return Fail("Could not read " + path);
     }
-    if (file.size() < 244 || std::memcmp(file.data(), "IDST", 4) != 0)
+    fileVersion = CsoStudio::Version(file);
+    std::string error;
+    if (!CsoStudio::ToGoldSrc(file, modelPath, error))
     {
-        return Fail("Not a GoldSrc studio model (no IDST header): " + path);
-    }
-    if (intAt(file, 4) != 10)
-    {
-        return Fail("Unsupported studio model version " + std::to_string(intAt(file, 4)) + " (GoldSrc is 10)");
+        return Fail(error + ": " + path);
     }
 
     name = readName(file, 8, 64);
@@ -317,7 +316,7 @@ bool StudioModel::Load(const std::string& path)
     {
         if (FileIO::readBytes(sibling(modelPath, "T"), textureFile) || FileIO::readBytes(sibling(modelPath, "t"), textureFile))
         {
-            if (textureFile.size() >= 244 && std::memcmp(textureFile.data(), "IDST", 4) == 0)
+            if (CsoStudio::ToGoldSrc(textureFile, modelPath, error))
             {
                 textureSource = &textureFile;
                 externalTextures = true;
@@ -1163,7 +1162,7 @@ bool StudioModel::TransformBoneVertices(const std::string& inputPath, const std:
 {
     std::vector<uint8_t> file;
     const std::filesystem::path input = FileIO::toPath(inputPath);
-    if (!FileIO::readBytes(input, file) || file.size() < 244 || std::memcmp(file.data(), "IDST", 4) != 0 || intAt(file, 4) != 10)
+    if (!FileIO::readBytes(input, file) || !CsoStudio::ToGoldSrc(file, input, error))
     {
         error = "Not a GoldSrc studio model: " + inputPath;
         return false;
@@ -1257,7 +1256,7 @@ bool StudioModel::TransformBoneVertices(const std::string& inputPath, const std:
 bool StudioModel::AddTextureFlags(const std::string& path, int flags, std::string& error)
 {
     std::vector<uint8_t> file;
-    if (!FileIO::readBytes(FileIO::toPath(path), file) || file.size() < 244 || std::memcmp(file.data(), "IDST", 4) != 0 || intAt(file, 4) != 10)
+    if (!FileIO::readBytes(FileIO::toPath(path), file) || !CsoStudio::ToGoldSrc(file, FileIO::toPath(path), error))
     {
         error = "Not a GoldSrc studio model: " + path;
         return false;
