@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <set>
+#include <cctype>
 
 namespace fs = std::filesystem;
 
@@ -89,10 +90,16 @@ std::string bmpName(const std::string& texture)
     return name;
 }
 
-// a file name not taken yet among names, without the extension
+// a file name not taken yet among names, without the extension; names in a model are bytes of any code page
+// (Korean in CSO), so only ASCII goes into the file name and the QC names the same file
 std::string uniqueName(std::string wanted, std::set<std::string>& taken)
 {
-    wanted = FileIO::sanitizePathComponent(wanted.empty() ? std::string("part") : wanted);
+    std::string ascii;
+    for (const char c : wanted)
+        if (static_cast<unsigned char>(c) < 0x80) ascii.push_back(c);
+        else if (ascii.empty() || ascii.back() != '_') ascii.push_back('_');
+    if (std::count_if(ascii.begin(), ascii.end(), [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }) == 0) ascii.clear();
+    wanted = FileIO::sanitizePathComponent(ascii.empty() ? std::string("part") : ascii);
     std::string name = wanted;
     for (int n = 2; !taken.insert(String_ToLower(name)).second; ++n)
         name = wanted + "_" + std::to_string(n);
