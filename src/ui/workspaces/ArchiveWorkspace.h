@@ -14,6 +14,7 @@
 
 class ArchiveSource;
 class QAction;
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
@@ -99,6 +100,7 @@ private:
     QPlainTextEdit* m_previewText = nullptr;
     QLabel*         m_previewNote = nullptr;
     QLabel*         m_infoLabel = nullptr;
+    QCheckBox*      m_separateArchiveFolders = nullptr;
     QPushButton*    m_openButton = nullptr;
     QPushButton*    m_wadButton = nullptr;
     QAction*        m_convertAction = nullptr;

@@ -12,6 +12,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
 #include <QFileDialog>
@@ -190,6 +191,10 @@ ArchiveWorkspace::ArchiveWorkspace(std::function<QString()> outputDir, QWidget* 
     m_infoLabel->setWordWrap(true);
     m_infoLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     rightLayout->addWidget(m_infoLabel);
+    m_separateArchiveFolders = new QCheckBox(tr("Extract each archive to its own folder"), right);
+    m_separateArchiveFolders->setChecked(true);
+    m_separateArchiveFolders->setToolTip(tr("When unchecked, extract files directly into the output folder."));
+    rightLayout->addWidget(m_separateArchiveFolders);
     m_openButton = new QPushButton(tr("Open in viewer"), right);
     m_convertAction = new QAction(tr("Send to Convert list"), this);
     m_convertAction->setToolTip(tr("Extract the selected files the Convert list takes and add them to it"));
@@ -757,6 +762,7 @@ void ArchiveWorkspace::setBusy(bool busy)
 {
     m_busy = busy;
     m_archiveList->setEnabled(!busy);
+    m_separateArchiveFolders->setEnabled(!busy);
     m_progress->setVisible(busy);
     updatePreview();
 }
@@ -766,8 +772,9 @@ void ArchiveWorkspace::extract(ArchiveSource* source, const std::vector<size_t>&
     if (!source || m_busy || indices.empty())
         return;
 
-    // each archive into a folder of its own name
-    const QString root = QDir(m_outputDir()).filePath(QFileInfo(source->filePath()).completeBaseName());
+    const QString root = m_separateArchiveFolders->isChecked()
+        ? QDir(m_outputDir()).filePath(QFileInfo(source->filePath()).completeBaseName())
+        : m_outputDir();
     m_progress->setRange(0, static_cast<int>(indices.size()));
     m_progress->setValue(0);
     setBusy(true);
