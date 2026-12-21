@@ -53,6 +53,8 @@ private slots:
     void onUnregisterThumbnailer();
     void onRegisterVtfThumbnailer();
     void onUnregisterVtfThumbnailer();
+    void onRegisterMdlThumbnailer();
+    void onUnregisterMdlThumbnailer();
     void onRegisterContextMenu();
     void onUnregisterContextMenu();
 #endif
@@ -63,6 +65,7 @@ private:
 #ifdef Q_OS_WIN
     void updateThumbnailerStatus();
     void updateVtfThumbnailerStatus();
+    void updateMdlThumbnailerStatus();
     void updateContextMenuStatus();
     bool callThumbnailerDllFunction(const QString& dllFileName, const char* functionName);
 #endif
@@ -83,6 +86,9 @@ private:
     QLabel* m_vtfThumbnailerStatusLabel{nullptr};
     QPushButton* m_registerVtfThumbnailerBtn{nullptr};
     QPushButton* m_unregisterVtfThumbnailerBtn{nullptr};
+    QLabel* m_mdlThumbnailerStatusLabel{nullptr};
+    QPushButton* m_registerMdlThumbnailerBtn{nullptr};
+    QPushButton* m_unregisterMdlThumbnailerBtn{nullptr};
 
     QLabel* m_contextMenuStatusLabel{nullptr};
     QPushButton* m_registerContextMenuBtn{nullptr};

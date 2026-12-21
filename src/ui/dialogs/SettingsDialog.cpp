@@ -191,6 +191,16 @@ void SettingsDialog::setupUI()
     vtfShellButtonsLayout->addWidget(m_unregisterVtfThumbnailerBtn);
     shellLayout->addLayout(vtfShellButtonsLayout);
 
+    m_mdlThumbnailerStatusLabel = new QLabel();
+    shellLayout->addWidget(m_mdlThumbnailerStatusLabel);
+
+    auto* mdlShellButtonsLayout = new QHBoxLayout();
+    m_registerMdlThumbnailerBtn = new QPushButton(tr("Register MDL Thumbnailer"));
+    m_unregisterMdlThumbnailerBtn = new QPushButton(tr("Unregister MDL Thumbnailer"));
+    mdlShellButtonsLayout->addWidget(m_registerMdlThumbnailerBtn);
+    mdlShellButtonsLayout->addWidget(m_unregisterMdlThumbnailerBtn);
+    shellLayout->addLayout(mdlShellButtonsLayout);
+
     m_contextMenuStatusLabel = new QLabel();
     shellLayout->addWidget(m_contextMenuStatusLabel);
 
@@ -218,6 +228,8 @@ void SettingsDialog::setupUI()
     connect(m_unregisterThumbnailerBtn, &QPushButton::clicked, this, &SettingsDialog::onUnregisterThumbnailer);
     connect(m_registerVtfThumbnailerBtn, &QPushButton::clicked, this, &SettingsDialog::onRegisterVtfThumbnailer);
     connect(m_unregisterVtfThumbnailerBtn, &QPushButton::clicked, this, &SettingsDialog::onUnregisterVtfThumbnailer);
+    connect(m_registerMdlThumbnailerBtn, &QPushButton::clicked, this, &SettingsDialog::onRegisterMdlThumbnailer);
+    connect(m_unregisterMdlThumbnailerBtn, &QPushButton::clicked, this, &SettingsDialog::onUnregisterMdlThumbnailer);
     connect(m_registerContextMenuBtn, &QPushButton::clicked, this, &SettingsDialog::onRegisterContextMenu);
     connect(m_unregisterContextMenuBtn, &QPushButton::clicked, this, &SettingsDialog::onUnregisterContextMenu);
 #endif
@@ -235,6 +247,7 @@ void SettingsDialog::loadSettings()
 #ifdef Q_OS_WIN
     updateThumbnailerStatus();
     updateVtfThumbnailerStatus();
+    updateMdlThumbnailerStatus();
     updateContextMenuStatus();
 #endif
 }
@@ -592,6 +605,49 @@ void SettingsDialog::onUnregisterVtfThumbnailer()
         QMessageBox::information(this, tr("Success"), tr("VTF Thumbnailer has been successfully unregistered."));
     }
     updateVtfThumbnailerStatus();
+}
+
+void SettingsDialog::updateMdlThumbnailerStatus()
+{
+    if (!m_mdlThumbnailerStatusLabel || !m_registerMdlThumbnailerBtn || !m_unregisterMdlThumbnailerBtn)
+        return;
+
+    HKEY hKey;
+    LSTATUS status = RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\CLSID\\{7B1E5C42-9D3A-4F68-A7C5-2E90D4B61F83}", 0, KEY_READ, &hKey);
+    bool isRegistered = (status == ERROR_SUCCESS);
+    if (isRegistered)
+    {
+        RegCloseKey(hKey);
+        m_mdlThumbnailerStatusLabel->setText(tr("MDL Thumbnailer Status: Active"));
+        m_mdlThumbnailerStatusLabel->setStyleSheet("color: #4CAF50; font-weight: bold;");
+        m_registerMdlThumbnailerBtn->setEnabled(false);
+        m_unregisterMdlThumbnailerBtn->setEnabled(true);
+    }
+    else
+    {
+        m_mdlThumbnailerStatusLabel->setText(tr("MDL Thumbnailer Status: Inactive"));
+        m_mdlThumbnailerStatusLabel->setStyleSheet("color: gray;");
+        m_registerMdlThumbnailerBtn->setEnabled(true);
+        m_unregisterMdlThumbnailerBtn->setEnabled(false);
+    }
+}
+
+void SettingsDialog::onRegisterMdlThumbnailer()
+{
+    if (callThumbnailerDllFunction(QStringLiteral("MdlThumbnailProvider.dll"), "DllRegisterServer"))
+    {
+        QMessageBox::information(this, tr("Success"), tr("MDL Thumbnailer has been successfully registered."));
+    }
+    updateMdlThumbnailerStatus();
+}
+
+void SettingsDialog::onUnregisterMdlThumbnailer()
+{
+    if (callThumbnailerDllFunction(QStringLiteral("MdlThumbnailProvider.dll"), "DllUnregisterServer"))
+    {
+        QMessageBox::information(this, tr("Success"), tr("MDL Thumbnailer has been successfully unregistered."));
+    }
+    updateMdlThumbnailerStatus();
 }
 
 void SettingsDialog::updateContextMenuStatus()
