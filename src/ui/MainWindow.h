@@ -126,6 +126,9 @@ private slots:
     void onOpenHudSprite();
     void onOpenModelViewer();
     void onOpenRetargetDialog();
+#ifdef ENABLE_MOTIONRECIPE
+    void onOpenMotionRecipe();
+#endif
 
     void onLogFilterChanged(int index);
 
@@ -342,6 +345,9 @@ private:
     QAction*       m_audioConvertAction = nullptr;
     QAction*       m_hudSpriteAction = nullptr;
     QAction*       m_retargetAction = nullptr;
+#ifdef ENABLE_MOTIONRECIPE
+    QAction*       m_motionRecipeAction = nullptr;
+#endif
     QAction*       m_steamWorkshopAction = nullptr;
     QAction*       m_settingsAction = nullptr;
     QMenu*         m_settingsMenu = nullptr;

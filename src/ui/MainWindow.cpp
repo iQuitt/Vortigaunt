@@ -127,6 +127,9 @@ static QString pluginModelPatterns()
 #include "dialogs/HudSpriteDialog.h"
 #include "windows/ModelViewerWindow.h"
 #include "dialogs/RetargetDialog.h"
+#ifdef ENABLE_MOTIONRECIPE
+#include "dialogs/MotionRecipeDialog.h"
+#endif
 #ifdef ENABLE_MAPPORT
 #include "dialogs/MapPortDialog.h"
 #endif
@@ -405,6 +408,11 @@ void MainWindow::setupRibbon()
     m_retargetAction = new QAction(tr("Retarget motions onto a GoldSrc model's skeleton..."), this);
     tool(m_retargetAction, tr("Retarget\nanimation"), kIconRig);
     connect(m_retargetAction, &QAction::triggered, this, &MainWindow::onOpenRetargetDialog);
+#ifdef ENABLE_MOTIONRECIPE
+    m_motionRecipeAction = new QAction(QStringLiteral("Write a sequence from a motion recipe..."), this);
+    tool(m_motionRecipeAction, QStringLiteral("Motion\nrecipe"), kIconRig);
+    connect(m_motionRecipeAction, &QAction::triggered, this, &MainWindow::onOpenMotionRecipe);
+#endif
     m_hudSpriteAction = new QAction(tr("Make a 640hud sprite from a model..."), this);
     tool(m_hudSpriteAction, tr("HUD\nsprite"), kIconSprite);
     connect(m_hudSpriteAction, &QAction::triggered, this, &MainWindow::onOpenHudSprite);
@@ -532,6 +540,9 @@ void MainWindow::setupRibbon()
 #endif
     QWidget* animationGroup = m_ribbon->addGroup(toolsTab, tr("Animation"));
     m_ribbon->addButton(animationGroup, m_retargetAction);
+#ifdef ENABLE_MOTIONRECIPE
+    m_ribbon->addButton(animationGroup, m_motionRecipeAction);
+#endif
 #if defined(ENABLE_AUTORIG) || defined(METIN2_SCRIPT_EFFECT)
     QWidget* experimentalGroup = m_ribbon->addGroup(toolsTab, tr("Experimental"));
 #endif
@@ -1855,6 +1866,13 @@ void MainWindow::onOpenRetargetDialog()
 {
     openToolOnce("retarget", tr("Animation Retargeting"), []() { return new RetargetDialog(); });
 }
+
+#ifdef ENABLE_MOTIONRECIPE
+void MainWindow::onOpenMotionRecipe()
+{
+    openToolOnce("motionrecipe", QStringLiteral("Motion Recipe"), []() { return new MotionRecipeDialog(); });
+}
+#endif
 
 void MainWindow::onOpenModelViewer()
 {

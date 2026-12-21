@@ -50,6 +50,8 @@ src/core/autorig/RigMath.h
 src/core/autorig/RigMath.cpp
 src/core/autorig/RigCompare.h
 src/core/autorig/RigCompare.cpp
+src/core/autorig/RigPort.h
+src/core/autorig/RigPort.cpp
 src/ui/dialogs/AutoRigDialog.h
 src/ui/dialogs/AutoRigDialog.cpp
 src/ui/dialogs/PhysicsLabDialog.h
@@ -61,9 +63,14 @@ src/ui/workspaces/HandsWorkspace.cpp
 src/core/map/
 src/ui/dialogs/MapPortDialog.h
 src/ui/dialogs/MapPortDialog.cpp
+src/core/anim/MotionRecipe.h
+src/core/anim/MotionRecipe.cpp
+src/ui/dialogs/MotionRecipeDialog.h
+src/ui/dialogs/MotionRecipeDialog.cpp
 
 # closed plugins, shared on their own
 /plugins/gr2/
+/plugins/nif/
 
 # SpeedTree
 /tools/spt2smd

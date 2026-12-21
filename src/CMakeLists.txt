@@ -11,6 +11,7 @@ option(VORTIGAUNT_AUTORIG "Enable the GoldSrc Auto-Rig tool" OFF)
 
 # Not ready to release
 option(VORTIGAUNT_MAPPORT "Enable the room to map port tool" OFF)
+option(VORTIGAUNT_MOTIONRECIPE "Enable the motion recipe tool" OFF)
 
 set(VORTIGAUNT_CORE_HEADERS
     core/plugins/ModelPlugin.h
@@ -23,6 +24,8 @@ set(VORTIGAUNT_CORE_HEADERS
     core/converters/IfpAnimation.h
     core/extractors/img/ImgFile.h
     core/extractors/nar/NarFile.h
+    core/mdl/CsoStudio.h
+    core/mdl/StudioThumbnail.h
     core/mdl/StudioModel.h
     core/mdl/StudioSimplify.h
     core/mdl/StudioSplit.h
@@ -30,6 +33,7 @@ set(VORTIGAUNT_CORE_HEADERS
     core/mdl/StudioDecompiler.h
     core/autorig/SkeletonMath.h
     core/autorig/Retarget.h
+    core/anim/BvhReader.h
     core/WadMaker.h
     
     core/QCFile.h
@@ -119,6 +123,8 @@ set(VORTIGAUNT_CORE
     core/converters/WeaponModelConverter.cpp
     core/converters/DffConverter.cpp
     core/converters/IfpAnimation.cpp
+    core/mdl/CsoStudio.cpp
+    core/mdl/StudioThumbnail.cpp
     core/mdl/StudioModel.cpp
     core/mdl/StudioSimplify.cpp
     core/mdl/StudioSplit.cpp
@@ -126,6 +132,7 @@ set(VORTIGAUNT_CORE
     core/mdl/StudioDecompiler.cpp
     core/autorig/SkeletonMath.cpp
     core/autorig/Retarget.cpp
+    core/anim/BvhReader.cpp
     core/converters/AudioConvert.cpp
     core/SpriteLoader.cpp
     core/extractors/xfs/XfsExtractor.cpp
@@ -265,6 +272,7 @@ if(VORTIGAUNT_AUTORIG)
         core/autorig/PoseTransfer.h core/autorig/PoseTransfer.cpp
         core/autorig/JointHelpers.h core/autorig/JointHelpers.cpp
         core/autorig/RigMath.h core/autorig/RigMath.cpp
+        core/autorig/RigPort.h core/autorig/RigPort.cpp
         core/mdl/HandSwap.h core/mdl/HandSwap.cpp
     )
     target_compile_definitions(VortigauntTool PRIVATE ENABLE_AUTORIG)
@@ -334,6 +342,7 @@ if(BUILD_GUI)
         core/autorig/PoseTransfer.h core/autorig/PoseTransfer.cpp
         core/autorig/JointHelpers.h core/autorig/JointHelpers.cpp
         core/autorig/RigMath.h core/autorig/RigMath.cpp
+        core/autorig/RigPort.h core/autorig/RigPort.cpp
         core/autorig/RigCompare.h core/autorig/RigCompare.cpp
         ui/dialogs/AutoRigDialog.h ui/dialogs/AutoRigDialog.cpp
         core/autorig/LolRig.h core/autorig/LolRig.cpp
@@ -352,6 +361,14 @@ if(BUILD_GUI)
         ui/dialogs/MapPortDialog.h ui/dialogs/MapPortDialog.cpp
         )
         target_compile_definitions(VortigauntTool_gui PRIVATE ENABLE_MAPPORT)
+    endif()
+
+    if(VORTIGAUNT_MOTIONRECIPE)
+        target_sources(VortigauntTool_gui PRIVATE
+        core/anim/MotionRecipe.h core/anim/MotionRecipe.cpp
+        ui/dialogs/MotionRecipeDialog.h ui/dialogs/MotionRecipeDialog.cpp
+        )
+        target_compile_definitions(VortigauntTool_gui PRIVATE ENABLE_MOTIONRECIPE)
     endif()
 
     # Qt Translation files
@@ -377,6 +394,7 @@ if(BUILD_GUI)
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/PoseTransfer.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/JointHelpers.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigCompare.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigPort.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/map/*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/mdl/HandSwap.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/ui/dialogs/AutoRigDialog.*"
@@ -472,6 +490,21 @@ if(BUILD_GUI)
             LINK_FLAGS "/DEF:\"${CMAKE_CURRENT_SOURCE_DIR}/shell/windows/VtfThumbnailProvider.def\""
         )
         install(TARGETS VtfThumbnailProvider DESTINATION .)
+
+        # MDL Thumbnail Provider (GoldSrc and CSO studio models, drawn by the core)
+        add_library(MdlThumbnailProvider SHARED
+            shell/windows/MdlThumbnailProvider.cpp
+            shell/windows/MdlThumbnailProvider.h
+            shell/windows/MdlThumbnailProvider.def
+        )
+        target_link_libraries(MdlThumbnailProvider PRIVATE
+            VortigauntCore
+            shlwapi
+        )
+        set_target_properties(MdlThumbnailProvider PROPERTIES
+            LINK_FLAGS "/DEF:\"${CMAKE_CURRENT_SOURCE_DIR}/shell/windows/MdlThumbnailProvider.def\""
+        )
+        install(TARGETS MdlThumbnailProvider DESTINATION .)
     else()
         # Linux / Unix desktop thumbnailer CLI is disabled because Lithtech SDK is Windows-only.
     endif()
