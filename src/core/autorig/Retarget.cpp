@@ -3,6 +3,7 @@
 
 #include "core/autorig/Retarget.h"
 
+#include "core/anim/BvhReader.h"
 #include "core/autorig/SkeletonMath.h"
 #include "core/converters/FbxGlbConverter.h"
 #include "core/plugins/ModelPlugin.h"
@@ -218,6 +219,15 @@ FbxGlbConvertReport convertFbxGlb(const std::string& path, const fs::path& work)
     return converter.Convert(path, FileIO::fromPath(work / "fbx"), options);
 }
 
+// a BVH capture as a rest SMD and a motion SMD in the work folder
+BvhResult convertBvh(const std::string& path, const fs::path& work, std::string& rest, std::string& motion)
+{
+    const std::string stem = FileIO::fromPath(FileIO::toPath(path).stem());
+    rest = FileIO::fromPath(work / FileIO::toPath(stem + "_rest.smd"));
+    motion = FileIO::fromPath(work / FileIO::toPath(stem + "_motion.smd"));
+    return ConvertBvh(path, rest, motion);
+}
+
 DecompileResult decompile(const std::string& path, const fs::path& work)
 {
     return DecompileStudioModel(path, FileIO::fromPath(work / "mdl" / FileIO::toPath(path).stem()));
@@ -244,7 +254,8 @@ void readOptions(const std::string& options, retarget::QcSequence& sequence)
 namespace retarget
 {
 
-RetargetResult Retarget(const std::string& sourceRest, const std::string& sourceMotion, const std::string& targetRest, const std::string& outPath, int fps)
+RetargetResult Retarget(const std::string& sourceRest, const std::string& sourceMotion, const std::string& targetRest, const std::string& outPath, int fps,
+                        bool inPlace)
 {
     RetargetResult result;
     Skeleton rest, motion, target;
@@ -299,7 +310,8 @@ RetargetResult Retarget(const std::string& sourceRest, const std::string& source
         }
     }
 
-    const bool mirror = !biped && isMirrored(motion, sourceWorld) && !isMirrored(target, targetWorld);
+    // a left side on the other hand of the body, either way
+    const bool mirror = !biped && isMirrored(motion, sourceWorld) != isMirrored(target, targetWorld);
     if (mirror)
         for (aiMatrix4x4& m : sourceWorld) m = reflected(m);
     const aiMatrix3x3 facing = biped ? aiMatrix3x3() : bodyFrame(target, targetWorld) * bodyFrame(motion, sourceWorld).Transpose();
@@ -372,6 +384,15 @@ RetargetResult Retarget(const std::string& sourceRest, const std::string& source
         }
     }
 
+    if (inPlace && frames.size() > 1)
+        for (size_t i = 0; i < bones; ++i)
+            for (int axis = 0; axis < 2 && target.parents[i] < 0; ++axis)
+            {
+                const float travel = frames.back()[i][axis] - frames.front()[i][axis];
+                for (size_t frame = 0; frame < frames.size(); ++frame)
+                    frames[frame][i][axis] -= travel * static_cast<float>(frame) / static_cast<float>(frames.size() - 1);
+            }
+
     // studiomdl's 64K sequence limit: long motions skip frames
     size_t moving = 0;
     for (size_t i = 0; i < bones; ++i)
@@ -426,6 +447,14 @@ std::string SourceSkeleton(const std::string& path, const std::string& workFolde
     std::error_code ec;
     fs::create_directories(work, ec);
     if (ext == ".smd") return path;
+    if (ext == ".bvh")
+    {
+        std::string rest, motion;
+        const BvhResult bvh = convertBvh(path, work, rest, motion);
+        if (bvh.ok) return rest;
+        error = bvh.error;
+        return {};
+    }
     if (const auto plugin = ModelPlugin::ForFile(path))
     {
         const fs::path rest = work / FileIO::toPath(FileIO::fromPath(file.stem()) + "_rest.smd");
@@ -447,7 +476,7 @@ std::string SourceSkeleton(const std::string& path, const std::string& workFolde
     }
     else
     {
-        error = FileIO::fromPath(file.filename()) + " is not a .smd, .fbx, .glb, .mdl or a model a plugin reads";
+        error = FileIO::fromPath(file.filename()) + " is not a .smd, .bvh, .fbx, .glb, .mdl or a model a plugin reads";
         return {};
     }
     error = "Could not read the skeleton of " + FileIO::fromPath(file.filename());
@@ -467,6 +496,18 @@ std::vector<QcSequence> SourceMotions(const std::string& path, const std::string
     if (ext == ".smd")
     {
         motion.path = path;
+        motions.push_back(motion);
+    }
+    else if (ext == ".bvh")
+    {
+        std::string rest;
+        const BvhResult bvh = convertBvh(path, work, rest, motion.path);
+        if (!bvh.ok)
+        {
+            error = bvh.error;
+            return {};
+        }
+        motion.fps = bvh.fps;
         motions.push_back(motion);
     }
     else if (const auto plugin = ModelPlugin::ForFile(path))
@@ -508,7 +549,7 @@ std::vector<QcSequence> SourceMotions(const std::string& path, const std::string
     }
     else
     {
-        error = FileIO::fromPath(file.filename()) + " is not a .smd, .fbx, .glb, .mdl or a model a plugin reads";
+        error = FileIO::fromPath(file.filename()) + " is not a .smd, .bvh, .fbx, .glb, .mdl or a model a plugin reads";
         return {};
     }
     if (motions.empty()) error = "No motion was found in " + FileIO::fromPath(file.filename());
@@ -599,6 +640,35 @@ std::vector<QcSequence> QcSequences(const std::string& qcPath)
     }
     for (QcSequence& sequence : sequences) std::replace(sequence.path.begin(), sequence.path.end(), '\\', '/');
     return sequences;
+}
+
+std::string QcStandingPose(const std::string& qcPath)
+{
+    // the hips well above the feet, and the bones of the body
+    auto standing = [](const Skeleton& s) {
+        const int hips = hipsOf(s), foot = boneNamed(s, "bip01 l foot");
+        if (hips < 0 || foot < 0) return false;
+        const std::vector<aiMatrix4x4> world = autorig::ComputeWorldTransforms(bonesAt(s, 0));
+        const float reach = (positionOf(world[hips]) - positionOf(world[foot])).Length();
+        return reach > 1e-3f && legLength(s, hips, aiVector3D(0.0f, 0.0f, 1.0f)) > 0.7f * reach;
+    };
+    const std::string body = QcBody(qcPath);
+    Skeleton bodySkeleton;
+    std::string error;
+    if (body.empty() || !readSkeleton(body, bodySkeleton, error)) return {};
+    if (standing(bodySkeleton)) return body;
+    const fs::path folder = FileIO::toPath(qcPath).parent_path();
+    for (const QcSequence& sequence : QcSequences(qcPath))
+    {
+        std::string file = sequence.path;
+        std::string ext = file.size() >= 4 ? file.substr(file.size() - 4) : std::string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (ext != ".smd") file += ".smd";
+        const std::string path = FileIO::fromPath(folder / FileIO::toPath(file));
+        Skeleton s;
+        if (readSkeleton(path, s, error) && s.names == bodySkeleton.names && standing(s)) return path;
+    }
+    return body;
 }
 
 }  // namespace retarget

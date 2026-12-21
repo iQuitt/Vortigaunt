@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDirIterator>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -44,7 +45,7 @@ QSettings settings()
 // the formats a character or a motion can be in, the plugins' included
 QString modelPatterns()
 {
-    QString patterns = QStringLiteral("*.fbx *.glb *.gltf *.smd *.mdl");
+    QString patterns = QStringLiteral("*.bvh *.fbx *.glb *.gltf *.smd *.mdl");
     for (const std::string& extension : ModelPlugin::AllExtensions())
         patterns += QStringLiteral(" *") + QString::fromStdString(extension);
     return patterns;
@@ -69,7 +70,8 @@ RetargetDialog::RetargetDialog(QWidget* parent)
 
     auto* intro = new QLabel(tr("Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the "
                                 "model's QC and a sequence in it. The bones keep the model's lengths and the walk is sized by the legs. "
-                                "Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads."));
+                                "Sources can be .bvh, .fbx, .glb, .smd, .mdl or a model a plugin reads. A .bvh capture (CMU and other "
+                                "motion capture archives) carries its own skeleton, so motions that are all .bvh need no character."));
     intro->setWordWrap(true);
     layout->addWidget(intro);
 
@@ -81,17 +83,25 @@ RetargetDialog::RetargetDialog(QWidget* parent)
     sourceForm->addRow(tr("Character:"), UiUtils::browseRow(m_characterEdit, characterBrowse));
     m_motionList = new QListWidget();
     m_motionList->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    m_motionList->setToolTip(tr("Left empty, the character's own animations are used"));
+    m_motionList->setToolTip(tr("Left empty, the character's own animations are used. Only the motions the filter shows are retargeted."));
     auto* motionButtons = new QVBoxLayout();
     auto* addMotions = new QPushButton(tr("Add..."));
+    auto* addFolder = new QPushButton(tr("Add Folder..."));
+    addFolder->setToolTip(tr("Every motion file in a folder and its subfolders, such as a motion capture archive"));
     auto* removeMotions = new QPushButton(tr("Remove"));
     motionButtons->addWidget(addMotions);
+    motionButtons->addWidget(addFolder);
     motionButtons->addWidget(removeMotions);
     motionButtons->addStretch();
     auto* motionRow = new QHBoxLayout();
     motionRow->addWidget(m_motionList, 1);
     motionRow->addLayout(motionButtons);
     sourceForm->addRow(tr("Motions:"), motionRow);
+    auto* filterEdit = new QLineEdit();
+    filterEdit->setObjectName(QStringLiteral("motionFilter"));
+    filterEdit->setPlaceholderText(tr("Words of the file names to show, e.g. throw or 02_"));
+    filterEdit->setClearButtonEnabled(true);
+    sourceForm->addRow(tr("Filter:"), filterEdit);
     layout->addWidget(sourceGroup);
 
     auto* targetGroup = new QGroupBox(tr("Reference model"));
@@ -107,6 +117,10 @@ RetargetDialog::RetargetDialog(QWidget* parent)
     m_loopCheck = new QCheckBox(tr("Sequences loop"));
     m_loopCheck->setChecked(true);
     targetForm->addRow(m_loopCheck);
+    m_inPlaceCheck = new QCheckBox(tr("Keep the motion in place"));
+    m_inPlaceCheck->setToolTip(tr("Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away"));
+    m_inPlaceCheck->setChecked(true);
+    targetForm->addRow(m_inPlaceCheck);
     layout->addWidget(targetGroup);
 
     m_compileGroup = new QGroupBox(tr("Compile the model"));
@@ -156,6 +170,38 @@ RetargetDialog::RetargetDialog(QWidget* parent)
             if (m_motionList->findItems(QDir::toNativeSeparators(path), Qt::MatchExactly).isEmpty())
                 m_motionList->addItem(QDir::toNativeSeparators(path));
     });
+    connect(addFolder, &QPushButton::clicked, this, [this, filterEdit]() {
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Select a folder of motions"), QFileInfo(m_characterEdit->text()).absolutePath());
+        if (folder.isEmpty()) return;
+        constexpr int kMostAdded = 5000;
+        QSet<QString> listed;
+        for (int i = 0; i < m_motionList->count(); ++i) listed.insert(m_motionList->item(i)->text());
+        int added = 0;
+        QDirIterator it(folder, modelPatterns().split(QLatin1Char(' ')), QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext() && added < kMostAdded)
+        {
+            const QString path = QDir::toNativeSeparators(it.next());
+            if (listed.contains(path)) continue;
+            m_motionList->addItem(path);
+            listed.insert(path);
+            added++;
+        }
+        m_motionList->sortItems();
+        filterEdit->setText(filterEdit->text());
+        m_report->setPlainText(added >= kMostAdded ? tr("%1 motions added; the folder has more, add its subfolders one by one.").arg(added)
+                                                   : tr("%1 motions added.").arg(added));
+    });
+    connect(filterEdit, &QLineEdit::textChanged, this, [this](const QString& text) {
+        const QStringList wanted = text.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        for (int i = 0; i < m_motionList->count(); ++i)
+        {
+            QListWidgetItem* item = m_motionList->item(i);
+            const QString name = QFileInfo(item->text()).fileName();
+            bool shown = true;
+            for (const QString& word : wanted) shown = shown && name.contains(word, Qt::CaseInsensitive);
+            item->setHidden(!shown);
+        }
+    });
     connect(removeMotions, &QPushButton::clicked, this, [this]() { qDeleteAll(m_motionList->selectedItems()); });
     connect(qcBrowse, &QPushButton::clicked, this, [this, browseFile]() {
         browseFile(m_qcEdit, tr("Select the QC"), tr("QC files (*.qc);;All files (*.*)"));
@@ -194,8 +240,12 @@ void RetargetDialog::onRetarget()
     const QString character = m_characterEdit->text().trimmed();
     const QString qc = m_qcEdit->text().trimmed();
     QStringList motions;
-    for (int i = 0; i < m_motionList->count(); ++i) motions << m_motionList->item(i)->text();
-    if (!QFileInfo::exists(character) || !QFileInfo::exists(qc))
+    for (int i = 0; i < m_motionList->count(); ++i)
+        if (!m_motionList->item(i)->isHidden()) motions << m_motionList->item(i)->text();
+    // a capture is its own character
+    bool allCaptures = !motions.isEmpty();
+    for (const QString& motion : motions) allCaptures = allCaptures && motion.endsWith(QStringLiteral(".bvh"), Qt::CaseInsensitive);
+    if ((!allCaptures && !QFileInfo::exists(character)) || !QFileInfo::exists(qc))
     {
         m_report->setPlainText(tr("Give the character and the QC of the reference model."));
         return;
@@ -208,6 +258,8 @@ void RetargetDialog::onRetarget()
         m_report->setPlainText(tr("The QC has no body SMD to take the skeleton from."));
         return;
     }
+    // a body bound lying down is retargeted onto one of its standing motions
+    const QString pose = QString::fromStdString(retarget::QcStandingPose(qc.toStdString()));
     settings().setValue(kCharacterKey, QDir::fromNativeSeparators(character));
     settings().setValue(kQcKey, QDir::fromNativeSeparators(qc));
     QString anims = m_animsEdit->text().trimmed();
@@ -215,7 +267,7 @@ void RetargetDialog::onRetarget()
     anims = QDir::fromNativeSeparators(anims);
     const QString animsFolder = QFileInfo(qc).dir().filePath(anims);
     QDir().mkpath(animsFolder);
-    const bool loop = m_loopCheck->isChecked();
+    const bool loop = m_loopCheck->isChecked(), inPlace = m_inPlaceCheck->isChecked();
     const bool compile = m_compileGroup->isChecked();
     const QString studiomdl = m_studiomdlEdit->text().trimmed();
     if (compile && !studiomdl.isEmpty()) SettingsDialog::setStudioMdlPath(QDir::fromNativeSeparators(studiomdl));
@@ -223,7 +275,7 @@ void RetargetDialog::onRetarget()
 
     m_report->setPlainText(tr("Retargeting the motions of %1 files...").arg(motions.size()));
     setBusy(true);
-    std::thread([this, character, qc, body, motions, anims, animsFolder, loop, compile, studiomdl, work]() {
+    std::thread([this, character, qc, body, pose, motions, anims, animsFolder, loop, inPlace, compile, studiomdl, work]() {
         // report line, and English in the log
         auto report = [this](const QString& shown, const QString& logged, const QString& colour = QString()) {
             QMetaObject::invokeMethod(this, [this, shown]() { m_report->appendPlainText(shown); }, Qt::QueuedConnection);
@@ -232,15 +284,24 @@ void RetargetDialog::onRetarget()
         int retargeted = 0;
         QString first;
         std::string error;
-        const std::string rest = retarget::SourceSkeleton(character.toStdString(), work.toStdString(), error);
-        if (rest.empty())
+        const std::string characterRest =
+            QFileInfo::exists(character) ? retarget::SourceSkeleton(character.toStdString(), work.toStdString(), error) : std::string();
+        if (characterRest.empty() && !error.empty())
         {
             const QString line = QString::fromStdString(error);
             report(line, line, QStringLiteral("^1"));
         }
         QSet<QString> taken;
-        for (const QString& file : rest.empty() ? QStringList() : motions)
+        for (const QString& file : motions)
         {
+            const bool capture = file.endsWith(QStringLiteral(".bvh"), Qt::CaseInsensitive);
+            const std::string rest = capture ? retarget::SourceSkeleton(file.toStdString(), work.toStdString(), error) : characterRest;
+            if (rest.empty())
+            {
+                const QString line = QStringLiteral("%1: %2").arg(QFileInfo(file).fileName(), QString::fromStdString(error));
+                if (capture || file == motions.front()) report(line, line, QStringLiteral("^1"));
+                continue;
+            }
             const std::vector<retarget::QcSequence> sequences = retarget::SourceMotions(file.toStdString(), character.toStdString(), work.toStdString(), error);
             if (sequences.empty())
             {
@@ -253,8 +314,8 @@ void RetargetDialog::onRetarget()
                 QString name = QString::fromStdString(sequence.name);
                 for (int n = 2; taken.contains(name.toLower()); ++n) name = QString::fromStdString(sequence.name) + QStringLiteral("_%1").arg(n);
                 taken.insert(name.toLower());
-                const retarget::RetargetResult r = retarget::Retarget(rest, sequence.path, body.toStdString(),
-                                                                      QDir(animsFolder).filePath(name + QStringLiteral(".smd")).toStdString(), sequence.fps);
+                const retarget::RetargetResult r = retarget::Retarget(rest, sequence.path, pose.toStdString(),
+                                                                      QDir(animsFolder).filePath(name + QStringLiteral(".smd")).toStdString(), sequence.fps, inPlace);
                 if (!r.ok)
                 {
                     const QString line = QStringLiteral("%1: %2").arg(name, QString::fromStdString(r.error));

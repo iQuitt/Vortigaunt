@@ -3898,6 +3898,14 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
         <translation>Las secuencias se repiten</translation>
     </message>
     <message>
+        <source>Keep the motion in place</source>
+        <translation>Mantener el movimiento en su sitio</translation>
+    </message>
+    <message>
+        <source>Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away</source>
+        <translation>Quita lo que avanza el movimiento; el juego mueve al jugador. Desactívalo para una muerte que cae lejos</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>Compilar el modelo</translation>
     </message>

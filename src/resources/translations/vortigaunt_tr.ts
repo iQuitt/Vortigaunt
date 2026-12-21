@@ -3925,6 +3925,14 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Sequence&apos;lar döngülü</translation>
     </message>
     <message>
+        <source>Keep the motion in place</source>
+        <translation>Hareketi yerinde tut</translation>
+    </message>
+    <message>
+        <source>Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away</source>
+        <translation>Hareketin aldığı yolu çıkarır; oyuncuyu oyun kendisi yürütür. Savrularak düşülen ölümlerde kapatın</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>Modeli derle</translation>
     </message>

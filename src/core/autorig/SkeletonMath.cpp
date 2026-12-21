@@ -169,7 +169,8 @@ static std::unordered_map<std::string, std::string> HumanoidAliases()
             aliases.emplace(side + from, bip + to);
         for (const auto& [from, to] : std::initializer_list<std::pair<const char*, const char*>>{
                  { "clavicle", "clavicle" }, { "upperarm", "upperarm" }, { "lowerarm", "forearm" }, { "hand", "hand" },
-                 { "thigh", "thigh" }, { "calf", "calf" }, { "foot", "foot" }, { "ball", "toe0" } })
+                 { "thigh", "thigh" }, { "calf", "calf" }, { "foot", "foot" }, { "ball", "toe0" }, { "shoulder", "clavicle" },
+                 { "upperleg", "thigh" }, { "lowerleg", "calf" }, { "toes", "toe0" } })
             aliases.emplace(std::string(from) + " " + s, bip + to);
         // League of Legends
         for (const auto& [from, to] : std::initializer_list<std::pair<const char*, const char*>>{

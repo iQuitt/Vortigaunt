@@ -3898,6 +3898,14 @@ size) so the effect usually fits one .mdl.</translation>
         <translation>Sequences loop</translation>
     </message>
     <message>
+        <source>Keep the motion in place</source>
+        <translation>Keep the motion in place</translation>
+    </message>
+    <message>
+        <source>Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away</source>
+        <translation>Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>Compile the model</translation>
     </message>

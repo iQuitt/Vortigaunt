@@ -3899,6 +3899,14 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Sekwencje zapętlone</translation>
     </message>
     <message>
+        <source>Keep the motion in place</source>
+        <translation>Zachowaj ruch w miejscu</translation>
+    </message>
+    <message>
+        <source>Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away</source>
+        <translation>Usuwa przemieszczenie ruchu; gra sama porusza graczem. Wyłącz dla śmierci z upadkiem w bok</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>Skompiluj model</translation>
     </message>

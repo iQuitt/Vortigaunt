@@ -34,6 +34,7 @@ private:
     QLineEdit* m_qcEdit = nullptr;
     QLineEdit* m_animsEdit = nullptr;
     QCheckBox* m_loopCheck = nullptr;
+    QCheckBox* m_inPlaceCheck = nullptr;
     QGroupBox* m_compileGroup = nullptr;
     QLineEdit* m_studiomdlEdit = nullptr;
     QPlainTextEdit* m_report = nullptr;
