@@ -1799,7 +1799,11 @@ The operation is picked from the file type.</source>
     </message>
     <message numerus="yes">
         <source>%n file(s)</source>
-        <translation>%n फ़ाइलें</translation></message>
+        <translation>
+            <numerusform>%n फ़ाइल</numerusform>
+            <numerusform>%n फ़ाइलें</numerusform>
+        </translation>
+    </message>
     <message>
         <source>No file selected</source>
         <translation>कोई फ़ाइल चयनित नहीं</translation>
@@ -5402,7 +5406,11 @@ Error: %1</source>
     </message>
     <message numerus="yes">
         <source>%n texture(s)</source>
-        <translation>%n टेक्सचर</translation></message>
+        <translation>
+            <numerusform>%n टेक्सचर</numerusform>
+            <numerusform>%n टेक्सचर</numerusform>
+        </translation>
+    </message>
     <message>
         <source>%1 of %2 textures</source>
         <translation>%2 में से %1 टेक्सचर</translation>
@@ -5891,10 +5899,18 @@ Textures: %1</source>
     </message>
     <message numerus="yes">
         <source>%n texture(s)</source>
-        <translation>%n टेक्सचर</translation></message>
+        <translation>
+            <numerusform>%n टेक्सचर</numerusform>
+            <numerusform>%n टेक्सचर</numerusform>
+        </translation>
+    </message>
     <message numerus="yes">
         <source>%n warning(s)</source>
-        <translation>%n चेतावनियाँ</translation></message>
+        <translation>
+            <numerusform>%n चेतावनी</numerusform>
+            <numerusform>%n चेतावनियाँ</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Sides must be multiples of 16</source>
         <translation>किनारों का आकार 16 के गुणज में होना चाहिए</translation>
