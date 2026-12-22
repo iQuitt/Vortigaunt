@@ -57,16 +57,17 @@ private:
     static inline QMap<QString, QString> s_displayNames = {
         {"en", "English"},
         {"tr", "Türkçe"},
-        // for now english and turkish available
+        { "pl", "Polski" },
+        { "es", "Español" },
+        {"sc", "简体中文" },
+        // for now english, turkish ,polski, spanish and simplified chinese available
         {"de", "Deutsch"},
         {"fr", "Français"},
-        {"es", "Español"},
         {"ru", "Русский"},
         {"zh", "中文"},
         {"ja", "日本語"},
         {"ko", "한국어"},
         {"pt", "Português"},
-        {"it", "Italiano"},
-        {"pl", "Polski"}
+        {"it", "Italiano"}
     };
 };
