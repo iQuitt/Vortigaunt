@@ -98,6 +98,7 @@ and Convert runs in the background and can be stopped.
 - Turkish
 - Spanish (Thanks to [Maikolartzx](https://hizliresim.com/tcbinbd) for Spanish Support)
 - Polish  (Thanks to [Majne](https://hizliresim.com/fxnpkbr) for Polish Support)
+- Simplified Chinese (Thanks to [Kiana Kaslana](https://hizliresim.com/ite6p2hmv) for Simplified Chinese Support)
 
 ## Support the Project
 

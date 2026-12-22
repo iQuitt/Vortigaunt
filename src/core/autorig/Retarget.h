@@ -5,6 +5,7 @@
 
 // Animation retargeting: the source's rotations on the target's bone lengths, root movement scaled by leg length.
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -49,6 +50,28 @@ std::string QcBody(const std::string& qcPath);
 
 // the QC's sequences
 std::vector<QcSequence> QcSequences(const std::string& qcPath);
+
+constexpr size_t kMaxSequences = 2048;       // of a model, MAXSTUDIOSEQUENCES
+constexpr size_t kMaxPlayerSequences = 256;  // a player's sequence number is 8 bits in delta.lst
+
+// how many sequences the QC has once these are added; one of the same name is replaced
+size_t SequenceCountWith(const std::string& qcPath, const std::vector<std::string>& names);
+
+// a name not in taken yet, within the 31 characters a model keeps; the end of a long one tells takes apart
+std::string SequenceName(const std::string& wanted, std::set<std::string>& taken);
+
+struct QcSplitResult
+{
+    std::string error;
+    std::vector<std::string> qcs;  // to compile: the QC and the parts that changed
+};
+
+// how many sequences AddSequence can add to the QC before a player cannot play them; 0 when its own fill it
+size_t AddedSequenceRoom(const std::string& qcPath);
+
+// moves the added sequences a player cannot reach to <qc>_2.qc, <qc>_3.qc..., each the same model with its own sequences and a share of
+// the added ones; parts already there are filled up first
+QcSplitResult SplitQc(const std::string& qcPath, size_t limit = kMaxPlayerSequences);
 
 // the pose to retarget onto: the body when it stands up along Z, else the first sequence of the same bones that does; empty when none
 std::string QcStandingPose(const std::string& qcPath);

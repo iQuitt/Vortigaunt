@@ -377,6 +377,7 @@ if(BUILD_GUI)
         ${CMAKE_CURRENT_SOURCE_DIR}/resources/translations/vortigaunt_tr.ts
         ${CMAKE_CURRENT_SOURCE_DIR}/resources/translations/vortigaunt_es.ts
         ${CMAKE_CURRENT_SOURCE_DIR}/resources/translations/vortigaunt_pl.ts
+        ${CMAKE_CURRENT_SOURCE_DIR}/resources/translations/vortigaunt_sc.ts
     )
 
     # Create translations directory if it doesn't exist

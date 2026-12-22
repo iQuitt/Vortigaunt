@@ -58,6 +58,8 @@ typedef struct
 
 static s_spot_t errorspot;      // where a problem found after reading comes from
 static s_spot_t controllerspot[MAXSTUDIOSRCBONES], attachmentspot[MAXSTUDIOSRCBONES];
+#define MAXSENTSEQUENCES	256		// a player's sequence is 8 bits in delta.lst
+static s_spot_t sequencespot;		// the first sequence past them
 static s_spot_t hitgroupspot[MAXSTUDIOSRCBONES], hitboxspot[MAXSTUDIOSRCBONES], texturespot[MAXSTUDIOSKINS];
 static int weightedvertices;    // SMD vertices on several bones, put on their heaviest
 static int keeptexturesize = 1; // the whole picture is kept, as later studiomdl builds do; -crop cuts it to the UVs
@@ -3113,6 +3115,12 @@ int lookupActivity( char *szActivity )
 }
 
 
+static void CheckBlends( int numblends )
+{
+	if (numblends >= MAXSTUDIOGROUPS)
+		Error( "$sequence \"%s\" has too many blends; it can have %d", sequence[numseq].name, MAXSTUDIOGROUPS );
+}
+
 int Cmd_Sequence( )
 {
 	int depth = 0;
@@ -3124,6 +3132,18 @@ int Cmd_Sequence( )
 
 	if (!GetToken(false)) return 0;
 
+	if (numseq >= MAXSTUDIOSEQUENCES)
+		Error( "$sequence \"%s\" is one too many; a model can have %d sequences", token, MAXSTUDIOSEQUENCES );
+
+	if (numseq == MAXSENTSEQUENCES)
+		sequencespot = CurrentSpot( );
+
+	// the model keeps 32 characters with the ending zero
+	if (strlen( token ) > 31)
+	{
+		Warning( "the sequence name \"%s\" is longer than 31 characters and is cut there", token );
+		token[31] = 0;
+	}
 	strcpyn( sequence[numseq].name, token );
 
 	VectorCopy( defaultadjust, adjust );
@@ -3247,6 +3267,7 @@ int Cmd_Sequence( )
 		else if (stricmp("animation", token ) == 0)
 		{
 			GetToken(false);
+			CheckBlends( numblends );
 			strcpyn( smdfilename[numblends++], token );
 		}
 		else if ((i = lookupActivity( token )) != 0)
@@ -3257,6 +3278,7 @@ int Cmd_Sequence( )
 		}
 		else
 		{
+			CheckBlends( numblends );
 			strcpyn( smdfilename[numblends++], token );
 		}
 
@@ -3274,13 +3296,11 @@ int Cmd_Sequence( )
 	}
 	for (i = 0; i < numblends; i++)
 	{
-		panimation[numani] = kalloc( 1, sizeof( s_animation_t ) );
-		sequence[numseq].panim[i] = panimation[numani];
+		sequence[numseq].panim[i] = kalloc( 1, sizeof( s_animation_t ) );
 		sequence[numseq].panim[i]->startframe = start;
 		sequence[numseq].panim[i]->endframe = end;
 		sequence[numseq].panim[i]->flags = 0;
-		Option_Animation( smdfilename[i], panimation[numani] );
-		numani++;
+		Option_Animation( smdfilename[i], sequence[numseq].panim[i] );
 	}
 	sequence[numseq].numblends = numblends;
 
@@ -3844,6 +3864,11 @@ void ReportLimits( void )
 	printf( "  normals a submodel   %5d / %d\n", norms, MAXSTUDIOVERTS );
 	printf( "  triangles a submodel %5d / %d\n", tris, MAXSTUDIOTRIANGLES );
 	printf( "  controllers          %5d / %d\n", numbonecontrollers, MAXSTUDIOCONTROLLERS );
+	if (numseq > MAXSENTSEQUENCES)
+	{
+		SetErrorSpot( sequencespot );
+		Warning( "the model has %d sequences; the game sends a player's sequence number in 8 bits (delta.lst), so players cannot play the ones from here on", numseq );
+	}
 	if (numattachments > 4)
 	{
 		SetErrorSpot( attachmentspot[4] );

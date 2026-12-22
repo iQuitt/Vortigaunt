@@ -30,6 +30,8 @@
 #include <QSplitter>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <set>
 #include <thread>
 
 namespace
@@ -121,6 +123,11 @@ RetargetDialog::RetargetDialog(QWidget* parent)
     m_inPlaceCheck->setToolTip(tr("Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away"));
     m_inPlaceCheck->setChecked(true);
     targetForm->addRow(m_inPlaceCheck);
+    m_splitCheck = new QCheckBox(tr("Split into several models past %1 sequences").arg(retarget::kMaxPlayerSequences));
+    m_splitCheck->setToolTip(tr("The game can only play the first %1 sequences of a player. The motions past them go to copies of the model, "
+                                "named after it with _2, _3...").arg(retarget::kMaxPlayerSequences));
+    m_splitCheck->setChecked(true);
+    targetForm->addRow(m_splitCheck);
     layout->addWidget(targetGroup);
 
     m_compileGroup = new QGroupBox(tr("Compile the model"));
@@ -258,6 +265,18 @@ void RetargetDialog::onRetarget()
         m_report->setPlainText(tr("The QC has no body SMD to take the skeleton from."));
         return;
     }
+    // checked first, as retargeting takes minutes and studiomdl refuses more
+    std::set<std::string> planned;
+    std::vector<std::string> names;
+    for (const QString& motion : motions) names.push_back(retarget::SequenceName(QFileInfo(motion).completeBaseName().toStdString(), planned));
+    const size_t total = retarget::SequenceCountWith(qc.toStdString(), names);
+    const bool split = m_splitCheck->isChecked() && retarget::AddedSequenceRoom(qc.toStdString()) > 0;
+    if (!split && total > retarget::kMaxSequences)
+    {
+        m_report->setPlainText(tr("The QC would have %1 sequences and a model can have %2. Split it into several models, or filter the list to the motions you need.")
+                                   .arg(total).arg(retarget::kMaxSequences));
+        return;
+    }
     // a body bound lying down is retargeted onto one of its standing motions
     const QString pose = QString::fromStdString(retarget::QcStandingPose(qc.toStdString()));
     settings().setValue(kCharacterKey, QDir::fromNativeSeparators(character));
@@ -274,8 +293,11 @@ void RetargetDialog::onRetarget()
     const QString work = QDir(QDir::tempPath()).filePath(QStringLiteral("vortigaunt_retarget"));
 
     m_report->setPlainText(tr("Retargeting the motions of %1 files...").arg(motions.size()));
+    if (!split && total > retarget::kMaxPlayerSequences)
+        m_report->appendPlainText(tr("The QC will have %1 sequences; the game can only play the first %2 on a player.")
+                                      .arg(total).arg(retarget::kMaxPlayerSequences));
     setBusy(true);
-    std::thread([this, character, qc, body, pose, motions, anims, animsFolder, loop, inPlace, compile, studiomdl, work]() {
+    std::thread([this, character, qc, body, pose, motions, anims, animsFolder, loop, inPlace, split, compile, studiomdl, work]() {
         // report line, and English in the log
         auto report = [this](const QString& shown, const QString& logged, const QString& colour = QString()) {
             QMetaObject::invokeMethod(this, [this, shown]() { m_report->appendPlainText(shown); }, Qt::QueuedConnection);
@@ -291,7 +313,8 @@ void RetargetDialog::onRetarget()
             const QString line = QString::fromStdString(error);
             report(line, line, QStringLiteral("^1"));
         }
-        QSet<QString> taken;
+        std::set<std::string> taken;
+        std::vector<std::string> unmatched;
         for (const QString& file : motions)
         {
             const bool capture = file.endsWith(QStringLiteral(".bvh"), Qt::CaseInsensitive);
@@ -310,10 +333,7 @@ void RetargetDialog::onRetarget()
             }
             for (const retarget::QcSequence& sequence : sequences)
             {
-                // a name not used yet in this run
-                QString name = QString::fromStdString(sequence.name);
-                for (int n = 2; taken.contains(name.toLower()); ++n) name = QString::fromStdString(sequence.name) + QStringLiteral("_%1").arg(n);
-                taken.insert(name.toLower());
+                const QString name = QString::fromStdString(retarget::SequenceName(sequence.name, taken));
                 const retarget::RetargetResult r = retarget::Retarget(rest, sequence.path, pose.toStdString(),
                                                                       QDir(animsFolder).filePath(name + QStringLiteral(".smd")).toStdString(), sequence.fps, inPlace);
                 if (!r.ok)
@@ -331,8 +351,10 @@ void RetargetDialog::onRetarget()
                 }
                 QString shown = tr("%1: %2 frames at %3 fps").arg(name).arg(r.frames).arg(r.fps);
                 QString logged = QStringLiteral("%1: %2 frames at %3 fps").arg(name).arg(r.frames).arg(r.fps);
-                if (!r.unmatched.empty())
+                // the same bones are named once
+                if (!r.unmatched.empty() && r.unmatched != unmatched)
                 {
+                    unmatched = r.unmatched;
                     QStringList bones;
                     for (const std::string& bone : r.unmatched) bones << QString::fromStdString(bone);
                     shown += tr(", kept at rest: %1").arg(bones.join(QStringLiteral(", ")));
@@ -343,19 +365,43 @@ void RetargetDialog::onRetarget()
                 retargeted++;
             }
         }
+        std::vector<std::string> qcs{ qc.toStdString() };
+        if (retargeted && split)
+        {
+            const retarget::QcSplitResult parts = retarget::SplitQc(qc.toStdString());
+            qcs = parts.qcs;
+            const QString error = QString::fromStdString(parts.error);
+            if (!error.isEmpty()) report(error, error, QStringLiteral("^1"));
+            else if (qcs.size() > 1)
+                report(tr("Split: %1 models to build, each with the model's own sequences.").arg(qcs.size()),
+                       QStringLiteral("Split: %1 models to build, each with the model's own sequences.").arg(qcs.size()));
+        }
         if (retargeted && compile)
         {
-            report(tr("Compiling %1...").arg(QFileInfo(qc).fileName()), QStringLiteral("Compiling %1...").arg(QFileInfo(qc).fileName()));
-            const QCCompileResult built = QCFile::Compile(studiomdl.toStdString(), qc.toStdString());
-            const QString model = QDir::toNativeSeparators(QString::fromStdString(built.ModelPath));
-            const QString error = QString::fromStdString(built.Error);
-            if (built.Ok) report(tr("Model written: %1").arg(model), QStringLiteral("Model written: %1").arg(model), QStringLiteral("^2"));
-            else report(tr("studiomdl failed: %1").arg(error), QStringLiteral("studiomdl failed: %1").arg(error), QStringLiteral("^1"));
+            for (const std::string& part : qcs)
+            {
+                const QString file = QFileInfo(QString::fromStdString(part)).fileName();
+                report(tr("Compiling %1...").arg(file), QStringLiteral("Compiling %1...").arg(file));
+                const QCCompileResult built = QCFile::Compile(studiomdl.toStdString(), part);
+                const QString model = QDir::toNativeSeparators(QString::fromStdString(built.ModelPath));
+                const QString error = QString::fromStdString(built.Error);
+                if (built.Ok) report(tr("Model written: %1").arg(model), QStringLiteral("Model written: %1").arg(model), QStringLiteral("^2"));
+                else report(tr("studiomdl failed: %1").arg(error), QStringLiteral("studiomdl failed: %1").arg(error), QStringLiteral("^1"));
+            }
         }
-        QMetaObject::invokeMethod(this, [this, retargeted, first, qc, studiomdl]() {
+        // the first motion may have gone to a part
+        QString shownQc = qc;
+        for (const std::string& part : qcs)
+        {
+            const std::vector<retarget::QcSequence> sequences = retarget::QcSequences(part);
+            if (std::none_of(sequences.begin(), sequences.end(), [&](const retarget::QcSequence& s) { return s.name == first.toStdString(); })) continue;
+            shownQc = QString::fromStdString(part);
+            break;
+        }
+        QMetaObject::invokeMethod(this, [this, retargeted, first, shownQc, studiomdl]() {
             setBusy(false);
-            m_report->appendPlainText(tr("%1 sequences in the QC.").arg(retargeted));
-            if (retargeted && !studiomdl.isEmpty()) m_preview->build(qc, studiomdl, QString(), first);
+            m_report->appendPlainText(tr("%1 motions retargeted.").arg(retargeted));
+            if (retargeted && !studiomdl.isEmpty()) m_preview->build(shownQc, studiomdl, QString(), first);
         }, Qt::QueuedConnection);
     }).detach();
 }

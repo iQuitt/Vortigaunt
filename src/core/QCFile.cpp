@@ -305,6 +305,12 @@ QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::str
                 break;
             }
         }
+        // a crash leaves its last output cut off
+        if (reason.isEmpty() && process.exitStatus() == QProcess::CrashExit)
+        {
+            reason = QStringLiteral("studiomdl crashed (0x%1)").arg(static_cast<quint32>(process.exitCode()), 8, 16, QLatin1Char('0'));
+            if (lines.size() > 1) reason += QStringLiteral(" after \"%1\"").arg(lines[lines.size() - 2].trimmed());
+        }
         if (reason.isEmpty() && !lines.isEmpty())
         {
             reason = lines.last().trimmed();

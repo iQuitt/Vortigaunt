@@ -185,7 +185,7 @@ void WriteSequenceInfo( )
 
 	for (i = 0; i < numseq; i++, pseqdesc++) 
 	{
-		strcpy( pseqdesc->label, sequence[i].name );
+		strncpy( pseqdesc->label, sequence[i].name, sizeof( pseqdesc->label ) - 1 );
 		pseqdesc->numframes		= sequence[i].numframes;
 		pseqdesc->fps			= sequence[i].fps;
 		pseqdesc->flags			= sequence[i].flags;
@@ -276,10 +276,21 @@ void WriteSequenceInfo( )
 }
 
 
+#define FILEBUFFER ( 16 * 1024 * 1024)
+
+// the file is put together in one buffer
+static void CheckRoom( byte *pData, byte *pStart, int size, char *what )
+{
+	if ((pData - pStart) + size + 1024 > FILEBUFFER)
+		Error( "%s does not fit; a model file can have %d MB. Use fewer or shorter sequences, or $sequencegroupsize to split them into files", what, FILEBUFFER / (1024 * 1024) );
+}
+
 byte *WriteAnimations( byte *pData, byte *pStart, int group )
 {
 	int i, j, k;
 	int	q, n;
+	int size;
+	char what[128];
 
 	mstudioanim_t		*panim;
 	mstudioanimvalue_t	*panimvalue;
@@ -291,6 +302,14 @@ byte *WriteAnimations( byte *pData, byte *pStart, int group )
 	{
 		if (sequence[i].seqgroup == group)
 		{
+			size = sequence[i].numblends * numbones * sizeof( mstudioanim_t );
+			for (q = 0; q < sequence[i].numblends; q++)
+				for (j = 0; j < numbones; j++)
+					for (k = 0; k < 6; k++)
+						size += sequence[i].panim[q]->numanim[j][k] * sizeof( mstudioanimvalue_t );
+			sprintf( what, "sequence \"%s\"", sequence[i].name );
+			CheckRoom( pData, pStart, size, what );
+
 			// save animations
 			panim					= (mstudioanim_t *)pData;
 			sequence[i].animindex	= (pData - pStart);
@@ -370,6 +389,7 @@ void WriteTextures( )
 		ptexture[i].width		= texture[i].skinwidth;
 		ptexture[i].height		= texture[i].skinheight;
 		ptexture[i].index		= (pData - pStart);
+		CheckRoom( pData, pStart, texture[i].size, texture[i].name );
 		memcpy( pData, texture[i].pdata, texture[i].size );
 		pData += texture[i].size;
 	}
@@ -522,8 +542,6 @@ void WriteModel( )
 
 
 
-#define FILEBUFFER ( 16 * 1024 * 1024)
-	
 
 void WriteFile (void)
 {
@@ -543,7 +561,6 @@ void WriteFile (void)
 		sprintf( groupname, "%s%02d.mdl", outname, i );
 
 		printf ("writing %s:\n", groupname);
-		modelouthandle = SafeOpenWrite (groupname);
 
 		pseqhdr = (studioseqhdr_t *)pStart;
 		pseqhdr->id = IDSTUDIOSEQHEADER;
@@ -560,6 +577,8 @@ void WriteFile (void)
 
 		printf("total     %6d\n", pseqhdr->length );
 
+		// opened late, so an error keeps the model already there
+		modelouthandle = SafeOpenWrite (groupname);
 		SafeWrite( modelouthandle, pStart, pseqhdr->length );
 
 		fclose (modelouthandle);
@@ -574,7 +593,6 @@ void WriteFile (void)
 		sprintf( texname, "%sT.mdl", outname );
 
 		printf ("writing %s:\n", texname);
-		modelouthandle = SafeOpenWrite (texname);
 
 		phdr = (studiohdr_t *)pStart;
 		phdr->id = IDSTUDIOHEADER;
@@ -587,6 +605,7 @@ void WriteFile (void)
 		phdr->length = pData - pStart;
 		printf("textures  %6d bytes\n", phdr->length );
 
+		modelouthandle = SafeOpenWrite (texname);
 		SafeWrite( modelouthandle, pStart, phdr->length );
 
 		fclose (modelouthandle);
@@ -601,7 +620,6 @@ void WriteFile (void)
 	
 	printf ("---------------------\n");
 	printf ("writing %s:\n", outname);
-	modelouthandle = SafeOpenWrite (outname);
 
 	phdr = (studiohdr_t *)pStart;
 
@@ -643,6 +661,7 @@ void WriteFile (void)
 
 	printf("total     %6d\n", phdr->length );
 
+	modelouthandle = SafeOpenWrite (outname);
 	SafeWrite( modelouthandle, pStart, phdr->length );
 
 	fclose (modelouthandle);

@@ -20,6 +20,7 @@
 #include <fstream>
 #include <map>
 #include <regex>
+#include <set>
 #include <sstream>
 
 namespace fs = std::filesystem;
@@ -238,6 +239,74 @@ std::string readQc(const std::string& qcPath)
     std::string qc;
     FileIO::readText(qcPath, qc);
     return qc;
+}
+
+std::string lowered(std::string text)
+{
+    for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+
+// a sequence as AddSequence writes it
+struct AddedSequence
+{
+    std::string name, options;  // options: the lines between the braces
+};
+
+struct AddedSequences
+{
+    std::string rest;              // the QC without them
+    std::vector<std::string> own;  // the names of the sequences left in it
+    std::vector<AddedSequence> added;
+};
+
+// the added sequences are the ones after the last of the model's own
+AddedSequences splitAdded(const std::string& qc)
+{
+    static const std::regex head(R"re((?:^|\n)[ \t]*\$sequence[ \t]+(?:"([^"\n]+)"|([^"\s{]+)))re", std::regex::icase);
+    static const std::regex written(R"re(\$sequence "([^"\n]+)" \{\r?\n(\t"[^"\\\n]+/[^"\\/\n]+"\r?\n\tfps \d+\r?\n(?:\tloop\r?\n)?(?:\tACT_\w+ \d+\r?\n)?)\}[ \t]*(?:\r?\n|$))re");
+    struct Found
+    {
+        size_t at, length;
+        std::string name, options;
+    };
+    std::vector<Found> found;
+    size_t firstAdded = 0;
+    for (auto it = std::sregex_iterator(qc.begin(), qc.end(), head); it != std::sregex_iterator(); ++it)
+    {
+        Found f{ qc.find('$', static_cast<size_t>(it->position(0))), 0, (*it)[1].matched ? (*it)[1].str() : (*it)[2].str(), {} };
+        std::smatch m;
+        if (std::regex_search(qc.begin() + static_cast<std::ptrdiff_t>(f.at), qc.end(), m, written, std::regex_constants::match_continuous))
+        {
+            f.length = static_cast<size_t>(m.length(0));
+            f.options = m[2].str();
+        }
+        found.push_back(f);
+        if (!f.length) firstAdded = found.size();
+    }
+    AddedSequences result;
+    size_t from = 0;
+    for (size_t i = 0; i < found.size(); ++i)
+    {
+        if (i < firstAdded)
+        {
+            result.own.push_back(found[i].name);
+            continue;
+        }
+        result.added.push_back({ found[i].name, found[i].options });
+        result.rest += qc.substr(from, found[i].at - from);
+        from = found[i].at + found[i].length;
+    }
+    result.rest += qc.substr(from);
+    if (!result.rest.empty() && result.rest.back() != '\n') result.rest += "\n";
+    return result;
+}
+
+std::string blocks(const std::vector<AddedSequence>& sequences)
+{
+    std::string text;
+    for (const AddedSequence& sequence : sequences) text += "$sequence \"" + sequence.name + "\" {\n" + sequence.options + "}\n";
+    return text;
 }
 
 void readOptions(const std::string& options, retarget::QcSequence& sequence)
@@ -611,6 +680,167 @@ std::string QcBody(const std::string& qcPath)
     if (file.empty()) return {};
     if (file.size() < 4 || file.compare(file.size() - 4, 4, ".smd") != 0) file += ".smd";
     return FileIO::fromPath(FileIO::toPath(qcPath).parent_path() / FileIO::toPath(file));
+}
+
+std::string SequenceName(const std::string& wanted, std::set<std::string>& taken)
+{
+    constexpr size_t kLongest = 31;
+    const auto continues = [](char c) { return (static_cast<unsigned char>(c) & 0xC0) == 0x80; };
+    std::string kept = wanted;
+    if (kept.size() > kLongest)
+    {
+        kept.erase(0, kept.size() - kLongest);
+        const size_t word = kept.find_first_of("_- ");
+        if (word != std::string::npos && word + 1 < kept.size()) kept.erase(0, word + 1);
+        while (!kept.empty() && continues(kept.front())) kept.erase(0, 1);
+    }
+    std::string name = kept;
+    for (int n = 2; !taken.insert(lowered(name)).second; ++n)
+    {
+        const std::string suffix = "_" + std::to_string(n);
+        size_t length = std::min(kept.size(), kLongest - suffix.size());
+        while (length > 0 && length < kept.size() && continues(kept[length])) length--;
+        name = kept.substr(0, length) + suffix;
+    }
+    return name;
+}
+
+size_t AddedSequenceRoom(const std::string& qcPath)
+{
+    const size_t own = splitAdded(readQc(qcPath)).own.size();
+    return own < kMaxPlayerSequences ? kMaxPlayerSequences - own : 0;
+}
+
+QcSplitResult SplitQc(const std::string& qcPath, size_t limit)
+{
+    QcSplitResult result;
+    result.qcs.push_back(qcPath);
+    AddedSequences main = splitAdded(readQc(qcPath));
+    if (main.own.size() >= limit)
+    {
+        result.error = "The QC's own " + std::to_string(main.own.size()) + " sequences leave no room for others";
+        return result;
+    }
+    const size_t room = limit - main.own.size();
+
+    struct Part
+    {
+        fs::path path;
+        std::string stem, text;
+        std::vector<AddedSequence> added;
+        bool changed = false;
+    };
+    const fs::path qc = FileIO::toPath(qcPath);
+    const std::string stem = FileIO::fromPath(qc.stem()), mark = "// A part of " + FileIO::fromPath(qc.filename()) + ", made again when that one is split\n";
+    std::vector<Part> parts;
+    int number = 2;
+    // the next free name, or a part made before
+    auto nextPart = [&]() {
+        for (;; ++number)
+        {
+            Part part;
+            part.stem = "_" + std::to_string(number);
+            part.path = qc.parent_path() / FileIO::toPath(stem + part.stem + ".qc");
+            std::error_code ec;
+            if (fs::exists(part.path, ec))
+            {
+                part.text = readQc(FileIO::fromPath(part.path));
+                if (part.text.compare(0, mark.size(), mark) != 0) continue;
+                part.added = splitAdded(part.text).added;
+            }
+            ++number;
+            return part;
+        }
+    };
+    for (Part part = nextPart(); !part.text.empty(); part = nextPart()) parts.push_back(part);
+    number = 2;
+    if (main.added.size() <= room && parts.empty()) return result;
+
+    std::set<std::string> taken;
+    for (const std::string& name : main.own) taken.insert(lowered(name));
+    for (const Part& part : parts)
+        for (const AddedSequence& sequence : part.added) taken.insert(lowered(sequence.name));
+    std::vector<AddedSequence> over;
+    std::set<std::string> kept;
+    for (size_t i = 0; i < main.added.size(); ++i)
+    {
+        AddedSequence& sequence = main.added[i];
+        // a short name stays, a cut one may not meet another
+        if (sequence.name.size() > 31) sequence.name = SequenceName(sequence.name, taken);
+        else taken.insert(lowered(sequence.name));
+        if (i < room) kept.insert(lowered(sequence.name));
+        else over.push_back(sequence);
+    }
+    main.added.resize(std::min(main.added.size(), room));
+
+    // a sequence made again replaces the one of its name
+    std::map<std::string, std::pair<size_t, size_t>> where;
+    for (size_t p = 0; p < parts.size(); ++p)
+    {
+        std::erase_if(parts[p].added, [&](const AddedSequence& sequence) { return kept.count(lowered(sequence.name)) != 0; });
+        for (size_t i = 0; i < parts[p].added.size(); ++i) where[lowered(parts[p].added[i].name)] = { p, i };
+    }
+    size_t fill = 0;
+    for (const AddedSequence& sequence : over)
+    {
+        const auto same = where.find(lowered(sequence.name));
+        if (same != where.end())
+        {
+            Part& part = parts[same->second.first];
+            part.added[same->second.second] = sequence;
+            part.changed = true;
+            continue;
+        }
+        while (fill < parts.size() && parts[fill].added.size() >= room) fill++;
+        if (fill == parts.size())
+        {
+            Part part = nextPart();
+            while (std::any_of(parts.begin(), parts.end(), [&](const Part& other) { return other.path == part.path; })) part = nextPart();
+            parts.push_back(part);
+        }
+        parts[fill].added.push_back(sequence);
+        parts[fill].changed = true;
+    }
+
+    // the parts first, so nothing is lost when one cannot be written
+    static const std::regex modelName(R"re((^|\n)([ \t]*\$modelname[ \t]+)"?([^"\r\n]+?)"?[ \t]*(?=\r?\n|$))re", std::regex::icase);
+    std::smatch named;
+    if (!std::regex_search(main.rest, named, modelName))
+    {
+        result.error = "The QC has no $modelname";
+        return result;
+    }
+    const std::string model = named[3].str();
+    const std::string modelStem = FileIO::lowerExtension(model) == ".mdl" ? model.substr(0, model.size() - 4) : model;
+    auto write = [&](const fs::path& path, const std::string& text) {
+        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        out << text;
+        out.close();
+        if (!out.good()) result.error = "Could not write " + FileIO::fromPath(path);
+        return out.good();
+    };
+    for (const Part& part : parts)
+    {
+        const std::string built = modelStem + part.stem + ".mdl";
+        const std::string text = mark + named.prefix().str() + named[1].str() + named[2].str() + "\"" + built + "\"" + named.suffix().str() + blocks(part.added);
+        std::error_code ec;
+        if (text != part.text && !write(part.path, text)) return result;
+        if (part.changed || text != part.text || !fs::exists(qc.parent_path() / FileIO::toPath(built), ec)) result.qcs.push_back(FileIO::fromPath(part.path));
+    }
+    write(qc, main.rest + blocks(main.added));
+    return result;
+}
+
+size_t SequenceCountWith(const std::string& qcPath, const std::vector<std::string>& names)
+{
+    const std::string qc = readQc(qcPath);
+    static const std::regex sequence(R"re((?:^|\n)[ \t]*\$sequence[ \t]+(?:"([^"\n]+)"|([^"\s{]+)))re", std::regex::icase);
+    std::set<std::string> known;
+    size_t count = 0;
+    for (auto it = std::sregex_iterator(qc.begin(), qc.end(), sequence); it != std::sregex_iterator(); ++it, ++count) known.insert((*it)[1].matched ? (*it)[1].str() : (*it)[2].str());
+    for (const std::string& name : names)
+        if (known.insert(name).second) count++;
+    return count;
 }
 
 std::vector<QcSequence> QcSequences(const std::string& qcPath)

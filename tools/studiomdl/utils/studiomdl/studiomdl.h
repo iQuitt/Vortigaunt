@@ -188,7 +188,6 @@ typedef struct
 EXTERN char mirrored[MAXSTUDIOSRCBONES][64];
 EXTERN int nummirrored;
 
-EXTERN	int numani;
 typedef struct 
 {
 	char			name[64];
@@ -204,7 +203,6 @@ typedef struct
 	int				numanim[MAXSTUDIOSRCBONES][6];
 	mstudioanimvalue_t *anim[MAXSTUDIOSRCBONES][6];
 } s_animation_t;
-EXTERN	s_animation_t *panimation[MAXSTUDIOANIMATIONS];
 
 
 typedef struct 
