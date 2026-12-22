@@ -60,6 +60,7 @@ private:
         { "pl", "Polski" },
         { "es", "Español" },
         {"sc", "简体中文" },
+		{ "hi", "हिन्दी" },
         // for now english, turkish ,polski, spanish and simplified chinese available
         {"de", "Deutsch"},
         {"fr", "Français"},
