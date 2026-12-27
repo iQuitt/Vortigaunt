@@ -271,10 +271,12 @@ if(VORTIGAUNT_AUTORIG)
         core/autorig/MeshBvh.h core/autorig/MeshBvh.cpp
         core/autorig/WeightTransfer.h core/autorig/WeightTransfer.cpp
         core/autorig/JointDetect.h core/autorig/JointDetect.cpp
+        core/autorig/RigNet.h core/autorig/RigNet.cpp core/autorig/RigNetWeights.h core/autorig/RigNetWeights.cpp
         core/autorig/PoseTransfer.h core/autorig/PoseTransfer.cpp
         core/autorig/JointHelpers.h core/autorig/JointHelpers.cpp
         core/autorig/RigMath.h core/autorig/RigMath.cpp
         core/autorig/RigPort.h core/autorig/RigPort.cpp
+        core/autorig/LolRig.h core/autorig/LolRig.cpp
         core/mdl/HandSwap.h core/mdl/HandSwap.cpp
     )
     target_compile_definitions(VortigauntTool PRIVATE ENABLE_AUTORIG)
@@ -341,11 +343,14 @@ if(BUILD_GUI)
         core/autorig/MeshBvh.h core/autorig/MeshBvh.cpp
         core/autorig/WeightTransfer.h core/autorig/WeightTransfer.cpp
         core/autorig/JointDetect.h core/autorig/JointDetect.cpp
+        core/autorig/RigNet.h core/autorig/RigNet.cpp core/autorig/RigNetWeights.h core/autorig/RigNetWeights.cpp
         core/autorig/PoseTransfer.h core/autorig/PoseTransfer.cpp
         core/autorig/JointHelpers.h core/autorig/JointHelpers.cpp
         core/autorig/RigMath.h core/autorig/RigMath.cpp
         core/autorig/RigPort.h core/autorig/RigPort.cpp
         core/autorig/RigCompare.h core/autorig/RigCompare.cpp
+        core/autorig/RigLive.h core/autorig/RigLive.cpp
+        ui/widgets/RigPreview.h ui/widgets/RigPreview.cpp
         ui/dialogs/AutoRigDialog.h ui/dialogs/AutoRigDialog.cpp
         core/autorig/LolRig.h core/autorig/LolRig.cpp
         ui/widgets/LolRigPanel.h ui/widgets/LolRigPanel.cpp
@@ -397,10 +402,13 @@ if(BUILD_GUI)
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/MeshBvh.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/WeightTransfer.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/JointDetect.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigNet*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/PoseTransfer.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/JointHelpers.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigCompare.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigPort.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/autorig/RigLive.*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/ui/widgets/RigPreview.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/map/*"
         "${CMAKE_CURRENT_SOURCE_DIR}/core/mdl/HandSwap.*"
         "${CMAKE_CURRENT_SOURCE_DIR}/ui/dialogs/AutoRigDialog.*"

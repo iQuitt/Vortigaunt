@@ -52,6 +52,14 @@ src/core/autorig/RigCompare.h
 src/core/autorig/RigCompare.cpp
 src/core/autorig/RigPort.h
 src/core/autorig/RigPort.cpp
+src/core/autorig/RigLive.h
+src/core/autorig/RigLive.cpp
+src/core/autorig/RigNet.h
+src/core/autorig/RigNet.cpp
+src/core/autorig/RigNetWeights.h
+src/core/autorig/RigNetWeights.cpp
+src/ui/widgets/RigPreview.h
+src/ui/widgets/RigPreview.cpp
 src/ui/dialogs/AutoRigDialog.h
 src/ui/dialogs/AutoRigDialog.cpp
 src/ui/dialogs/PhysicsLabDialog.h
