@@ -126,6 +126,7 @@ constexpr int kStudioMaxVertices = 2048;  // per submodel, vertices and normals
 constexpr int kStudioMaxAttachments = 4;  // the engine uses only the first four
 
 class SmdParser;
+struct SmdBone;
 
 class StudioModel
 {
@@ -135,6 +136,10 @@ public:
     // $body, $bodygroup, $sequence etc
     bool LoadQc(const std::string& path);
     bool AddSmd(const std::string& path, std::string& warning);
+    // an animation at hand, bones by name, for a model opened from SMD files; WritePreviewQc leaves it out.
+    // Returns how many of its bones the model has not
+    int AddAnimation(const std::vector<SmdBone>& animated, const std::vector<std::vector<std::array<float, 6>>>& poses,
+                     const std::string& sequenceName, float fps, bool loop);
     bool IsPreview() const { return m_groupFiles.empty(); }
     // a preview read from a QC, which is compiled as it is
     bool IsQcPreview() const { return IsPreview() && m_fromQc; }

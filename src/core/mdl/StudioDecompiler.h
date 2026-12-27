@@ -20,4 +20,5 @@ struct DecompileResult
 };
 
 
-DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::string& outputDir);
+// onlySequence: the one sequence written, for a quick look; every one without it
+DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::string& outputDir, const std::string* onlySequence = nullptr);

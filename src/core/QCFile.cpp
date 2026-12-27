@@ -12,6 +12,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
@@ -196,7 +197,7 @@ QString ConvertSources(const QFileInfo& qc, std::vector<std::string>& converted,
 }  // namespace
 #endif
 
-QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::string& qcPath)
+QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::string& qcPath, const std::atomic<bool>* cancel)
 {
     QCCompileResult result;
 #ifdef QT_CORE_LIB
@@ -256,11 +257,15 @@ QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::str
         return result;
     }
     process.closeWriteChannel();
-    if (!process.waitForFinished(10 * 60 * 1000))
+    QElapsedTimer running;
+    running.start();
+    while (!process.waitForFinished(100) && process.state() != QProcess::NotRunning)
     {
+        const bool cancelled = cancel && *cancel;
+        if (!cancelled && running.elapsed() < 10 * 60 * 1000) continue;
         process.kill();
         process.waitForFinished(3000);
-        result.Error = "studiomdl did not finish within ten minutes and was stopped.";
+        result.Error = cancelled ? "studiomdl was stopped." : "studiomdl did not finish within ten minutes and was stopped.";
         return result;
     }
     QString output = QString::fromLocal8Bit(process.readAll());

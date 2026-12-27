@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <string>
 #include <vector>
 #include <fstream>
@@ -135,7 +136,8 @@ public:
 	*   @brief Compile a QC with studiomdl, run in the QC's own folder
 	*   Only the GUI build can do this; the command line build reports that it cannot.
     */
-    static QCCompileResult Compile(const std::string& studiomdlPath, const std::string& qcPath);
+    // `cancel` set while it runs stops studiomdl
+    static QCCompileResult Compile(const std::string& studiomdlPath, const std::string& qcPath, const std::atomic<bool>* cancel = nullptr);
 
     // the file(line) error and warning lines of a compiler's output
     static std::vector<QCMessage> ParseMessages(const std::string& output);

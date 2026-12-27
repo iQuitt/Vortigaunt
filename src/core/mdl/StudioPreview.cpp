@@ -182,15 +182,29 @@ void StudioModel::AddSmdSubModel(const SmdParser& smd, const std::vector<int>& t
 int StudioModel::AddSmdSequence(const SmdParser& smd, const std::string& sequenceName, float fps, bool loop)
 {
     std::vector<int> toModel;
-    const int missing = MergeSmdBones(smd, toModel, bones.empty());
-    std::vector<std::vector<std::array<float, 6>>> frames;
-    for (const std::vector<std::array<float, 6>>& frame : smd.GetFrames())
+    if (bones.empty()) MergeSmdBones(smd, toModel, true);
+    return AddAnimation(smd.GetBones(), smd.GetFrames(), sequenceName, fps, loop);
+}
+
+int StudioModel::AddAnimation(const std::vector<SmdBone>& animated, const std::vector<std::vector<std::array<float, 6>>>& poses,
+                              const std::string& sequenceName, float fps, bool loop)
+{
+    std::vector<int> toModel(animated.size(), -1);
+    int missing = 0;
+    for (size_t i = 0; i < animated.size(); ++i)
     {
-        // bones the SMD leaves out stay at rest
+        for (size_t b = 0; b < bones.size() && toModel[i] < 0; ++b)
+            if (String_EqualsNoCase(bones[b].name, animated[i].name)) toModel[i] = static_cast<int>(b);
+        missing += toModel[i] < 0;
+    }
+    std::vector<std::vector<std::array<float, 6>>> frames;
+    for (const std::vector<std::array<float, 6>>& pose : poses)
+    {
+        // bones the animation leaves out stay at rest
         std::vector<std::array<float, 6>> values(bones.size());
         for (size_t b = 0; b < bones.size(); ++b) std::memcpy(values[b].data(), bones[b].value, sizeof(bones[b].value));
-        for (size_t i = 0; i < toModel.size() && i < frame.size(); ++i)
-            if (toModel[i] >= 0) values[toModel[i]] = frame[i];
+        for (size_t i = 0; i < toModel.size() && i < pose.size(); ++i)
+            if (toModel[i] >= 0) values[toModel[i]] = pose[i];
         frames.push_back(std::move(values));
     }
     StudioSequence sequence;
@@ -198,6 +212,8 @@ int StudioModel::AddSmdSequence(const SmdParser& smd, const std::string& sequenc
     sequence.fps = fps;
     sequence.frames = std::max<int>(1, static_cast<int>(frames.size()));
     sequence.flags = loop ? 1 : 0;
+    sequence.boundsMin = boundsMin;
+    sequence.boundsMax = boundsMax;
     sequences.push_back(sequence);
     m_looseFrames.resize(sequences.size() - 1);
     m_looseFrames.push_back(std::move(frames));

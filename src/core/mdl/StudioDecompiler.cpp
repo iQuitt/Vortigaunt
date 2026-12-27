@@ -134,7 +134,7 @@ bool writeText(const fs::path& path, const std::string& text)
 
 } // namespace
 
-DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::string& outputDir)
+DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::string& outputDir, const std::string* onlySequence)
 {
     DecompileResult result;
     StudioModel model;
@@ -246,6 +246,7 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
     {
         const StudioSequence& sequence = model.sequences[s];
         const std::string base = uniqueName(sequence.name, takenAnimations);
+        if (onlySequence && sequence.name != *onlySequence) continue;
         for (int blend = 0; blend < sequence.blends; ++blend)
         {
             const std::string name = sequence.blends > 1 ? base + "_blend" + std::to_string(blend + 1) : base;
@@ -375,6 +376,7 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
     for (size_t s = 0; s < model.sequences.size(); ++s)
     {
         const StudioSequence& sequence = model.sequences[s];
+        if (onlySequence && sequence.name != *onlySequence) continue;
         qc += "$sequence " + inQuotes(sequence.name);
         for (const std::string& file : animationFiles[s])
             qc += " " + inQuotes(file);
