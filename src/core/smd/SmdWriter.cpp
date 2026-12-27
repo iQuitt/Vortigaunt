@@ -545,7 +545,7 @@ void SmdWriter::WriteTriangles(std::ofstream& file, const aiScene* scene)
                     for (unsigned int boneIdx = 0; boneIdx < mesh->mNumBones; boneIdx++) {
                         aiBone* bone = mesh->mBones[boneIdx];
                         for (unsigned int weightIdx = 0; weightIdx < bone->mNumWeights; weightIdx++) {
-                            if (bone->mWeights[weightIdx].mVertexId == index) {
+                            if (bone->mWeights[weightIdx].mVertexId == index && bone->mWeights[weightIdx].mWeight > 0.0f) {
                                 aiNode* boneNode = FindNodeByName(scene->mRootNode, bone->mName.C_Str());
                                 if (boneNode) {
                                     int boneIndex = GetNodeIndex(boneNode);
