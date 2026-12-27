@@ -99,7 +99,7 @@ and Convert runs in the background and can be stopped.
 - Spanish (Thanks to [Maikolartzx](https://hizliresim.com/tcbinbd) for Spanish Support)
 - Polish  (Thanks to [Majne](https://hizliresim.com/fxnpkbr) for Polish Support)
 - Simplified Chinese (Thanks to [Kiana Kaslana](https://hizliresim.com/ite6p2hmv) for Simplified Chinese Support)
-
+- Hindi (Thanks to [Ryu](https://hizliresim.com/x8ybw7pqy) for Hindi Support)
 ## Support the Project
 
 If you find Vortigaunt useful and want to support its development:
