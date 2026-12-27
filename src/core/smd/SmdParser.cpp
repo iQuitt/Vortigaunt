@@ -4,8 +4,34 @@
 #include "SmdParser.h"
 #include <iostream>
 #include <algorithm>
+#include <array>
 #include <cctype>
+#include <charconv>
+#include <cmath>
 #include "utils/FileIO.h"
+
+namespace {
+// a bone index and N numbers; a stream for each line makes long animations take seconds, so it reads only the odd ones
+template <size_t N>
+bool ReadNumbers(const std::string& line, int& bone, std::array<float, N>& values) {
+    const char* at = line.data();
+    const char* const end = at + line.size();
+    auto next = [&](auto& value) {
+        while (at < end && (*at == ' ' || *at == '\t')) ++at;
+        const auto [stop, error] = std::from_chars(at, end, value);
+        at = stop;
+        return error == std::errc() && (at == end || *at == ' ' || *at == '\t') && std::isfinite(static_cast<double>(value));
+    };
+    bool ok = next(bone);
+    for (size_t i = 0; i < N && ok; ++i) ok = next(values[i]);
+    if (ok) return true;
+
+    std::istringstream stream(line);
+    stream >> bone;
+    for (float& value : values) stream >> value;
+    return !stream.fail();
+}
+}
 
 // Trim whitespace
 std::string SmdParser::Trim(const std::string& str) {
@@ -141,23 +167,18 @@ bool SmdParser::ParseSkeleton(std::ifstream& file) {
         }
 
         // Parse: boneIndex posX posY posZ rotX rotY rotZ
-        std::istringstream iss(line);
         int boneIndex;
-        float posX, posY, posZ, rotX, rotY, rotZ;
-
-        if (!(iss >> boneIndex >> posX >> posY >> posZ >> rotX >> rotY >> rotZ)) {
+        std::array<float, 6> pose;
+        if (!ReadNumbers(line, boneIndex, pose)) {
             m_error = "Invalid skeleton line: " + line;
             return false;
         }
 
         if (boneIndex >= 0 && boneIndex < static_cast<int>(m_bones.size())) {
-            m_bones[boneIndex].posX = posX;
-            m_bones[boneIndex].posY = posY;
-            m_bones[boneIndex].posZ = posZ;
-            m_bones[boneIndex].rotX = rotX;
-            m_bones[boneIndex].rotY = rotY;
-            m_bones[boneIndex].rotZ = rotZ;
-            m_frames.back()[boneIndex] = { posX, posY, posZ, rotX, rotY, rotZ };
+            SmdBone& bone = m_bones[boneIndex];
+            bone.posX = pose[0], bone.posY = pose[1], bone.posZ = pose[2];
+            bone.rotX = pose[3], bone.rotY = pose[4], bone.rotZ = pose[5];
+            m_frames.back()[boneIndex] = pose;
         }
 
     }
@@ -188,16 +209,17 @@ bool SmdParser::ParseTriangles(std::ifstream& file) {
             }
 
             line = Trim(line);
-            std::istringstream iss(line);
 
             // Parse: boneIndex x y z nx ny nz u v
-            if (!(iss >> tri.vertices[i].boneIndex
-                >> tri.vertices[i].x >> tri.vertices[i].y >> tri.vertices[i].z
-                >> tri.vertices[i].nx >> tri.vertices[i].ny >> tri.vertices[i].nz
-                >> tri.vertices[i].u >> tri.vertices[i].v)) {
+            SmdVertex& vertex = tri.vertices[i];
+            std::array<float, 8> v;
+            if (!ReadNumbers(line, vertex.boneIndex, v)) {
                 m_error = "Invalid vertex line: " + line;
                 return false;
             }
+            vertex.x = v[0], vertex.y = v[1], vertex.z = v[2];
+            vertex.nx = v[3], vertex.ny = v[4], vertex.nz = v[5];
+            vertex.u = v[6], vertex.v = v[7];
         }
 
         m_triangles.push_back(tri);
