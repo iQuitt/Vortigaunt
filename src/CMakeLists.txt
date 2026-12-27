@@ -103,6 +103,7 @@ set(VORTIGAUNT_GUI_HEADERS
     ui/widgets/PaletteWidget.h
     ui/widgets/StudioModelView.h
     ui/widgets/UvMapEditor.h
+    ui/widgets/HudSheetBoard.h
 
 
     ui/ThemeManager.h
@@ -225,6 +226,7 @@ set(VORTIGAUNT_GUI
     ui/widgets/PaletteWidget.cpp
     ui/widgets/StudioModelView.cpp
     ui/widgets/UvMapEditor.cpp
+    ui/widgets/HudSheetBoard.cpp
 
 
     core/LanguageManager.cpp

@@ -6,6 +6,10 @@
 #include "core/SpriteLoader.h"
 
 #include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
 #include <QPainter>
 #include <QPainterPath>
 #include <QTemporaryDir>
@@ -26,6 +30,9 @@ constexpr int kWeaponLow = 70;      // weapon grey range
 constexpr int kWeaponHigh = 236;
 constexpr float kSelectedGain = 1.1f;
 constexpr int kGlow = 210;          // the selected one's halo at its brightest
+constexpr int kDeathLow = 90;       // kill icon grey range
+constexpr int kDeathHigh = 235;
+constexpr int kDrawn = 24;          // a sheet pixel brighter than this is in use
 // 640hud glyph coverage (0-f), 8 rows; missing glyphs built from parts
 struct Letter
 {
@@ -398,20 +405,507 @@ std::vector<bool> UsedCells(const QImage& sheet)
     return used;
 }
 
-QString HudText(const QString& spriteName, int row)
+QString HudText(const QString& spriteName, QPoint at)
 {
     QString text = QStringLiteral("10\n");
     for (const char* resolution : { "320", "640" })
     {
         const QString r = QString::fromLatin1(resolution);
-        text += QStringLiteral("weapon\t\t%1 %2\t0\t%3\t%4\t%5\n").arg(r, spriteName).arg(row * kCellHeight).arg(kCellWidth).arg(kCellHeight);
-        text += QStringLiteral("weapon_s\t%1 %2\t0\t%3\t%4\t%5\n").arg(r, spriteName).arg((row + 1) * kCellHeight).arg(kCellWidth).arg(kCellHeight);
+        text += QStringLiteral("weapon\t\t%1 %2\t%3\t%4\t%5\t%6\n").arg(r, spriteName).arg(at.x()).arg(at.y()).arg(kCellWidth).arg(kCellHeight);
+        text += QStringLiteral("weapon_s\t%1 %2\t%3\t%4\t%5\t%6\n").arg(r, spriteName).arg(at.x()).arg(at.y() + kCellHeight).arg(kCellWidth).arg(kCellHeight);
         text += QStringLiteral("ammo\t\t%1 640hud7\t72\t72\t24\t24\n").arg(r);
         // those are useless ik
         text += QStringLiteral("crosshair\t%1 crosshairs\t24\t0\t24\t24\n").arg(r);
         text += QStringLiteral("autoaim\t\t%1 crosshairs\t0\t72\t24\t24\n").arg(r);
     }
     return text;
+}
+
+QImage MakeDeathIcon(const QImage& weapon, const HudIconLook& look, QSize size)
+{
+    QImage icon(size, QImage::Format_RGB32);
+    icon.fill(Qt::black);
+    if (weapon.isNull() || size.isEmpty()) return icon;
+    // the game's point the muzzle at the one killed, on the right
+    const QImage turned = MuzzleLeft(weapon) ? weapon.mirrored(true, false) : weapon;
+    const QImage fitted = turned.convertToFormat(QImage::Format_ARGB32_Premultiplied)
+                              .scaled(size - QSize(2, 2), Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                              .convertToFormat(QImage::Format_ARGB32);
+    const int left = (size.width() - fitted.width()) / 2, top = (size.height() - fitted.height()) / 2;
+    std::vector<int> greys;
+    for (int y = 0; y < fitted.height(); ++y)
+        for (int x = 0; x < fitted.width(); ++x)
+            if (qAlpha(fitted.pixel(x, y)) > 128) greys.push_back(grey(fitted.pixel(x, y)));
+    std::sort(greys.begin(), greys.end());
+    const float low = greys.empty() ? 0 : greys[greys.size() / 20], high = greys.empty() ? 255 : greys[greys.size() * 19 / 20];
+    for (int y = 0; y < fitted.height(); ++y)
+        for (int x = 0; x < fitted.width(); ++x)
+        {
+            const QRgb c = fitted.pixel(x, y);
+            // the game's are mid greys, bright enough to read once tinted
+            float g = kDeathLow + (grey(c) - low) / std::max(high - low, 1.0f) * (kDeathHigh - kDeathLow);
+            g = (g - 128.0f) * look.contrast + 128.0f + look.brightness;
+            const int v = std::clamp(static_cast<int>(std::lround(g * qAlpha(c) / 255.0f)), 0, 255);
+            icon.setPixel(left + x, top + y, qRgb(v, v, v));
+        }
+    return icon;
+}
+
+QImage PictureContent(const QImage& picture)
+{
+    const QImage argb = picture.convertToFormat(QImage::Format_ARGB32);
+    QImage over(argb.size(), QImage::Format_RGB32);
+    QRect bounds;
+    for (int y = 0; y < argb.height(); ++y)
+    {
+        const QRgb* in = reinterpret_cast<const QRgb*>(argb.constScanLine(y));
+        QRgb* out = reinterpret_cast<QRgb*>(over.scanLine(y));
+        for (int x = 0; x < argb.width(); ++x)
+        {
+            const int a = qAlpha(in[x]);
+            out[x] = qRgb(qRed(in[x]) * a / 255, qGreen(in[x]) * a / 255, qBlue(in[x]) * a / 255);
+            if (grey(out[x]) > kDrawn) bounds |= QRect(x, y, 1, 1);
+        }
+    }
+    return bounds.isEmpty() ? QImage() : over.copy(bounds);
+}
+
+QImage PictureDeathIcon(const QImage& picture, const HudIconLook& look, QSize size)
+{
+    QImage icon(size, QImage::Format_RGB32);
+    icon.fill(Qt::black);
+    const QImage content = PictureContent(picture);
+    if (content.isNull() || size.isEmpty()) return icon;
+    // as big as the box lets it, one pixel in from the edge
+    const QSize room = size - QSize(2, 2);
+    const QSize fit = content.size().scaled(room, Qt::KeepAspectRatio);
+    const QImage fitted = fit == content.size() ? content
+                          : content.scaled(fit, Qt::IgnoreAspectRatio, fit.width() < content.width() ? Qt::SmoothTransformation : Qt::FastTransformation);
+    const int left = (size.width() - fitted.width()) / 2, top = (size.height() - fitted.height()) / 2;
+    for (int y = 0; y < fitted.height(); ++y)
+        for (int x = 0; x < fitted.width(); ++x)
+        {
+            const int g = grey(fitted.pixel(x, y));
+            if (g == 0) continue;
+            // black stays clear, whatever the contrast
+            const float adjusted = (g - 128.0f) * look.contrast + 128.0f + look.brightness;
+            const int v = std::clamp(static_cast<int>(std::lround(adjusted * std::min(1.0f, g / 16.0f))), 0, 255);
+            icon.setPixel(left + x, top + y, qRgb(v, v, v));
+        }
+    return icon;
+}
+
+QSize DeathIconSize(QSize weapon)
+{
+    // a pistol or grenade is under 2.5 times as long as it is tall
+    return !weapon.isEmpty() && weapon.width() < weapon.height() * 2.5 ? QSize(32, 16) : QSize(48, 16);
+}
+
+QSize PictureIconSize(QSize content)
+{
+    // a kill feed row is 16 tall; the width follows the picture, an even number
+    if (content.isEmpty()) return QSize(32, 16);
+    const int inner = (content.width() * 14 + content.height() - 1) / content.height();
+    return QSize(std::clamp((inner + 3) / 2 * 2, 16, kSheetSize), 16);
+}
+
+std::vector<HudEntry> ReadHudText(const QString& path)
+{
+    std::vector<HudEntry> entries;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return entries;
+    static const QRegularExpression space(QStringLiteral("\\s+"));
+    const QString owner = QFileInfo(path).completeBaseName();
+    bool first = true;
+    while (!file.atEnd())
+    {
+        const QString line = QString::fromLatin1(file.readLine()).section(QStringLiteral("//"), 0, 0).trimmed();
+        if (line.isEmpty()) continue;
+        const QStringList words = line.split(space, Qt::SkipEmptyParts);
+        // the first line is the count
+        if (first && words.size() == 1)
+        {
+            first = false;
+            continue;
+        }
+        first = false;
+        if (words.size() < 7 || words[1] != QStringLiteral("640")) continue;
+        bool ok[4];
+        const QRect rect(words[3].toInt(&ok[0]), words[4].toInt(&ok[1]), words[5].toInt(&ok[2]), words[6].toInt(&ok[3]));
+        if (ok[0] && ok[1] && ok[2] && ok[3] && !rect.isEmpty()) entries.push_back({ owner, words[0], words[2], rect, QFileInfo(path).absoluteFilePath() });
+    }
+    return entries;
+}
+
+void SheetPlace(const QString& sheetPath, QString& folder, QString& spriteName)
+{
+    const QFileInfo sheet(sheetPath);
+    folder = sheet.absolutePath();
+    spriteName = sheet.completeBaseName();
+    // the .txt files are in sprites/ and name a sheet below it with its folders
+    for (QDir up = sheet.absoluteDir();; )
+    {
+        if (up.dirName().compare(QStringLiteral("sprites"), Qt::CaseInsensitive) == 0)
+        {
+            folder = up.absolutePath();
+            spriteName = up.relativeFilePath(sheet.absolutePath() + QLatin1Char('/') + sheet.completeBaseName());
+            return;
+        }
+        if (!up.cdUp()) return;
+    }
+}
+
+std::vector<HudEntry> SheetEntries(const QStringList& folders, const QString& spriteName)
+{
+    std::vector<HudEntry> entries;
+    QStringList seen;
+    for (const QString& folder : folders)
+    {
+        const QString clean = QDir::cleanPath(QDir(folder).absolutePath());
+        if (folder.isEmpty() || seen.contains(clean, Qt::CaseInsensitive)) continue;
+        seen << clean;
+        for (const QFileInfo& text : QDir(clean).entryInfoList({ QStringLiteral("*.txt") }, QDir::Files))
+            for (const HudEntry& entry : ReadHudText(text.absoluteFilePath()))
+                if (QDir::fromNativeSeparators(entry.sprite).compare(spriteName, Qt::CaseInsensitive) == 0) entries.push_back(entry);
+    }
+    return entries;
+}
+
+namespace
+{
+// rectangles marked in a mask of the sheet
+void markTaken(std::vector<uint8_t>& used, int w, int h, const std::vector<QRect>& taken)
+{
+    for (const QRect& rect : taken)
+    {
+        const QRect clipped = rect.intersected(QRect(0, 0, w, h));
+        for (int y = clipped.top(); y <= clipped.bottom(); ++y)
+            for (int x = clipped.left(); x <= clipped.right(); ++x) used[size_t(y) * w + x] = 1;
+    }
+}
+
+QPoint roomIn(const std::vector<uint8_t>& used, int w, int h, QSize size, bool leftFirst)
+{
+    if (size.isEmpty() || size.width() > w || size.height() > h) return QPoint(-1, -1);
+    // summed for quick box sums
+    std::vector<int> sum(size_t(w + 1) * (h + 1), 0);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            sum[size_t(y + 1) * (w + 1) + x + 1] = used[size_t(y) * w + x] + sum[size_t(y) * (w + 1) + x + 1] + sum[size_t(y + 1) * (w + 1) + x] -
+                                                   sum[size_t(y) * (w + 1) + x];
+    auto clear = [&](int x, int y) {
+        const int x2 = x + size.width(), y2 = y + size.height();
+        return sum[size_t(y2) * (w + 1) + x2] - sum[size_t(y) * (w + 1) + x2] - sum[size_t(y2) * (w + 1) + x] + sum[size_t(y) * (w + 1) + x] == 0;
+    };
+    if (leftFirst)
+        for (int y = 0; y + size.height() <= h; ++y)
+            if (clear(0, y)) return QPoint(0, y);
+    for (int y = 0; y + size.height() <= h; ++y)
+        for (int x = 0; x + size.width() <= w; ++x)
+            if (clear(x, y)) return QPoint(x, y);
+    return QPoint(-1, -1);
+}
+
+// list files such as hud.txt name many things side by side
+bool listFile(const QString& file)
+{
+    return file.startsWith(QStringLiteral("hud"), Qt::CaseInsensitive);
+}
+}
+
+QPoint FindRoom(const QImage& sheet, const std::vector<QRect>& taken, QSize size, bool leftFirst)
+{
+    const int w = sheet.width(), h = sheet.height();
+    std::vector<uint8_t> used(size_t(w) * h, 0);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) used[size_t(y) * w + x] = grey(sheet.pixel(x, y)) > kDrawn ? 1 : 0;
+    markTaken(used, w, h, taken);
+    return roomIn(used, w, h, size, leftFirst);
+}
+
+QPoint FindRoom(QSize sheet, const std::vector<QRect>& taken, QSize size, bool leftFirst)
+{
+    std::vector<uint8_t> used(size_t(std::max(0, sheet.width())) * std::max(0, sheet.height()), 0);
+    markTaken(used, sheet.width(), sheet.height(), taken);
+    return roomIn(used, sheet.width(), sheet.height(), size, leftFirst);
+}
+
+QSize GrownSheet(QSize size, int largest)
+{
+    if (size.isEmpty()) return QSize();
+    if (size.height() < largest) return QSize(size.width(), std::min(largest, size.height() * 2));
+    if (size.width() < largest) return QSize(std::min(largest, size.width() * 2), size.height());
+    return QSize();
+}
+
+std::vector<HudPiece> SheetPieces(const QImage& sheet, const std::vector<HudEntry>& entries)
+{
+    const int w = sheet.width(), h = sheet.height();
+    std::vector<HudPiece> pieces;
+    for (const HudEntry& entry : entries)
+    {
+        const QRect rect = entry.rect.intersected(sheet.rect());
+        if (rect.isEmpty()) continue;
+        HudPiece piece;
+        piece.rect = rect;
+        piece.entries = { entry };
+        pieces.push_back(piece);
+    }
+    auto oneWeapon = [](const HudPiece& a, const HudPiece& b) {
+        for (const HudEntry& x : a.entries)
+            for (const HudEntry& y : b.entries)
+                if (!listFile(x.file) && x.file.compare(y.file, Qt::CaseInsensitive) == 0) return true;
+        return false;
+    };
+    for (bool joined = true; joined;)
+    {
+        joined = false;
+        for (size_t a = 0; a < pieces.size() && !joined; ++a)
+            for (size_t b = a + 1; b < pieces.size() && !joined; ++b)
+                if (pieces[a].rect.intersects(pieces[b].rect) ||
+                    (pieces[a].rect.adjusted(-1, -1, 1, 1).intersects(pieces[b].rect) && oneWeapon(pieces[a], pieces[b])))
+                {
+                    pieces[a].rect |= pieces[b].rect;
+                    pieces[a].entries.insert(pieces[a].entries.end(), pieces[b].entries.begin(), pieces[b].entries.end());
+                    pieces.erase(pieces.begin() + static_cast<std::ptrdiff_t>(b));
+                    joined = true;
+                }
+    }
+    const size_t named = pieces.size();
+
+    // drawn pixels outside them, two apart at most as one
+    std::vector<uint8_t> drawn(size_t(w) * h, 0);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) drawn[size_t(y) * w + x] = grey(sheet.pixel(x, y)) > kDrawn ? 1 : 0;
+    for (const HudPiece& piece : pieces)
+        for (int y = piece.rect.top(); y <= piece.rect.bottom(); ++y)
+            for (int x = piece.rect.left(); x <= piece.rect.right(); ++x) drawn[size_t(y) * w + x] = 0;
+    std::vector<QRect> loose;
+    std::vector<QPoint> stack;
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+        {
+            if (drawn[size_t(y) * w + x] != 1) continue;
+            QRect box(x, y, 1, 1);
+            drawn[size_t(y) * w + x] = 2;
+            stack.assign(1, QPoint(x, y));
+            while (!stack.empty())
+            {
+                const QPoint at = stack.back();
+                stack.pop_back();
+                box |= QRect(at, QSize(1, 1));
+                for (int dy = -2; dy <= 2; ++dy)
+                    for (int dx = -2; dx <= 2; ++dx)
+                    {
+                        const int nx = at.x() + dx, ny = at.y() + dy;
+                        if (nx < 0 || ny < 0 || nx >= w || ny >= h || drawn[size_t(ny) * w + nx] != 1) continue;
+                        drawn[size_t(ny) * w + nx] = 2;
+                        stack.push_back(QPoint(nx, ny));
+                    }
+            }
+            loose.push_back(box);
+        }
+    for (bool joined = true; joined;)
+    {
+        joined = false;
+        for (size_t a = 0; a < loose.size() && !joined; ++a)
+            for (size_t b = a + 1; b < loose.size() && !joined; ++b)
+                if (loose[a].intersects(loose[b]))
+                {
+                    loose[a] |= loose[b];
+                    loose.erase(loose.begin() + static_cast<std::ptrdiff_t>(b));
+                    joined = true;
+                }
+    }
+    for (const QRect& rect : loose)
+    {
+        HudPiece piece;
+        piece.rect = rect;
+        piece.locked = true;
+        pieces.push_back(piece);
+    }
+    int id = 1;
+    for (size_t i = 0; i < pieces.size(); ++i)
+    {
+        HudPiece& piece = pieces[i];
+        piece.id = id++;
+        piece.from = piece.rect;
+        piece.image = sheet.copy(piece.rect).convertToFormat(QImage::Format_RGB32);
+        // a drawn part's box keeps nothing of the named ones it reaches into
+        if (i >= named)
+        {
+            QPainter painter(&piece.image);
+            for (size_t n = 0; n < named; ++n)
+                if (pieces[n].rect.intersects(piece.rect)) painter.fillRect(pieces[n].rect.intersected(piece.rect).translated(-piece.rect.topLeft()), Qt::black);
+        }
+    }
+    return pieces;
+}
+
+QImage ComposeSheet(const QImage& opened, QSize size, const std::vector<HudPiece>& pieces)
+{
+    QImage sheet(size, QImage::Format_RGB32);
+    sheet.fill(Qt::black);
+    QPainter painter(&sheet);
+    if (!opened.isNull()) painter.drawImage(0, 0, opened);
+    for (const HudPiece& piece : pieces)
+        if (!piece.from.isEmpty()) painter.fillRect(piece.from, Qt::black);
+    // additive, so the brighter wins where boxes meet
+    painter.setCompositionMode(QPainter::CompositionMode_Lighten);
+    for (const HudPiece& piece : pieces)
+        if (!piece.removed && !piece.image.isNull()) painter.drawImage(piece.rect.topLeft(), piece.image);
+    return sheet;
+}
+
+bool PackPieces(std::vector<HudPiece>& pieces, QSize& size, QSize minimum, int largest)
+{
+    std::vector<QRect> fixed;
+    std::vector<size_t> order;
+    for (size_t i = 0; i < pieces.size(); ++i)
+    {
+        if (pieces[i].removed) continue;
+        if (pieces[i].locked)
+            fixed.push_back(pieces[i].rect);
+        else
+            order.push_back(i);
+    }
+    // tallest first, then widest, ties as they are now
+    std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+        const QRect& ra = pieces[a].rect;
+        const QRect& rb = pieces[b].rect;
+        if (ra.height() != rb.height()) return ra.height() > rb.height();
+        if (ra.width() != rb.width()) return ra.width() > rb.width();
+        return ra.y() != rb.y() ? ra.y() < rb.y() : ra.x() < rb.x();
+    });
+    QSize trying = minimum;
+    auto holds = [&](QSize s) {
+        for (const QRect& rect : fixed)
+            if (!QRect(QPoint(0, 0), s).contains(rect)) return false;
+        return true;
+    };
+    while (!holds(trying))
+    {
+        const QSize grown = GrownSheet(trying, largest);
+        if (grown.isEmpty()) return false;
+        trying = grown;
+    }
+    for (;;)
+    {
+        std::vector<QRect> taken = fixed;
+        std::vector<QPoint> places;
+        for (size_t i : order)
+        {
+            const QPoint at = FindRoom(trying, taken, pieces[i].rect.size(), false);
+            if (at.x() < 0) break;
+            places.push_back(at);
+            taken.push_back(QRect(at, pieces[i].rect.size()));
+        }
+        if (places.size() == order.size())
+        {
+            for (size_t k = 0; k < order.size(); ++k) pieces[order[k]].rect.moveTopLeft(places[k]);
+            size = trying;
+            return true;
+        }
+        trying = GrownSheet(trying, largest);
+        if (trying.isEmpty()) return false;
+    }
+}
+
+QString MoveHudLines(const QString& text, const QString& spriteName, const QString& newName, const std::vector<HudMove>& moves, bool& changed)
+{
+    static const QRegularExpression space(QStringLiteral("\\s+"));
+    changed = false;
+    QStringList out;
+    for (QString line : text.split(QLatin1Char('\n')))
+    {
+        const bool cr = line.endsWith(QLatin1Char('\r'));
+        if (cr) line.chop(1);
+        const int comment = line.indexOf(QStringLiteral("//"));
+        const QString note = comment < 0 ? QString() : line.mid(comment);
+        QStringList words = (comment < 0 ? line : line.left(comment)).split(space, Qt::SkipEmptyParts);
+        bool ok[4] = {};
+        if (words.size() >= 7)
+            for (int i = 0; i < 4; ++i) words[3 + i].toInt(&ok[i]);
+        if (words.size() >= 7 && ok[0] && ok[1] && ok[2] && ok[3] &&
+            QDir::fromNativeSeparators(words[2]).compare(spriteName, Qt::CaseInsensitive) == 0)
+        {
+            const QRect rect(words[3].toInt(), words[4].toInt(), words[5].toInt(), words[6].toInt());
+            QPoint by;
+            bool found = false;
+            for (const HudMove& move : moves)
+                if (move.from.contains(rect)) by = move.by, found = true;
+            for (const HudMove& move : moves)
+                if (!found && move.from.intersects(rect)) by = move.by, found = true;
+            if (!by.isNull() || words[2] != newName)
+            {
+                QString moved = QStringLiteral("%1\t\t%2 %3\t%4\t%5\t%6\t%7")
+                                    .arg(words[0], words[1], newName)
+                                    .arg(rect.x() + by.x())
+                                    .arg(rect.y() + by.y())
+                                    .arg(rect.width())
+                                    .arg(rect.height());
+                for (int i = 7; i < words.size(); ++i) moved += QLatin1Char(' ') + words[i];
+                if (!note.isEmpty()) moved += QLatin1Char(' ') + note;
+                line = moved;
+                changed = true;
+            }
+        }
+        out << (cr ? line + QLatin1Char('\r') : line);
+    }
+    return out.join(QLatin1Char('\n'));
+}
+
+QString DeathLines(const QString& name, const QString& spriteName, const QRect& rect)
+{
+    QString lines;
+    for (const char* resolution : { "320", "640" })
+        lines += QStringLiteral("d_%1\t\t%2 %3\t%4\t%5\t%6\t%7\n")
+                     .arg(name, QString::fromLatin1(resolution), spriteName)
+                     .arg(rect.x())
+                     .arg(rect.y())
+                     .arg(rect.width())
+                     .arg(rect.height());
+    return lines;
+}
+
+QString WithHudLines(const QString& hudText, const QString& lines)
+{
+    static const QRegularExpression space(QStringLiteral("\\s+"));
+    auto key = [](const QString& line) {
+        const QStringList words = line.trimmed().split(space, Qt::SkipEmptyParts);
+        return words.size() >= 2 ? words[0].toLower() + QLatin1Char(' ') + words[1] : QString();
+    };
+    QStringList added = lines.split(QLatin1Char('\n'), Qt::SkipEmptyParts), out;
+    QStringList replaced;
+    for (const QString& line : added) replaced << key(line);
+    bool first = true;
+    int oldCount = 0, kept = 0;
+    for (QString line : hudText.split(QLatin1Char('\n')))
+    {
+        if (line.endsWith(QLatin1Char('\r'))) line.chop(1);
+        // the count is put back at the end
+        if (first && !line.trimmed().isEmpty() && line.trimmed().split(space, Qt::SkipEmptyParts).size() == 1)
+        {
+            oldCount = line.trimmed().toInt();
+            first = false;
+            continue;
+        }
+        if (!line.trimmed().isEmpty()) first = false;
+        if (!key(line).isEmpty() && replaced.contains(key(line)))
+        {
+            kept++;
+            continue;
+        }
+        out << line;
+    }
+    while (!out.isEmpty() && out.last().trimmed().isEmpty()) out.removeLast();
+    out << added;
+    int entries = 0;
+    for (const QString& line : out)
+        if (line.section(QStringLiteral("//"), 0, 0).trimmed().split(space, Qt::SkipEmptyParts).size() >= 7) entries++;
+    // the game reads as many as the count says, and some say more than they have: the count only grows by the new names
+    const int count = std::max(entries, oldCount + static_cast<int>(added.size()) - kept);
+    return QString::number(count) + QLatin1Char('\n') + out.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 
 }  // namespace hudicon
