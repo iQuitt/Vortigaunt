@@ -61,7 +61,9 @@ private:
         { "es", "Español" },
         {"sc", "简体中文" },
 		{ "hi", "हिन्दी" },
-        // for now english, turkish ,polski, spanish and simplified chinese available
+		{ "ar", "العربية" },
+		{ "id", "Bahasa Indonesia" },
+		// top side is available languages, bottom side is additional languages that can be added to the translations folder
         {"de", "Deutsch"},
         {"fr", "Français"},
         {"ru", "Русский"},
