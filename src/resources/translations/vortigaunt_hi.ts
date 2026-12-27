@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="hi_IN">
 <context>
@@ -79,8 +79,8 @@
         <translation>VPK (Source)</translation>
     </message>
     <message>
-        <source>GMA (Garry's Mod)</source>
-        <translation>GMA (Garry's Mod)</translation>
+        <source>GMA (Garry&apos;s Mod)</source>
+        <translation>GMA (Garry&apos;s Mod)</translation>
     </message>
     <message>
         <source>This is a data part of a VPK. Open the matching _dir.vpk instead.</source>
@@ -158,20 +158,20 @@
         <translation>आकार</translation>
     </message>
     <message>
+        <source>Extract each archive to its own folder</source>
+        <translation>हर आर्काइव को उसके अपने फ़ोल्डर में निकालें</translation>
+    </message>
+    <message>
+        <source>When unchecked, extract files directly into the output folder.</source>
+        <translation>अनचेक होने पर फ़ाइलें सीधे आउटपुट फ़ोल्डर में निकाली जाती हैं।</translation>
+    </message>
+    <message>
         <source>Open in viewer</source>
         <translation>व्यूअर में खोलें</translation>
     </message>
     <message>
-        <source>Extract selected</source>
-        <translation>चयनित निकालें</translation>
-    </message>
-    <message>
         <source>Send to Convert list</source>
         <translation>Convert सूची में भेजें</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder and add them to the Convert list</source>
-        <translation>चयनित फ़ाइलों को आउटपुट फ़ोल्डर में निकालें और उन्हें Convert सूची में जोड़ें</translation>
     </message>
     <message>
         <source>Send to WAD</source>
@@ -194,10 +194,6 @@
         <translation>आर्काइव (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;सभी फ़ाइलें (*.*)</translation>
     </message>
     <message>
-        <source>Open an archive from the ribbon, or drop one here.</source>
-        <translation>रिबन से कोई आर्काइव खोलें या उसे यहाँ ड्रॉप करें।</translation>
-    </message>
-    <message>
         <source>%1 of %2 files</source>
         <translation>%2 में से %1 फ़ाइलें</translation>
     </message>
@@ -214,6 +210,10 @@
         <translation>इसके फ़्रेम देखने के लिए स्प्राइट को व्यूअर में खोलें।</translation>
     </message>
     <message>
+        <source>Open the model in the viewer to see it.</source>
+        <translation>देखने के लिए मॉडल को व्यूअर में खोलें।</translation>
+    </message>
+    <message>
         <source>No preview for this type.</source>
         <translation>इस प्रकार का पूर्वावलोकन उपलब्ध नहीं है।</translation>
     </message>
@@ -226,12 +226,32 @@
         <translation>इस टेक्सचर को डिकोड नहीं किया जा सका।</translation>
     </message>
     <message>
+        <source>Extract %1 files</source>
+        <translation>%1 फ़ाइलें निकालें</translation>
+    </message>
+    <message>
+        <source>Extract</source>
+        <translation>निकालें</translation>
+    </message>
+    <message>
+        <source>Extract the whole archive</source>
+        <translation>पूरा आर्काइव निकालें</translation>
+    </message>
+    <message>
         <source>Extracted %1 file(s) to %2</source>
         <translation>%1 फ़ाइलें %2 में निकाली गईं</translation>
     </message>
     <message>
         <source>... and %1 more.</source>
         <translation>... और %1 अन्य।</translation>
+    </message>
+    <message>
+        <source>Extract the selected files the Convert list takes and add them to it</source>
+        <translation>चुनी गई वे फ़ाइलें निकालें जिन्हें Convert सूची लेती है, और उन्हें उसमें जोड़ें</translation>
+    </message>
+    <message>
+        <source>Open an archive or drop one here.</source>
+        <translation>कोई आर्काइव खोलें या उसे यहाँ छोड़ें।</translation>
     </message>
     <message>
         <source>Extracted %1 archive(s) to %2</source>
@@ -372,6 +392,77 @@ Successful: %1 of %2</source>
     </message>
 </context>
 <context>
+    <name>HudSheetBoard</name>
+    <message>
+        <source>Drawn, but no .txt here names it: it stays where it is unless you unlock it</source>
+        <translation>बना हुआ है, पर यहाँ कोई .txt इसका नाम नहीं लेती: अनलॉक किए बिना यह अपनी जगह रहता है</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>लॉक है</translation>
+    </message>
+    <message>
+        <source>This part is locked; right-click it to unlock it.</source>
+        <translation>यह हिस्सा लॉक है; अनलॉक करने के लिए उस पर राइट-क्लिक करें।</translation>
+    </message>
+    <message>
+        <source>Mouse: %1, %2</source>
+        <translation>माउस: %1, %2</translation>
+    </message>
+    <message>
+        <source>   Dragged to: %1, %2</source>
+        <translation>   यहाँ खींचा गया: %1, %2</translation>
+    </message>
+    <message>
+        <source>   Trades places with the part at %1, %2</source>
+        <translation>   %1, %2 वाले हिस्से से जगह बदलता है</translation>
+    </message>
+    <message>
+        <source>drawn, unnamed</source>
+        <translation>बना हुआ, बिना नाम</translation>
+    </message>
+    <message>
+        <source>   %1 at %2, %3, %4 x %5</source>
+        <translation>   %1: %2, %3, %4 x %5</translation>
+    </message>
+    <message>
+        <source>Traded places: %1, %2 and %3, %4.</source>
+        <translation>जगहें बदली गईं: %1, %2 और %3, %4।</translation>
+    </message>
+    <message>
+        <source>It would cover another part, so it went back. Drop it onto a part to trade places with it.</source>
+        <translation>यह किसी दूसरे हिस्से को ढक देता, इसलिए वापस चला गया। जगह बदलने के लिए इसे किसी हिस्से के ऊपर छोड़ें।</translation>
+    </message>
+    <message>
+        <source>There is no room there.</source>
+        <translation>वहाँ जगह नहीं है।</translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation>अनलॉक करें</translation>
+    </message>
+    <message>
+        <source>Lock in place</source>
+        <translation>जगह पर लॉक करें</translation>
+    </message>
+    <message>
+        <source>Edit this weapon</source>
+        <translation>यह हथियार संपादित करें</translation>
+    </message>
+    <message>
+        <source>Remove this weapon</source>
+        <translation>यह हथियार हटाएँ</translation>
+    </message>
+    <message>
+        <source>Clear its place (its .txt lines then show nothing)</source>
+        <translation>इसकी जगह खाली करें (तब इसकी .txt पंक्तियाँ कुछ नहीं दिखाएँगी)</translation>
+    </message>
+    <message>
+        <source>Free (%1, %2)</source>
+        <translation>खाली (%1, %2)</translation>
+    </message>
+</context>
+<context>
     <name>HudSpriteDialog</name>
     <message>
         <source>Side</source>
@@ -410,8 +501,20 @@ Successful: %1 of %2</source>
         <translation>हाथ छिपाएँ</translation>
     </message>
     <message>
-        <source>Leaves a v_ model's hands out of the icon</source>
+        <source>Leaves a v_ model&apos;s hands out of the icon</source>
         <translation>आइकन में v_ मॉडल के हाथ नहीं दिखाता</translation>
+    </message>
+    <message>
+        <source>Optional: made from the model</source>
+        <translation>वैकल्पिक: मॉडल से बनाया जाता है</translation>
+    </message>
+    <message>
+        <source>A drawn kill icon used instead of the model&apos;s: black or clear is empty; it is made grey and fitted in the box as it is drawn, made smaller only when it is larger</source>
+        <translation>मॉडल वाले की जगह इस्तेमाल होने वाला बना हुआ किल आइकन: काला या पारदर्शी हिस्सा खाली माना जाता है; इसे ग्रे किया जाता है और जैसा बना है वैसा ही बॉक्स में बैठाया जाता है, बड़ा होने पर ही छोटा किया जाता है</translation>
+    </message>
+    <message>
+        <source>Kill icon picture:</source>
+        <translation>किल आइकन तस्वीर:</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -446,7 +549,7 @@ Successful: %1 of %2</source>
         <translation>सीधा सपाट रखें</translation>
     </message>
     <message>
-        <source>Turns the picture so the weapon's length lies along the cell, as a w_ model lying askew on the floor does not</source>
+        <source>Turns the picture so the weapon&apos;s length lies along the cell, as a w_ model lying askew on the floor does not</source>
         <translation>चित्र को इस तरह घुमाता है कि हथियार की लंबाई सेल के साथ सीध में हो; फ़र्श पर तिरछे पड़े w_ मॉडल में ऐसा नहीं होता</translation>
     </message>
     <message>
@@ -454,7 +557,7 @@ Successful: %1 of %2</source>
         <translation>मिरर</translation>
     </message>
     <message>
-        <source>The game's icons have the muzzle on the left; on opening, a model is mirrored when its muzzle is on the right</source>
+        <source>The game&apos;s icons have the muzzle on the left; on opening, a model is mirrored when its muzzle is on the right</source>
         <translation>गेम के आइकन में बैरल का मुँह बाईं ओर होता है; मॉडल खोलते समय यदि उसका मुँह दाईं ओर हो तो उसे मिरर किया जाता है</translation>
     </message>
     <message>
@@ -462,7 +565,7 @@ Successful: %1 of %2</source>
         <translation>दृश्य</translation>
     </message>
     <message>
-        <source>The slot's name written under the weapon</source>
+        <source>The slot&apos;s name written under the weapon</source>
         <translation>हथियार के नीचे लिखे जाने वाला स्लॉट का नाम</translation>
     </message>
     <message>
@@ -478,11 +581,11 @@ Successful: %1 of %2</source>
         <translation>कंट्रास्ट:</translation>
     </message>
     <message>
-        <source>Against the right edge, as the game's are</source>
+        <source>Against the right edge, as the game&apos;s are</source>
         <translation>दाएँ किनारे पर, जैसा गेम के आइकन में होता है</translation>
     </message>
     <message>
-        <source>Name over the weapon, as CSO's are</source>
+        <source>Name over the weapon, as CSO&apos;s are</source>
         <translation>हथियार के ऊपर नाम, जैसा CSO में होता है</translation>
     </message>
     <message>
@@ -494,27 +597,199 @@ Successful: %1 of %2</source>
         <translation>आउटपुट</translation>
     </message>
     <message>
+        <source>Weapon list cells and kill icon</source>
+        <translation>हथियार सूची के सेल और किल आइकन</translation>
+    </message>
+    <message>
+        <source>Only kill icons</source>
+        <translation>केवल किल आइकन</translation>
+    </message>
+    <message>
+        <source>Only kill icons: no weapon .txt files, only the sprite and hud.txt&apos;s d_ lines; a sheet of its own starts one icon tall and grows as they are added</source>
+        <translation>केवल किल आइकन: हथियार की .txt फ़ाइलें नहीं, सिर्फ़ sprite और hud.txt की d_ पंक्तियाँ; अपनी अलग शीट एक आइकन जितनी ऊँची शुरू होती है और आइकन जुड़ने पर बढ़ती है</translation>
+    </message>
+    <message>
+        <source>Make:</source>
+        <translation>बनाएँ:</translation>
+    </message>
+    <message>
         <source>A sheet of its own</source>
         <translation>इसकी अलग शीट</translation>
     </message>
     <message>
-        <source>An existing 640hud sheet to put the weapon in, in two of its cells; empty for a sheet of its own</source>
-        <translation>हथियार को उसके दो सेल में रखने के लिए मौजूदा 640hud शीट; अपनी अलग शीट बनाने के लिए खाली छोड़ें</translation>
+        <source>An existing 640hud sheet to put the weapon in; the .txt files beside it tell which parts are taken. Empty for a sheet of its own</source>
+        <translation>हथियार रखने के लिए मौजूदा 640hud शीट; इसके पास की .txt फ़ाइलें बताती हैं कि कौन-से हिस्से भरे हैं। अलग शीट के लिए खाली छोड़ें</translation>
+    </message>
+    <message>
+        <source>Where the weapon list cells go: room nothing uses, or the cells of a weapon of the sheet, which then loses its icon</source>
+        <translation>हथियार सूची के सेल कहाँ जाएँ: वह जगह जिसे कुछ इस्तेमाल नहीं करता, या शीट के किसी हथियार के सेल, जो तब अपना आइकन खो देता है</translation>
+    </message>
+    <message>
+        <source>Place:</source>
+        <translation>जगह:</translation>
+    </message>
+    <message>
+        <source>512 x 512, not tried in the game</source>
+        <translation>512 x 512, गेम में आज़माया नहीं गया</translation>
+    </message>
+    <message>
+        <source>When the sheet is full it is made larger, down then across, up to this; the parts already in it keep their places</source>
+        <translation>शीट भरने पर उसे पहले नीचे, फिर चौड़ाई में, इस आकार तक बड़ा किया जाता है; उसमें पहले से रखे हिस्से अपनी जगह रहते हैं</translation>
+    </message>
+    <message>
+        <source>Largest sheet:</source>
+        <translation>सबसे बड़ी शीट:</translation>
+    </message>
+    <message>
+        <source>Kill icon</source>
+        <translation>किल आइकन</translation>
+    </message>
+    <message>
+        <source>The weapon&apos;s icon in the kill list, as the game&apos;s d_ icons, put in the same sheet</source>
+        <translation>किल सूची में हथियार का आइकन, गेम के d_ आइकनों की तरह, उसी शीट में रखा जाता है</translation>
+    </message>
+    <message>
+        <source>The name the game sends when the weapon kills; hud.txt gets d_ and this name. For a plugin&apos;s weapon, the name it gives the kill</source>
+        <translation>हथियार के मारने पर गेम जो नाम भेजता है; hud.txt में d_ और यह नाम जाता है। प्लगइन के हथियार के लिए, वह नाम जो प्लगइन किल को देता है</translation>
+    </message>
+    <message>
+        <source>The game&apos;s are 48 x 16 for long weapons and 32 x 16 for pistols; on opening, the size of the game&apos;s icon of the name, else picked by the weapon&apos;s length. A picture fills a box 16 tall and as wide as its shape asks.</source>
+        <translation>गेम में लंबे हथियारों के 48 x 16 और पिस्तौलों के 32 x 16 होते हैं; खोलने पर उसी नाम के गेम आइकन का आकार, नहीं तो हथियार की लंबाई से चुना जाता है। तस्वीर 16 ऊँचे और अपने आकार जितने चौड़े बॉक्स को भर देती है।</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>वैकल्पिक</translation>
+    </message>
+    <message>
+        <source>The game&apos;s sprites/hud.txt: it is read, not changed; a copy with the kill icons&apos; lines is written beside the sprite. Without it only hud_additions.txt holds them</source>
+        <translation>गेम की sprites/hud.txt: इसे पढ़ा जाता है, बदला नहीं जाता; किल आइकनों की पंक्तियों वाली एक कॉपी स्प्राइट के पास लिखी जाती है। इसके बिना वे केवल hud_additions.txt में होती हैं</translation>
+    </message>
+    <message>
+        <source>Game&apos;s hud.txt:</source>
+        <translation>गेम की hud.txt:</translation>
+    </message>
+    <message>
+        <source>Every weapon of a folder onto the sheet, from its w_ model, else its p_ or v_; each gets its .txt and kill icon named after it; with Only kill icons, its pictures too, d_ak47.png as d_ak47. Arrange them, then Save sprite</source>
+        <translation>फ़ोल्डर का हर हथियार शीट पर, उसके w_ मॉडल से, नहीं तो p_ या v_ से; हर एक को अपने नाम की .txt और किल आइकन मिलता है; Only kill icons के साथ फ़ोल्डर की तस्वीरें भी, d_ak47.png को d_ak47 के रूप में। उन्हें जमाएँ, फिर Save sprite दबाएँ</translation>
+    </message>
+    <message>
+        <source>Kill icon:</source>
+        <translation>किल आइकन:</translation>
+    </message>
+    <message>
+        <source>Add to sheet</source>
+        <translation>शीट में जोड़ें</translation>
+    </message>
+    <message>
+        <source>Keep the open weapon on the sheet; the next model opened is put on beside it</source>
+        <translation>खुले हथियार को शीट पर रखें; अगला खोला गया मॉडल उसके पास रखा जाएगा</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>पैक करें</translation>
+    </message>
+    <message>
+        <source>Put the parts that are not locked as tightly as they go, in the smallest sheet that holds them. Parts of the sheet that move get their .txt lines rewritten in copies when saved</source>
+        <translation>बिना लॉक वाले हिस्सों को जितना हो सके पास-पास, उन्हें समाने वाली सबसे छोटी शीट में रखता है। शीट के खिसके हिस्सों की .txt पंक्तियाँ सहेजने पर कॉपियों में फिर से लिखी जाती हैं</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>पूर्ववत करें</translation>
+    </message>
+    <message>
+        <source>Ctrl+Z on the sheet</source>
+        <translation>शीट पर Ctrl+Z</translation>
+    </message>
+    <message>
+        <source>In free room</source>
+        <translation>खाली जगह में</translation>
+    </message>
+    <message>
+        <source>Over the cells of %1</source>
+        <translation>%1 के सेल के ऊपर</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the weapon list cells, even at %1 x %1. Choose a larger sheet, Pack it, clear a part, or leave Into sheet empty for a sheet of its own.</source>
+        <translation>%1 x %1 पर भी शीट में हथियार सूची के सेल के लिए जगह नहीं बची। बड़ी शीट चुनें, उसे पैक करें, कोई हिस्सा खाली करें, या अलग शीट के लिए &apos;इस शीट में&apos; खाली छोड़ें।</translation>
+    </message>
+    <message>
+        <source>New: %1, its list cells</source>
+        <translation>नया: %1, इसकी सूची सेल</translation>
+    </message>
+    <message>
+        <source>Give the kill icon&apos;s name: the one the game sends when the weapon kills.</source>
+        <translation>किल आइकन का नाम दें: वह नाम जो हथियार के मारने पर गेम भेजता है।</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the kill icon, even at %1 x %1. Choose a larger sheet, Pack it, or clear a part.</source>
+        <translation>%1 x %1 पर भी शीट में किल आइकन के लिए जगह नहीं बची। बड़ी शीट चुनें, उसे पैक करें, या कोई हिस्सा खाली करें।</translation>
+    </message>
+    <message>
+        <source>New: the kill icon d_%1</source>
+        <translation>नया: किल आइकन d_%1</translation>
+    </message>
+    <message>
+        <source>Editing %1: its parts on the sheet change with the settings.</source>
+        <translation>%1 संपादित हो रहा है: शीट पर इसके हिस्से सेटिंग्स के साथ बदलते हैं।</translation>
+    </message>
+    <message>
+        <source>The parts do not fit even at %1 x %1; nothing was moved.</source>
+        <translation>हिस्से %1 x %1 में भी नहीं समाते; कुछ नहीं खिसकाया गया।</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2. %3 parts of the sheet moved: saving writes copies of their .txt files with the new places.</source>
+        <translation>%1 x %2 में पैक किया गया। शीट के %3 हिस्से खिसके: सहेजने पर उनकी .txt फ़ाइलों की नई जगहों वाली कॉपियाँ लिखी जाती हैं।</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2.</source>
+        <translation>%1 x %2 में पैक किया गया।</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>लिखा गया: %1</translation>
+    </message>
+    <message>
+        <source>, the kill icons&apos; lines in hud_additions.txt</source>
+        <translation>, किल आइकनों की पंक्तियाँ hud_additions.txt में</translation>
+    </message>
+    <message>
+        <source> and in a copy of hud.txt</source>
+        <translation> और hud.txt की एक कॉपी में</translation>
+    </message>
+    <message>
+        <source>, and %1 with the moved parts&apos; places</source>
+        <translation>, और खिसकाए गए हिस्सों की नई जगहों के साथ %1</translation>
+    </message>
+    <message>
+        <source>. The sheet is %1 x %2</source>
+        <translation>। शीट %1 x %2 की है</translation>
+    </message>
+    <message>
+        <source>. Not written: %1</source>
+        <translation>। नहीं लिखा गया: %1</translation>
+    </message>
+    <message>
+        <source>. Copy them into sprites/ of the game.</source>
+        <translation>। इन्हें गेम के sprites/ फ़ोल्डर में कॉपी करें।</translation>
+    </message>
+    <message>
+        <source>%1 kill icons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>%1 किल आइकन शीट पर रखे गए: उन्हें जमाएँ, फिर Save sprite दबाएँ।</translation>
+    </message>
+    <message>
+        <source>%1 weapons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>%1 हथियार शीट पर रखे गए: उन्हें व्यवस्थित करें, फिर स्प्राइट सहेजें।</translation>
+    </message>
+    <message>
+        <source>Not put on: %1</source>
+        <translation>नहीं रखे गए: %1</translation>
     </message>
     <message>
         <source>Into sheet:</source>
         <translation>इस शीट में:</translation>
     </message>
     <message>
-        <source>The sheet's cells the weapon takes: as it looks, and as it looks selected under it</source>
-        <translation>शीट के वे सेल जिनमें हथियार दिखेगा: सामान्य रूप में और उसके नीचे चयनित रूप में</translation>
-    </message>
-    <message>
-        <source>Cells:</source>
-        <translation>सेल:</translation>
-    </message>
-    <message>
-        <source>The sprite's name, in sprites/ of the game</source>
+        <source>The sprite&apos;s name, in sprites/ of the game</source>
         <translation>गेम के sprites/ फ़ोल्डर में स्प्राइट का नाम</translation>
     </message>
     <message>
@@ -522,7 +797,7 @@ Successful: %1 of %2</source>
         <translation>स्प्राइट:</translation>
     </message>
     <message>
-        <source>The weapon's hud .txt: its classname, or the name a plugin gives it</source>
+        <source>The weapon&apos;s hud .txt: its classname, or the name a plugin gives it</source>
         <translation>हथियार की HUD .txt फ़ाइल: उसका classname या किसी प्लगइन द्वारा दिया गया नाम</translation>
     </message>
     <message>
@@ -536,6 +811,10 @@ Successful: %1 of %2</source>
     <message>
         <source>Open folder</source>
         <translation>फ़ोल्डर खोलें</translation>
+    </message>
+    <message>
+        <source>Add a folder of models...</source>
+        <translation>मॉडलों का फ़ोल्डर जोड़ें...</translation>
     </message>
     <message>
         <source>Save sprite</source>
@@ -558,8 +837,8 @@ Successful: %1 of %2</source>
         <translation>चयनित:</translation>
     </message>
     <message>
-        <source>The sheet as it will be written</source>
-        <translation>शीट जैसी फ़ाइल में लिखी जाएगी</translation>
+        <source>Drag parts; drop one onto another to trade places; arrow keys move the one picked, Shift by 8; right-click for more; double-click a new weapon to edit it.</source>
+        <translation>हिस्सों को खींचें; जगह बदलने के लिए एक को दूसरे के ऊपर छोड़ें; तीर कुंजियाँ चुने हुए को खिसकाती हैं, Shift के साथ 8; और विकल्पों के लिए राइट-क्लिक; नए हथियार को संपादित करने के लिए डबल-क्लिक करें।</translation>
     </message>
     <message>
         <source>Select the model</source>
@@ -568,6 +847,14 @@ Successful: %1 of %2</source>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
         <translation>Studio मॉडल (*.mdl);;सभी फ़ाइलें (*.*)</translation>
+    </message>
+    <message>
+        <source>Select the kill icon picture</source>
+        <translation>किल आइकन तस्वीर चुनें</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.bmp *.tga *.jpg *.jpeg);;All files (*.*)</source>
+        <translation>तस्वीरें (*.png *.bmp *.tga *.jpg *.jpeg);;सभी फ़ाइलें (*.*)</translation>
     </message>
     <message>
         <source>Select the output folder</source>
@@ -582,24 +869,52 @@ Successful: %1 of %2</source>
         <translation>स्प्राइट (*.spr);;सभी फ़ाइलें (*.*)</translation>
     </message>
     <message>
+        <source>Select the game&apos;s hud.txt</source>
+        <translation>गेम की hud.txt चुनें</translation>
+    </message>
+    <message>
+        <source>hud.txt (hud.txt);;Text files (*.txt)</source>
+        <translation>hud.txt (hud.txt);;टेक्स्ट फ़ाइलें (*.txt)</translation>
+    </message>
+    <message>
+        <source>%1 is on the sheet; open the next model.</source>
+        <translation>%1 शीट पर है; अगला मॉडल खोलें।</translation>
+    </message>
+    <message>
+        <source>Select a folder of weapon models</source>
+        <translation>हथियार मॉडलों का फ़ोल्डर चुनें</translation>
+    </message>
+    <message>
         <source>Could not open %1</source>
         <translation>%1 नहीं खोला जा सका</translation>
+    </message>
+    <message>
+        <source>Nothing is drawn in %1: black or clear is empty.</source>
+        <translation>%1 में कुछ बना नहीं है: काला या पारदर्शी हिस्सा खाली माना जाता है।</translation>
     </message>
     <message>
         <source>Nothing of the model is in sight; turn it.</source>
         <translation>मॉडल का कोई हिस्सा दिखाई नहीं दे रहा; इसे घुमाएँ।</translation>
     </message>
     <message>
-        <source>%1 has no room for two cells of the weapon list</source>
-        <translation>%1 में हथियार सूची के दो सेल के लिए जगह नहीं है</translation>
+        <source>%1 x %2, %3 parts, %4 new weapons, %5 new kill icons, %6% used</source>
+        <translation>%1 x %2, %3 हिस्से, %4 नए हथियार, %5 नए किल आइकन, %6% भरा</translation>
     </message>
     <message>
-        <source>%1 and %2, free</source>
-        <translation>%1 और %2, खाली</translation>
+        <source>Takes the place of d_%1 in this sheet.</source>
+        <translation>इस शीट में d_%1 की जगह लेता है।</translation>
     </message>
     <message>
-        <source>%1 and %2, over what is there</source>
-        <translation>%1 और %2, मौजूदा सामग्री के ऊपर</translation>
+        <source>Replaces the game&apos;s d_%1, now in %2 at %3, %4, %5 x %6: its hud.txt line will name this sheet.</source>
+        <translation>गेम के d_%1 की जगह लेता है, जो अभी %2 में %3, %4, %5 x %6 पर है: उसकी hud.txt पंक्ति इस शीट का नाम लेगी।</translation>
+    </message>
+    <message>
+        <source>d_%1 is new to hud.txt.</source>
+        <translation>d_%1 hud.txt में नया है।</translation>
+    </message>
+    <message>
+        <source>Give the game&apos;s hud.txt to see whether d_%1 is the game&apos;s.</source>
+        <translation>यह देखने के लिए कि d_%1 गेम का है या नहीं, गेम की hud.txt दें।</translation>
     </message>
     <message>
         <source>Open a model first.</source>
@@ -608,14 +923,6 @@ Successful: %1 of %2</source>
     <message>
         <source>Could not write %1</source>
         <translation>%1 लिखा नहीं जा सका</translation>
-    </message>
-    <message>
-        <source>Written: %1 and %2.txt. Copy both into sprites/ of the game.</source>
-        <translation>लिखा गया: %1 और %2.txt। दोनों को गेम के sprites/ फ़ोल्डर में कॉपी करें।</translation>
-    </message>
-    <message>
-        <source>Written: %1, the weapon in its cells %2 and %3, and %4.txt. Copy both into sprites/ of the game.</source>
-        <translation>लिखा गया: %1, हथियार इसके %2 और %3 सेल में, और %4.txt। दोनों को गेम के sprites/ फ़ोल्डर में कॉपी करें।</translation>
     </message>
 </context>
 <context>
@@ -864,10 +1171,6 @@ Output folder: %2</source>
         <translation>उपकरण</translation>
     </message>
     <message>
-        <source>Convert WAV for Goldsrc...</source>
-        <translation>GoldSrc के लिए WAV कन्वर्ट करें...</translation>
-    </message>
-    <message>
         <source>League of Legends Models...</source>
         <translation>League of Legends मॉडल...</translation>
     </message>
@@ -946,18 +1249,6 @@ list</source>
         <translation>मौजूदा फ़ाइल का कन्वर्ज़न पूरा होने के बाद रोकें</translation>
     </message>
     <message>
-        <source>Write
-QC</source>
-        <translation>QC
-लिखें</translation>
-    </message>
-    <message>
-        <source>Compile
-model</source>
-        <translation>मॉडल
-कम्पाइल करें</translation>
-    </message>
-    <message>
         <source>Run studiomdl on the QC to produce the .mdl. Set the location of studiomdl in Settings.</source>
         <translation>QC से .mdl बनाने के लिए studiomdl चलाएँ। Settings में studiomdl का स्थान सेट करें।</translation>
     </message>
@@ -988,10 +1279,6 @@ archive</source>
 खोलें</translation>
     </message>
     <message>
-        <source>Open REZ, PAK, XFS, VPK or GMA archives</source>
-        <translation>REZ, PAK, XFS, VPK या GMA आर्काइव खोलें</translation>
-    </message>
-    <message>
         <source>Close
 archive</source>
         <translation>आर्काइव
@@ -1003,33 +1290,15 @@ archive</source>
     </message>
     <message>
         <source>Extract
-selected</source>
-        <translation>चयनित
-निकालें</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder</source>
-        <translation>चयनित फ़ाइलों को आउटपुट फ़ोल्डर में निकालें</translation>
-    </message>
-    <message>
-        <source>Extract
 all</source>
         <translation>सभी
 निकालें</translation>
-    </message>
-    <message>
-        <source>Extract every file of the archive to the output folder</source>
-        <translation>आर्काइव की सभी फ़ाइलों को आउटपुट फ़ोल्डर में निकालें</translation>
     </message>
     <message>
         <source>Send to
 Convert</source>
         <translation>Convert में
 भेजें</translation>
-    </message>
-    <message>
-        <source>Extract the selected files and add them to the Convert list</source>
-        <translation>चयनित फ़ाइलें निकालें और उन्हें Convert सूची में जोड़ें</translation>
     </message>
     <message>
         <source>Open
@@ -1128,12 +1397,6 @@ from images</source>
 बनाएँ</translation>
     </message>
     <message>
-        <source>Fix
-V3 to V2</source>
-        <translation>V3 को V2 में
-ठीक करें</translation>
-    </message>
-    <message>
         <source>New
 WAD</source>
         <translation>नया
@@ -1208,24 +1471,8 @@ WAD</source>
         <translation>चयनित टेक्सचर को WAD टैब में खुले WAD में जोड़ें</translation>
     </message>
     <message>
-        <source>Convert
-WAV</source>
-        <translation>WAV
-कन्वर्ट करें</translation>
-    </message>
-    <message>
-        <source>Retarget motions onto a GoldSrc model's skeleton...</source>
+        <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>मूवमेंट को GoldSrc मॉडल के skeleton पर रीटार्गेट करें...</translation>
-    </message>
-    <message>
-        <source>Look through GoldSrc models: sequences, parts, textures, skeleton...</source>
-        <translation>GoldSrc मॉडल देखें: सीक्वेंस, पार्ट्स, टेक्सचर, skeleton...</translation>
-    </message>
-    <message>
-        <source>Model
-viewer</source>
-        <translation>मॉडल
-व्यूअर</translation>
     </message>
     <message>
         <source>Animation Retargeting</source>
@@ -1322,10 +1569,6 @@ viewer</source>
         <translation>WAD</translation>
     </message>
     <message>
-        <source>P Model</source>
-        <translation>P मॉडल</translation>
-    </message>
-    <message>
         <source>Placement</source>
         <translation>पोज़िशन</translation>
     </message>
@@ -1398,8 +1641,8 @@ viewer</source>
         <translation>studiomdl सेट नहीं है</translation>
     </message>
     <message>
-        <source>"Compile model" needs studiomdl. Set its location in Settings, or untick "Compile model".</source>
-        <translation>"Compile model" के लिए studiomdl आवश्यक है। Settings में उसका स्थान सेट करें या "Compile model" का चेक हटाएँ।</translation>
+        <source>&quot;Compile model&quot; needs studiomdl. Set its location in Settings, or untick &quot;Compile model&quot;.</source>
+        <translation>&quot;Compile model&quot; के लिए studiomdl आवश्यक है। Settings में उसका स्थान सेट करें या &quot;Compile model&quot; का चेक हटाएँ।</translation>
     </message>
     <message>
         <source>Reference model required</source>
@@ -1412,10 +1655,6 @@ viewer</source>
     <message>
         <source>Cancelled</source>
         <translation>रद्द किया गया</translation>
-    </message>
-    <message>
-        <source>Extracting...</source>
-        <translation>निकाला जा रहा है...</translation>
     </message>
     <message>
         <source>Done</source>
@@ -1528,6 +1767,10 @@ animation</source>
 रीटार्गेट करें</translation>
     </message>
     <message>
+        <source>Other</source>
+        <translation>अन्य</translation>
+    </message>
+    <message>
         <source>Counter-Strike</source>
         <translation>Counter-Strike</translation>
     </message>
@@ -1600,7 +1843,7 @@ animation</source>
         <translation>GoldSrc मॉडल (*.mdl);;सभी फ़ाइलें (*.*)</translation>
     </message>
     <message>
-        <source>Size of the P/W model relative to the V model. Auto works it out from the size of the V model's hands; the log shows the value it used, which is a good starting point for setting it by hand.</source>
+        <source>Size of the P/W model relative to the V model. Auto works it out from the size of the V model&apos;s hands; the log shows the value it used, which is a good starting point for setting it by hand.</source>
         <translation>V मॉडल की तुलना में P/W मॉडल का आकार। Auto इसे V मॉडल के हाथों के आकार से निकालता है; लॉग में इस्तेमाल किया गया मान दिखता है, जो इसे मैन्युअल रूप से सेट करने का अच्छा शुरुआती बिंदु है।</translation>
     </message>
     <message>
@@ -1668,14 +1911,6 @@ animation</source>
         <translation>त्रुटि</translation>
     </message>
     <message>
-        <source>Extract multiple file to separate folders</source>
-        <translation>हर फ़ाइल को अलग फ़ोल्डर में निकालें</translation>
-    </message>
-    <message>
-        <source>When extracting REZ/PAK/XFS files, create a separate folder for each file</source>
-        <translation>REZ/PAK/XFS फ़ाइलें निकालते समय हर फ़ाइल के लिए अलग फ़ोल्डर बनाएँ</translation>
-    </message>
-    <message>
         <source>Convert textures to BMP (8-bit)</source>
         <translation>टेक्सचर को BMP (8-बिट) में कन्वर्ट करें</translation>
     </message>
@@ -1722,14 +1957,6 @@ Drag and drop animation files here or use the browse button.</source>
         <translation>एनिमेशन फ़ाइलें (%1);;सभी फ़ाइलें (*.*)</translation>
     </message>
     <message>
-        <source>Drop files or folders here
-
-The operation is picked from the file type.</source>
-        <translation>फ़ाइलें या फ़ोल्डर यहाँ ड्रॉप करें
-
-ऑपरेशन फ़ाइल के प्रकार के आधार पर चुना जाएगा।</translation>
-    </message>
-    <message>
         <source>This model could not be previewed.</source>
         <translation>इस मॉडल का पूर्वावलोकन नहीं दिखाया जा सका।</translation>
     </message>
@@ -1752,22 +1979,6 @@ The operation is picked from the file type.</source>
     <message>
         <source>DTX to BMP</source>
         <translation>DTX से BMP</translation>
-    </message>
-    <message>
-        <source>Extract REZ</source>
-        <translation>REZ निकालें</translation>
-    </message>
-    <message>
-        <source>Extract PAK (CSO)</source>
-        <translation>PAK (CSO) निकालें</translation>
-    </message>
-    <message>
-        <source>Extract XFS</source>
-        <translation>XFS निकालें</translation>
-    </message>
-    <message>
-        <source>Extract VPK / GMA</source>
-        <translation>VPK / GMA निकालें</translation>
     </message>
     <message>
         <source>Extract Unity assets</source>
@@ -1815,26 +2026,6 @@ The operation is picked from the file type.</source>
     <message>
         <source>%1 x %2</source>
         <translation>%1 x %2</translation>
-    </message>
-    <message>
-        <source>REZ archive. Convert extracts it to the output folder.</source>
-        <translation>REZ आर्काइव। Convert इसे आउटपुट फ़ोल्डर में निकालता है।</translation>
-    </message>
-    <message>
-        <source>Browse in Archives</source>
-        <translation>Archives में देखें</translation>
-    </message>
-    <message>
-        <source>Counter-Strike Online PAK archive. Convert extracts it to the output folder.</source>
-        <translation>Counter-Strike Online PAK आर्काइव। Convert इसे आउटपुट फ़ोल्डर में निकालता है।</translation>
-    </message>
-    <message>
-        <source>XFS archive. Convert extracts it to the output folder.</source>
-        <translation>XFS आर्काइव। Convert इसे आउटपुट फ़ोल्डर में निकालता है।</translation>
-    </message>
-    <message>
-        <source>Source engine archive. Convert extracts it to the output folder.</source>
-        <translation>Source इंजन आर्काइव। Convert इसे आउटपुट फ़ोल्डर में निकालता है।</translation>
     </message>
     <message>
         <source>GoldSrc view model. Convert makes the p_ and w_ models from it.</source>
@@ -1925,42 +2116,6 @@ The operation is picked from the file type.</source>
 %2</translation>
     </message>
     <message>
-        <source>REZ %1/%2: %p%</source>
-        <translation>REZ %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Invalid file type</source>
-        <translation>अमान्य फ़ाइल प्रकार</translation>
-    </message>
-    <message>
-        <source>Extraction failed</source>
-        <translation>एक्सट्रैक्शन विफल</translation>
-    </message>
-    <message>
-        <source>PAK %1/%2: %p%</source>
-        <translation>PAK %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Pak extraction failed or was incomplete</source>
-        <translation>PAK एक्सट्रैक्शन विफल रहा या अधूरा रहा</translation>
-    </message>
-    <message>
-        <source>XFS %1/%2: %p%</source>
-        <translation>XFS %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Extracting XFS %1/%2: %3</source>
-        <translation>XFS निकाला जा रहा है %1/%2: %3</translation>
-    </message>
-    <message>
-        <source>%1 %2/%3: %p%</source>
-        <translation>%1 %2/%3: %p%</translation>
-    </message>
-    <message>
-        <source>%1 extraction failed or was incomplete</source>
-        <translation>%1 एक्सट्रैक्शन विफल रहा या अधूरा रहा</translation>
-    </message>
-    <message>
         <source>%p%</source>
         <translation>%p%</translation>
     </message>
@@ -2029,20 +2184,6 @@ sprite fix</source>
 to WAV</source>
         <translation>ऑडियो को
 WAV में</translation>
-    </message>
-    <message>
-        <source>Open
-model</source>
-        <translation>मॉडल
-खोलें</translation>
-    </message>
-    <message>
-        <source>Open GoldSrc models in the viewer: sequences, parts, textures, skeleton...</source>
-        <translation>GoldSrc मॉडल को व्यूअर में खोलें: सीक्वेंस, पार्ट्स, टेक्सचर, skeleton...</translation>
-    </message>
-    <message>
-        <source>Open Models</source>
-        <translation>मॉडल खोलें</translation>
     </message>
     <message>
         <source>P Model on Player</source>
@@ -2208,6 +2349,10 @@ model</source>
         <translation>बोन कंट्रोलर</translation>
     </message>
     <message>
+        <source>Rig</source>
+        <translation>रिग</translation>
+    </message>
+    <message>
         <source>FPS:</source>
         <translation>FPS:</translation>
     </message>
@@ -2258,6 +2403,10 @@ model</source>
     <message>
         <source>Load...</source>
         <translation>लोड करें...</translation>
+    </message>
+    <message>
+        <source>A reference Rigged SMD for v_ models</source>
+        <translation>v_ मॉडलों के लिए रिग किया हुआ संदर्भ SMD</translation>
     </message>
     <message>
         <source>Close All</source>
@@ -2624,7 +2773,7 @@ model</source>
         <translation>कभी लूप न करें</translation>
     </message>
     <message>
-        <source>Controls the viewer's looping mode. Default uses the sequence setting.</source>
+        <source>Controls the viewer&apos;s looping mode. Default uses the sequence setting.</source>
         <translation>व्यूअर का लूप मोड नियंत्रित करता है। डिफ़ॉल्ट विकल्प सीक्वेंस की सेटिंग का उपयोग करता है।</translation>
     </message>
     <message>
@@ -2944,10 +3093,6 @@ model</source>
         <translation>पॉलीगॉन कम करें</translation>
     </message>
     <message>
-        <source>%1 → %2 triangles</source>
-        <translation>%1 → %2 त्रिकोण</translation>
-    </message>
-    <message>
         <source>Eye Position</source>
         <translation>आँखों की स्थिति</translation>
     </message>
@@ -3076,6 +3221,78 @@ model</source>
         <translation>अधिकतम</translation>
     </message>
     <message>
+        <source>Colour</source>
+        <translation>रंग</translation>
+    </message>
+    <message>
+        <source>Selected Bone</source>
+        <translation>चुनी गई बोन</translation>
+    </message>
+    <message>
+        <source>All Bones</source>
+        <translation>सभी बोन</translation>
+    </message>
+    <message>
+        <source>Stray Vertices</source>
+        <translation>भटके वर्टेक्स</translation>
+    </message>
+    <message>
+        <source>Stretch in Sequence</source>
+        <translation>सीक्वेंस में खिंचाव</translation>
+    </message>
+    <message>
+        <source>Pick on Model</source>
+        <translation>मॉडल पर चुनें</translation>
+    </message>
+    <message>
+        <source>Click the model to choose the bone of the vertex nearest the click; dragging still turns the view</source>
+        <translation>क्लिक के सबसे पास वाले वर्टेक्स की बोन चुनने के लिए मॉडल पर क्लिक करें; खींचने से व्यू अब भी घूमता है</translation>
+    </message>
+    <message>
+        <source>Show Skeleton</source>
+        <translation>स्केलेटन दिखाएँ</translation>
+    </message>
+    <message>
+        <source>The chosen bone red, the bones under it green, the rest blue</source>
+        <translation>चुनी गई बोन लाल, उसके नीचे की बोन हरी, बाकी नीली</translation>
+    </message>
+    <message>
+        <source>%1 - %2 vertices</source>
+        <translation>%1 - %2 वर्टेक्स</translation>
+    </message>
+    <message>
+        <source>Choose a colouring to see which bone moves each vertex.</source>
+        <translation>कौन-सी बोन हर वर्टेक्स को हिलाती है, देखने के लिए रंग चुनें।</translation>
+    </message>
+    <message>
+        <source>%1 moves %2 vertices, shown red.</source>
+        <translation>%1 %2 वर्टेक्स को हिलाता है, लाल में दिखाए गए।</translation>
+    </message>
+    <message>
+        <source>%1 of %2 bones move vertices, each in a colour of its own.</source>
+        <translation>%2 में से %1 बोन वर्टेक्स हिलाती हैं, हर एक अपने रंग में।</translation>
+    </message>
+    <message>
+        <source>No stray vertices: every bone&apos;s vertices are one piece in each submodel.</source>
+        <translation>कोई भटका वर्टेक्स नहीं: हर सबमॉडल में हर बोन के वर्टेक्स एक ही टुकड़ा हैं।</translation>
+    </message>
+    <message>
+        <source>%1 stray vertices, shown yellow: cut off from the rest of their bone and lying on other bones. Most on: %2</source>
+        <translation>%1 भटके वर्टेक्स, पीले में: अपनी बोन के बाकी हिस्से से कटे और दूसरी बोन पर पड़े। सबसे ज़्यादा: %2</translation>
+    </message>
+    <message>
+        <source>The model has no sequence to measure.</source>
+        <translation>मॉडल में मापने के लिए कोई सीक्वेंस नहीं है।</translation>
+    </message>
+    <message>
+        <source>Nothing stretches much in %1.</source>
+        <translation>%1 में कुछ भी ज़्यादा नहीं खिंचता।</translation>
+    </message>
+    <message>
+        <source>Most stretched in %1: an edge by %2% of its length, at %3. Blue changes by a sixth of an edge, red by a whole edge or more.</source>
+        <translation>%1 में सबसे ज़्यादा खिंचाव: एक किनारा अपनी लंबाई का %2%, %3 पर। नीला किनारे के छठे हिस्से जितना बदलता है, लाल पूरे किनारे या उससे ज़्यादा।</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>खाली करें</translation>
     </message>
@@ -3098,6 +3315,10 @@ model</source>
     <message>
         <source>Nothing selected: edits move everything</source>
         <translation>कुछ भी चयनित नहीं: बदलाव सब कुछ स्थानांतरित करेंगे</translation>
+    </message>
+    <message>
+        <source>%1 -&gt; %2 triangles</source>
+        <translation>%1 -&gt; %2 त्रिकोण</translation>
     </message>
     <message>
         <source>Values</source>
@@ -3164,7 +3385,7 @@ model</source>
         <translation>लागू करें</translation>
     </message>
     <message>
-        <source>The model would pass the engine's limits; see the console.</source>
+        <source>The model would pass the engine&apos;s limits; see the console.</source>
         <translation>मॉडल इंजन की सीमाओं से अधिक हो जाएगा; कंसोल देखें।</translation>
     </message>
     <message>
@@ -3192,7 +3413,7 @@ model</source>
         <translation>दोनों तरफ़ वाला फ़ेस</translation>
     </message>
     <message>
-        <source>Adds a reversed face behind the faces the engine hides from behind (backface culling); a thickness gives them depth, as Blender's Solidify does</source>
+        <source>Adds a reversed face behind the faces the engine hides from behind (backface culling); a thickness gives them depth, as Blender&apos;s Solidify does</source>
         <translation>उन फ़ेस के पीछे उलटा फ़ेस जोड़ता है जिन्हें इंजन पीछे से छिपाता है (backface culling); मोटाई देने पर उन्हें गहराई मिलती है, जैसा Blender का Solidify करता है</translation>
     </message>
     <message>
@@ -3230,6 +3451,10 @@ model</source>
     <message>
         <source>Submodel %1</source>
         <translation>सबमॉडल %1</translation>
+    </message>
+    <message>
+        <source>%1 is a CSO model of version %2 and is saved as a GoldSrc model of version 10. Replace the file?</source>
+        <translation>%1 संस्करण %2 का CSO मॉडल है और संस्करण 10 के GoldSrc मॉडल के रूप में सहेजा जाता है। फ़ाइल बदलें?</translation>
     </message>
     <message>
         <source>None (-1)</source>
@@ -3348,7 +3573,7 @@ model</source>
         <translation>पेस्ट करें</translation>
     </message>
     <message>
-        <source>Copy this camera, to paste it into another model's viewer</source>
+        <source>Copy this camera, to paste it into another model&apos;s viewer</source>
         <translation>इस कैमरे को कॉपी करें, ताकि इसे किसी अन्य मॉडल के व्यूअर में पेस्ट किया जा सके</translation>
     </message>
     <message>
@@ -3368,7 +3593,7 @@ model</source>
         <translation>मज़ल फ़्लैश दिखाएँ</translation>
     </message>
     <message>
-        <source>Muzzle flash events (5001, 5011, 5021, 5031) show the game's muzzle flash sprite at their attachment</source>
+        <source>Muzzle flash events (5001, 5011, 5021, 5031) show the game&apos;s muzzle flash sprite at their attachment</source>
         <translation>मज़ल फ़्लैश इवेंट (5001, 5011, 5021, 5031) अपने अटैचमेंट पर गेम का muzzle flash स्प्राइट दिखाते हैं</translation>
     </message>
     <message>
@@ -3400,7 +3625,7 @@ model</source>
         <translation>ध्वनि के साथ मुँह हिलाएँ</translation>
     </message>
     <message>
-        <source>A playing sound opens the model's mouth controller as loud as it is</source>
+        <source>A playing sound opens the model&apos;s mouth controller as loud as it is</source>
         <translation>चलती ध्वनि की आवाज़ के अनुसार मॉडल का मुँह कंट्रोलर खुलता है</translation>
     </message>
     <message>
@@ -3412,7 +3637,7 @@ model</source>
         <translation>टेक्सचर से बाहर गए UV को वापस अंदर लपेटें</translation>
     </message>
     <message>
-        <source>Parts mapped past the texture's edge are drawn where the game shows them, as the texture repeats</source>
+        <source>Parts mapped past the texture&apos;s edge are drawn where the game shows them, as the texture repeats</source>
         <translation>टेक्सचर के किनारे से आगे मैप किए गए पार्ट वहीं दिखाए जाते हैं जहाँ गेम उन्हें दिखाता है, क्योंकि टेक्सचर दोहराया जाता है</translation>
     </message>
     <message>
@@ -3430,10 +3655,6 @@ model</source>
     <message>
         <source>SMD files (*.smd)</source>
         <translation>SMD फ़ाइलें (*.smd)</translation>
-    </message>
-    <message>
-        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
-        <translation>रेफ़रेंस SMD दिखाए गए SMD या QC मॉडल का बॉडी पार्ट बनता है, जबकि एनिमेशन SMD एक सीक्वेंस बनता है</translation>
     </message>
     <message>
         <source>Compile</source>
@@ -3575,8 +3796,8 @@ model</source>
         <translation>एक entity, एक precache, बोन्स की कोई सीमा नहीं - मौजूदा स्थिर कैमरा कोण से बेक किया गया।</translation>
     </message>
     <message>
-        <source>In-game: point an env_sprite (or precache_model + custom spawn) at "sprites/%1.spr", set its framerate to %2; the additive blend is already baked into the file.</source>
-        <translation>गेम में: env_sprite (या precache_model + custom spawn) को "sprites/%1.spr" पर सेट करें और उसका framerate %2 रखें; additive blend पहले से फ़ाइल में बेक है।</translation>
+        <source>In-game: point an env_sprite (or precache_model + custom spawn) at &quot;sprites/%1.spr&quot;, set its framerate to %2; the additive blend is already baked into the file.</source>
+        <translation>गेम में: env_sprite (या precache_model + custom spawn) को &quot;sprites/%1.spr&quot; पर सेट करें और उसका framerate %2 रखें; additive blend पहले से फ़ाइल में बेक है।</translation>
     </message>
     <message>
         <source>Note: non-additive (alpha-blended) parts of the effect may show faint dark edges - additive sprite playback cannot reproduce true translucency against an arbitrary in-game background.</source>
@@ -3765,9 +3986,16 @@ size) so the effect usually fits one .mdl.</source>
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Split and Save</source>
+        <translation>बाँटें और सहेजें</translation>
+    </message>
+</context>
+<context>
     <name>QcPreview</name>
     <message>
-        <source>A player model to wear a reference model's sequences; none for a model of its own</source>
+        <source>A player model to wear a reference model&apos;s sequences; none for a model of its own</source>
         <translation>रेफ़रेंस मॉडल के सीक्वेंस चलाने के लिए प्लेयर मॉडल; अपने मॉडल के लिए कोई नहीं</translation>
     </message>
     <message>
@@ -3834,10 +4062,6 @@ size) so the effect usually fits one .mdl.</source>
         <translation>एनिमेशन रीटार्गेटिंग</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model's QC and a sequence in it. The bones keep the model's lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
-        <translation>रेफ़रेंस मॉडल के skeleton पर मूवमेंट चलाता है: हर मूवमेंट मॉडल की QC फ़ाइल के पास एक SMD और उसमें एक सीक्वेंस बन जाता है। बोन्स मॉडल की लंबाई बनाए रखते हैं और चलने की गति पैरों के अनुसार समायोजित होती है। स्रोत .fbx, .glb, .smd, .mdl या किसी प्लगइन द्वारा पढ़ा जाने वाला मॉडल हो सकता है।</translation>
-    </message>
-    <message>
         <source>Source</source>
         <translation>स्रोत</translation>
     </message>
@@ -3854,12 +4078,16 @@ size) so the effect usually fits one .mdl.</source>
         <translation>किरदार:</translation>
     </message>
     <message>
-        <source>Left empty, the character's own animations are used</source>
-        <translation>खाली छोड़ने पर किरदार के अपने एनिमेशन इस्तेमाल होंगे</translation>
-    </message>
-    <message>
         <source>Add...</source>
         <translation>जोड़ें...</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>फ़ोल्डर जोड़ें...</translation>
+    </message>
+    <message>
+        <source>Every motion file in a folder and its subfolders, such as a motion capture archive</source>
+        <translation>किसी फ़ोल्डर और उसके सबफ़ोल्डरों की हर मूवमेंट फ़ाइल, जैसे मोशन कैप्चर आर्काइव</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3868,6 +4096,14 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Motions:</source>
         <translation>मूवमेंट:</translation>
+    </message>
+    <message>
+        <source>Words of the file names to show, e.g. throw or 02_</source>
+        <translation>दिखाने के लिए फ़ाइल नामों के शब्द, जैसे throw या 02_</translation>
+    </message>
+    <message>
+        <source>Filter:</source>
+        <translation>फ़िल्टर:</translation>
     </message>
     <message>
         <source>Reference model</source>
@@ -3906,6 +4142,14 @@ size) so the effect usually fits one .mdl.</source>
         <translation>मूवमेंट कितनी दूर जाता है, उसे हटा देता है; गेम स्वयं प्लेयर को आगे बढ़ाता है। दूर गिरने वाली मृत्यु के लिए इसे बंद करें</translation>
     </message>
     <message>
+        <source>Split into several models past %1 sequences</source>
+        <translation>%1 सीक्वेंस के बाद कई मॉडलों में बाँटें</translation>
+    </message>
+    <message>
+        <source>The game can only play the first %1 sequences of a player. The motions past them go to copies of the model, named after it with _2, _3...</source>
+        <translation>गेम किसी खिलाड़ी के केवल पहले %1 सीक्वेंस चला सकता है। उनके बाद के मूवमेंट मॉडल की कॉपियों में जाते हैं, जिनके नाम में _2, _3... जुड़ता है।</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>मॉडल कम्पाइल करें</translation>
     </message>
@@ -3938,16 +4182,44 @@ size) so the effect usually fits one .mdl.</source>
         <translation>मूवमेंट (%1);;सभी फ़ाइलें (*.*)</translation>
     </message>
     <message>
+        <source>Select a folder of motions</source>
+        <translation>मूवमेंट का फ़ोल्डर चुनें</translation>
+    </message>
+    <message>
+        <source>%1 motions added; the folder has more, add its subfolders one by one.</source>
+        <translation>%1 मूवमेंट जोड़े गए; फ़ोल्डर में और हैं, उसके सबफ़ोल्डर एक-एक करके जोड़ें।</translation>
+    </message>
+    <message>
+        <source>%1 motions added.</source>
+        <translation>%1 मूवमेंट जोड़े गए।</translation>
+    </message>
+    <message>
         <source>Give the character and the QC of the reference model.</source>
         <translation>किरदार और रेफ़रेंस मॉडल की QC फ़ाइल चुनें।</translation>
+    </message>
+    <message>
+        <source>The QC would have %1 sequences and a model can have %2. Split it into several models, or filter the list to the motions you need.</source>
+        <translation>QC में %1 सीक्वेंस होते, जबकि एक मॉडल में %2 हो सकते हैं। इसे कई मॉडलों में बाँटें, या सूची को ज़रूरी मूवमेंट तक फ़िल्टर करें।</translation>
     </message>
     <message>
         <source>Retargeting the motions of %1 files...</source>
         <translation>%1 फ़ाइलों के मूवमेंट रीटार्गेट किए जा रहे हैं...</translation>
     </message>
     <message>
+        <source>%1 motions retargeted.</source>
+        <translation>%1 मूवमेंट रीटार्गेट किए गए।</translation>
+    </message>
+    <message>
         <source>Select the motions</source>
         <translation>मूवमेंट चुनें</translation>
+    </message>
+    <message>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .bvh, .fbx, .glb, .smd, .mdl or a model a plugin reads. A .bvh capture (CMU and other motion capture archives) carries its own skeleton, so motions that are all .bvh need no character.</source>
+        <translation>किसी संदर्भ मॉडल के स्केलेटन पर मूवमेंट चलाता है: हर मूवमेंट मॉडल की QC के पास एक SMD और उसमें एक सीक्वेंस बनता है। बोन मॉडल की लंबाई रखती हैं और चाल पैरों के हिसाब से नापी जाती है। स्रोत .bvh, .fbx, .glb, .smd, .mdl या कोई प्लगइन से पढ़ा जाने वाला मॉडल हो सकते हैं। .bvh कैप्चर (CMU और अन्य मोशन कैप्चर आर्काइव) अपना स्केलेटन साथ रखता है, इसलिए सभी .bvh वाले मूवमेंट को किरदार की ज़रूरत नहीं।</translation>
+    </message>
+    <message>
+        <source>Left empty, the character&apos;s own animations are used. Only the motions the filter shows are retargeted.</source>
+        <translation>खाली छोड़ने पर किरदार के अपने एनिमेशन इस्तेमाल होते हैं। केवल फ़िल्टर में दिखे मूवमेंट रीटार्गेट होते हैं।</translation>
     </message>
     <message>
         <source>Select the QC</source>
@@ -3974,12 +4246,20 @@ size) so the effect usually fits one .mdl.</source>
         <translation>QC में skeleton लेने के लिए कोई body SMD नहीं है।</translation>
     </message>
     <message>
+        <source>The QC will have %1 sequences; the game can only play the first %2 on a player.</source>
+        <translation>QC में %1 सीक्वेंस होंगे; गेम किसी खिलाड़ी पर केवल पहले %2 चला सकता है।</translation>
+    </message>
+    <message>
         <source>%1: %2 frames at %3 fps</source>
         <translation>%1: %3 fps पर %2 फ़्रेम</translation>
     </message>
     <message>
         <source>, kept at rest: %1</source>
         <translation>, विश्राम स्थिति में रखा गया: %1</translation>
+    </message>
+    <message>
+        <source>Split: %1 models to build, each with the model&apos;s own sequences.</source>
+        <translation>बँटवारा: %1 मॉडल बनाने हैं, हर एक में मॉडल के अपने सीक्वेंस के साथ।</translation>
     </message>
     <message>
         <source>Compiling %1...</source>
@@ -3993,15 +4273,11 @@ size) so the effect usually fits one .mdl.</source>
         <source>studiomdl failed: %1</source>
         <translation>studiomdl विफल: %1</translation>
     </message>
-    <message>
-        <source>%1 sequences in the QC.</source>
-        <translation>QC में %1 सीक्वेंस।</translation>
-    </message>
 </context>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <source>Use my own studiomdl instead of Vortigaunt's</source>
+        <source>Use my own studiomdl instead of Vortigaunt&apos;s</source>
         <translation>Vortigaunt के बजाय अपना studiomdl इस्तेमाल करें</translation>
     </message>
     <message>
@@ -4011,14 +4287,6 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Settings</source>
         <translation>सेटिंग्स</translation>
-    </message>
-    <message>
-        <source>Model Viewer (.mdl):</source>
-        <translation>मॉडल व्यूअर (.mdl):</translation>
-    </message>
-    <message>
-        <source>Path your Half-Life Model Viewer...</source>
-        <translation>अपने Half-Life Model Viewer का पाथ...</translation>
     </message>
     <message>
         <source>Model Compiler:</source>
@@ -4079,6 +4347,42 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Select studiomdl Executable</source>
         <translation>studiomdl एक्ज़ीक्यूटेबल चुनें</translation>
+    </message>
+    <message>
+        <source>No plugins installed. A plugin goes in its own folder: plugins/&amp;lt;name&amp;gt;/&amp;lt;name&amp;gt;.dll</source>
+        <translation>कोई प्लगइन इंस्टॉल नहीं है। हर प्लगइन अपने फ़ोल्डर में जाता है: plugins/&amp;lt;name&amp;gt;/&amp;lt;name&amp;gt;.dll</translation>
+    </message>
+    <message>
+        <source>Loaded:</source>
+        <translation>लोड हुए:</translation>
+    </message>
+    <message>
+        <source>Not loaded:</source>
+        <translation>लोड नहीं हुए:</translation>
+    </message>
+    <message>
+        <source>Model Compiler (Half-Life)</source>
+        <translation>मॉडल कंपाइलर (Half-Life)</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation>प्लगइन</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>फ़ोल्डर: %1</translation>
+    </message>
+    <message>
+        <source>Open Folder</source>
+        <translation>फ़ोल्डर खोलें</translation>
+    </message>
+    <message>
+        <source>Register MDL Thumbnailer</source>
+        <translation>MDL Thumbnailer रजिस्टर करें</translation>
+    </message>
+    <message>
+        <source>Unregister MDL Thumbnailer</source>
+        <translation>MDL Thumbnailer का रजिस्ट्रेशन हटाएँ</translation>
     </message>
     <message>
         <source>Select Default Extract Directory</source>
@@ -4145,6 +4449,22 @@ size) so the effect usually fits one .mdl.</source>
         <translation>VTF Thumbnailer सफलतापूर्वक अनरजिस्टर हो गया।</translation>
     </message>
     <message>
+        <source>MDL Thumbnailer Status: Active</source>
+        <translation>MDL Thumbnailer की स्थिति: सक्रिय</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer Status: Inactive</source>
+        <translation>MDL Thumbnailer की स्थिति: निष्क्रिय</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully registered.</source>
+        <translation>MDL Thumbnailer सफलतापूर्वक रजिस्टर हो गया।</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully unregistered.</source>
+        <translation>MDL Thumbnailer का रजिस्ट्रेशन सफलतापूर्वक हटाया गया।</translation>
+    </message>
+    <message>
         <source>Context Menu Status: Active</source>
         <translation>कॉन्टेक्स्ट मेन्यू की स्थिति: सक्रिय</translation>
     </message>
@@ -4153,8 +4473,8 @@ size) so the effect usually fits one .mdl.</source>
         <translation>कॉन्टेक्स्ट मेन्यू की स्थिति: निष्क्रिय</translation>
     </message>
     <message>
-        <source>The context menu has been registered. On Windows 11 it is under "Show more options".</source>
-        <translation>कॉन्टेक्स्ट मेन्यू रजिस्टर हो गया है। Windows 11 में यह "Show more options" के अंदर मिलेगा।</translation>
+        <source>The context menu has been registered. On Windows 11 it is under &quot;Show more options&quot;.</source>
+        <translation>कॉन्टेक्स्ट मेन्यू रजिस्टर हो गया है। Windows 11 में यह &quot;Show more options&quot; के अंदर मिलेगा।</translation>
     </message>
     <message>
         <source>The context menu could not be written to the registry.</source>
@@ -4167,10 +4487,6 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Browse...</source>
         <translation>ब्राउज़ करें...</translation>
-    </message>
-    <message>
-        <source>Model Viewers (Half-Life)</source>
-        <translation>मॉडल व्यूअर (Half-Life)</translation>
     </message>
     <message>
         <source>Shells</source>
@@ -4191,10 +4507,6 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Unregister VTF Thumbnailer</source>
         <translation>VTF Thumbnailer अनरजिस्टर करें</translation>
-    </message>
-    <message>
-        <source>Select Model Viewer Executable</source>
-        <translation>Model Viewer एक्ज़ीक्यूटेबल चुनें</translation>
     </message>
 </context>
 <context>
@@ -4277,6 +4589,17 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Loading...</source>
         <translation>लोड हो रहा है...</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>सहेजें</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>%1 सहेजा नहीं जा सका।</translation>
     </message>
 </context>
 <context>
@@ -5420,8 +5743,8 @@ Error: %1</source>
         <translation>इस टेक्सचर को डिकोड नहीं किया जा सका।</translation>
     </message>
     <message>
-        <source>Open textures from the ribbon, or drop them here.</source>
-        <translation>रिबन से टेक्सचर खोलें या उन्हें यहाँ ड्रॉप करें।</translation>
+        <source>Open a texture or drop it here (%1)</source>
+        <translation>कोई टेक्सचर खोलें या उसे यहाँ छोड़ें (%1)</translation>
     </message>
     <message>
         <source>No texture selected.</source>
@@ -5646,7 +5969,7 @@ to preview</source>
         <translation>एनिमेशन चलाएँ</translation>
     </message>
     <message>
-        <source>Play the frames of this animated texture (+0 ... +9) at the game's 10 frames a second</source>
+        <source>Play the frames of this animated texture (+0 ... +9) at the game&apos;s 10 frames a second</source>
         <translation>इस एनिमेटेड टेक्सचर के फ़्रेम (+0 ... +9) को गेम की 10 फ़्रेम प्रति सेकंड की गति से चलाएँ</translation>
     </message>
     <message>
@@ -5975,7 +6298,7 @@ Textures: %1</source>
         <translation>p_ मॉडल खोलें</translation>
     </message>
     <message>
-        <source>Open the p_ model to place in the player's hands</source>
+        <source>Open the p_ model to place in the player&apos;s hands</source>
         <translation>प्लेयर के हाथों में रखने के लिए p_ मॉडल खोलें</translation>
     </message>
     <message>
@@ -6019,7 +6342,7 @@ Textures: %1</source>
         <translation>प्लेयर मॉडल चुनें...</translation>
     </message>
     <message>
-        <source>The player's animation; the ref_aim one of the weapon fits best</source>
+        <source>The player&apos;s animation; the ref_aim one of the weapon fits best</source>
         <translation>प्लेयर का एनिमेशन; हथियार के लिए ref_aim सबसे उपयुक्त है</translation>
     </message>
     <message>
@@ -6113,17 +6436,6 @@ Textures: %1</source>
     <message>
         <source>Save error</source>
         <translation>सेव त्रुटि</translation>
-    </message>
-</context>
-<context>
-    <name>SourceLineDialog</name>
-    <message>
-        <source>Save</source>
-        <translation>सहेजें</translation>
-    </message>
-    <message>
-        <source>%1 could not be saved.</source>
-        <translation>%1 सहेजा नहीं जा सका।</translation>
     </message>
 </context>
 </TS>

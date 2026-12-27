@@ -158,20 +158,20 @@
         <translation>Rozmiar</translation>
     </message>
     <message>
+        <source>Extract each archive to its own folder</source>
+        <translation>Wypakuj każde archiwum do osobnego folderu</translation>
+    </message>
+    <message>
+        <source>When unchecked, extract files directly into the output folder.</source>
+        <translation>Gdy odznaczone, pliki są wypakowywane bezpośrednio do folderu wyjściowego.</translation>
+    </message>
+    <message>
         <source>Open in viewer</source>
         <translation>Otwórz w przeglądarce</translation>
     </message>
     <message>
-        <source>Extract selected</source>
-        <translation>Wypakuj zaznaczone</translation>
-    </message>
-    <message>
         <source>Send to Convert list</source>
         <translation>Wyślij do listy Konwertuj</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder and add them to the Convert list</source>
-        <translation>Wypakuj zaznaczone pliki do folderu wyjściowego i dodaj je do listy Konwertuj</translation>
     </message>
     <message>
         <source>Send to WAD</source>
@@ -194,10 +194,6 @@
         <translation>Archiwa (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
-        <source>Open an archive from the ribbon, or drop one here.</source>
-        <translation>Otwórz archiwum ze wstążki albo upuść je tutaj.</translation>
-    </message>
-    <message>
         <source>%1 of %2 files</source>
         <translation>%1 z %2 plików</translation>
     </message>
@@ -214,6 +210,10 @@
         <translation>Otwórz sprite w przeglądarce, aby zobaczyć jego klatki.</translation>
     </message>
     <message>
+        <source>Open the model in the viewer to see it.</source>
+        <translation>Otwórz model w przeglądarce, aby go zobaczyć.</translation>
+    </message>
+    <message>
         <source>No preview for this type.</source>
         <translation>Brak podglądu dla tego typu.</translation>
     </message>
@@ -226,12 +226,32 @@
         <translation>Nie udało się zdekodować tej tekstury.</translation>
     </message>
     <message>
+        <source>Extract %1 files</source>
+        <translation>Wypakuj pliki: %1</translation>
+    </message>
+    <message>
+        <source>Extract</source>
+        <translation>Wypakuj</translation>
+    </message>
+    <message>
+        <source>Extract the whole archive</source>
+        <translation>Wypakuj całe archiwum</translation>
+    </message>
+    <message>
         <source>Extracted %1 file(s) to %2</source>
         <translation>Wypakowano plików: %1 do %2</translation>
     </message>
     <message>
         <source>... and %1 more.</source>
         <translation>... i jeszcze %1.</translation>
+    </message>
+    <message>
+        <source>Extract the selected files the Convert list takes and add them to it</source>
+        <translation>Wypakuj zaznaczone pliki, które przyjmuje lista Konwertuj, i dodaj je do niej</translation>
+    </message>
+    <message>
+        <source>Open an archive or drop one here.</source>
+        <translation>Otwórz archiwum lub upuść je tutaj.</translation>
     </message>
     <message>
         <source>Extracted %1 archive(s) to %2</source>
@@ -372,6 +392,77 @@ Pomyślnie: %1 z %2</translation>
     </message>
 </context>
 <context>
+    <name>HudSheetBoard</name>
+    <message>
+        <source>Drawn, but no .txt here names it: it stays where it is unless you unlock it</source>
+        <translation>Narysowane, ale żaden .txt tutaj go nie nazywa: zostaje na miejscu, dopóki go nie odblokujesz</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>Zablokowane</translation>
+    </message>
+    <message>
+        <source>This part is locked; right-click it to unlock it.</source>
+        <translation>Ta część jest zablokowana; kliknij ją prawym przyciskiem, aby odblokować.</translation>
+    </message>
+    <message>
+        <source>Mouse: %1, %2</source>
+        <translation>Mysz: %1, %2</translation>
+    </message>
+    <message>
+        <source>   Dragged to: %1, %2</source>
+        <translation>   Przeciągnięto do: %1, %2</translation>
+    </message>
+    <message>
+        <source>   Trades places with the part at %1, %2</source>
+        <translation>   Zamienia się miejscami z częścią w %1, %2</translation>
+    </message>
+    <message>
+        <source>drawn, unnamed</source>
+        <translation>narysowane, bez nazwy</translation>
+    </message>
+    <message>
+        <source>   %1 at %2, %3, %4 x %5</source>
+        <translation>   %1 w %2, %3, %4 x %5</translation>
+    </message>
+    <message>
+        <source>Traded places: %1, %2 and %3, %4.</source>
+        <translation>Zamieniono miejscami: %1, %2 i %3, %4.</translation>
+    </message>
+    <message>
+        <source>It would cover another part, so it went back. Drop it onto a part to trade places with it.</source>
+        <translation>Zakryłaby inną część, więc wróciła na miejsce. Upuść ją na część, aby zamienić się z nią miejscami.</translation>
+    </message>
+    <message>
+        <source>There is no room there.</source>
+        <translation>Tam nie ma miejsca.</translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation>Odblokuj</translation>
+    </message>
+    <message>
+        <source>Lock in place</source>
+        <translation>Zablokuj na miejscu</translation>
+    </message>
+    <message>
+        <source>Edit this weapon</source>
+        <translation>Edytuj tę broń</translation>
+    </message>
+    <message>
+        <source>Remove this weapon</source>
+        <translation>Usuń tę broń</translation>
+    </message>
+    <message>
+        <source>Clear its place (its .txt lines then show nothing)</source>
+        <translation>Wyczyść jego miejsce (jego linie w .txt nie pokażą wtedy nic)</translation>
+    </message>
+    <message>
+        <source>Free (%1, %2)</source>
+        <translation>Wolne (%1, %2)</translation>
+    </message>
+</context>
+<context>
     <name>HudSpriteDialog</name>
     <message>
         <source>Side</source>
@@ -412,6 +503,18 @@ Pomyślnie: %1 z %2</translation>
     <message>
         <source>Leaves a v_ model&apos;s hands out of the icon</source>
         <translation>Pomija dłonie modelu v_ na ikonie</translation>
+    </message>
+    <message>
+        <source>Optional: made from the model</source>
+        <translation>Opcjonalnie: tworzona z modelu</translation>
+    </message>
+    <message>
+        <source>A drawn kill icon used instead of the model&apos;s: black or clear is empty; it is made grey and fitted in the box as it is drawn, made smaller only when it is larger</source>
+        <translation>Narysowana ikona zabójstwa użyta zamiast tej z modelu: czarne lub przezroczyste jest puste; zostaje zamieniona na szarość i wpasowana w pole tak, jak jest narysowana, zmniejszana tylko gdy jest większa</translation>
+    </message>
+    <message>
+        <source>Kill icon picture:</source>
+        <translation>Obraz ikony zabójstwa:</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -494,24 +597,196 @@ Pomyślnie: %1 z %2</translation>
         <translation>Wyjście</translation>
     </message>
     <message>
+        <source>Weapon list cells and kill icon</source>
+        <translation>Komórki listy broni i ikona zabójstwa</translation>
+    </message>
+    <message>
+        <source>Only kill icons</source>
+        <translation>Tylko ikony zabójstw</translation>
+    </message>
+    <message>
+        <source>Only kill icons: no weapon .txt files, only the sprite and hud.txt&apos;s d_ lines; a sheet of its own starts one icon tall and grows as they are added</source>
+        <translation>Tylko ikony zabójstw: bez plików .txt broni, tylko sprite i linie d_ w hud.txt; osobny arkusz zaczyna się od wysokości jednej ikony i rośnie w miarę dodawania</translation>
+    </message>
+    <message>
+        <source>Make:</source>
+        <translation>Utwórz:</translation>
+    </message>
+    <message>
         <source>A sheet of its own</source>
         <translation>Własny arkusz</translation>
     </message>
     <message>
-        <source>An existing 640hud sheet to put the weapon in, in two of its cells; empty for a sheet of its own</source>
-        <translation>Istniejący arkusz 640hud, w którego dwóch komórkach umieścić broń; puste dla własnego arkusza</translation>
+        <source>An existing 640hud sheet to put the weapon in; the .txt files beside it tell which parts are taken. Empty for a sheet of its own</source>
+        <translation>Istniejący arkusz 640hud, do którego trafi broń; pliki .txt obok niego mówią, które części są zajęte. Puste dla własnego arkusza</translation>
+    </message>
+    <message>
+        <source>Where the weapon list cells go: room nothing uses, or the cells of a weapon of the sheet, which then loses its icon</source>
+        <translation>Gdzie trafiają komórki listy broni: miejsce, którego nic nie używa, lub komórki broni z arkusza, która wtedy traci ikonę</translation>
+    </message>
+    <message>
+        <source>Place:</source>
+        <translation>Miejsce:</translation>
+    </message>
+    <message>
+        <source>512 x 512, not tried in the game</source>
+        <translation>512 x 512, nie testowano w grze</translation>
+    </message>
+    <message>
+        <source>When the sheet is full it is made larger, down then across, up to this; the parts already in it keep their places</source>
+        <translation>Gdy arkusz jest pełny, jest powiększany w dół, potem w bok, aż do tego rozmiaru; części już w nim zostają na miejscach</translation>
+    </message>
+    <message>
+        <source>Largest sheet:</source>
+        <translation>Największy arkusz:</translation>
+    </message>
+    <message>
+        <source>Kill icon</source>
+        <translation>Ikona zabójstwa</translation>
+    </message>
+    <message>
+        <source>The weapon&apos;s icon in the kill list, as the game&apos;s d_ icons, put in the same sheet</source>
+        <translation>Ikona broni na liście zabójstw, jak ikony d_ gry, umieszczona w tym samym arkuszu</translation>
+    </message>
+    <message>
+        <source>The name the game sends when the weapon kills; hud.txt gets d_ and this name. For a plugin&apos;s weapon, the name it gives the kill</source>
+        <translation>Nazwa, którą gra wysyła, gdy broń zabija; hud.txt dostaje d_ i tę nazwę. Dla broni z pluginu: nazwa, którą plugin nadaje zabójstwu</translation>
+    </message>
+    <message>
+        <source>The game&apos;s are 48 x 16 for long weapons and 32 x 16 for pistols; on opening, the size of the game&apos;s icon of the name, else picked by the weapon&apos;s length. A picture fills a box 16 tall and as wide as its shape asks.</source>
+        <translation>W grze mają 48 x 16 dla długiej broni i 32 x 16 dla pistoletów; przy otwarciu rozmiar ikony gry o tej nazwie, a jeśli jej nie ma, według długości broni. Obraz wypełnia pole o wysokości 16 i szerokości, jakiej wymaga jego kształt.</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Opcjonalnie</translation>
+    </message>
+    <message>
+        <source>The game&apos;s sprites/hud.txt: it is read, not changed; a copy with the kill icons&apos; lines is written beside the sprite. Without it only hud_additions.txt holds them</source>
+        <translation>sprites/hud.txt gry: jest czytany, nie zmieniany; obok sprite&apos;a zapisywana jest kopia z liniami ikon zabójstw. Bez niego są tylko w hud_additions.txt</translation>
+    </message>
+    <message>
+        <source>Game&apos;s hud.txt:</source>
+        <translation>hud.txt gry:</translation>
+    </message>
+    <message>
+        <source>Every weapon of a folder onto the sheet, from its w_ model, else its p_ or v_; each gets its .txt and kill icon named after it; with Only kill icons, its pictures too, d_ak47.png as d_ak47. Arrange them, then Save sprite</source>
+        <translation>Każda broń z folderu trafia na arkusz, z modelu w_, a jeśli go nie ma, z p_ lub v_; każda dostaje .txt i ikonę zabójstwa o swojej nazwie; przy Tylko ikony zabójstw także obrazy z folderu, d_ak47.png jako d_ak47. Rozmieść je, potem Zapisz sprite</translation>
+    </message>
+    <message>
+        <source>Kill icon:</source>
+        <translation>Ikona zabójstwa:</translation>
+    </message>
+    <message>
+        <source>Add to sheet</source>
+        <translation>Dodaj do arkusza</translation>
+    </message>
+    <message>
+        <source>Keep the open weapon on the sheet; the next model opened is put on beside it</source>
+        <translation>Zostaw otwartą broń na arkuszu; następny otwarty model trafi obok</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>Upakuj</translation>
+    </message>
+    <message>
+        <source>Put the parts that are not locked as tightly as they go, in the smallest sheet that holds them. Parts of the sheet that move get their .txt lines rewritten in copies when saved</source>
+        <translation>Układa niezablokowane części jak najciaśniej, w najmniejszym arkuszu, który je pomieści. Przesunięte części arkusza mają linie .txt przepisane w kopiach przy zapisie</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Cofnij</translation>
+    </message>
+    <message>
+        <source>Ctrl+Z on the sheet</source>
+        <translation>Ctrl+Z na arkuszu</translation>
+    </message>
+    <message>
+        <source>In free room</source>
+        <translation>W wolnym miejscu</translation>
+    </message>
+    <message>
+        <source>Over the cells of %1</source>
+        <translation>Na komórkach %1</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the weapon list cells, even at %1 x %1. Choose a larger sheet, Pack it, clear a part, or leave Into sheet empty for a sheet of its own.</source>
+        <translation>W arkuszu nie ma miejsca na komórki listy broni, nawet przy %1 x %1. Wybierz większy arkusz, upakuj go, wyczyść część lub zostaw Do arkusza puste dla własnego arkusza.</translation>
+    </message>
+    <message>
+        <source>New: %1, its list cells</source>
+        <translation>Nowe: %1, komórki listy</translation>
+    </message>
+    <message>
+        <source>Give the kill icon&apos;s name: the one the game sends when the weapon kills.</source>
+        <translation>Podaj nazwę ikony zabójstwa: tę, którą gra wysyła, gdy broń zabija.</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the kill icon, even at %1 x %1. Choose a larger sheet, Pack it, or clear a part.</source>
+        <translation>W arkuszu nie ma miejsca na ikonę zabójstwa, nawet przy %1 x %1. Wybierz większy arkusz, upakuj go lub wyczyść część.</translation>
+    </message>
+    <message>
+        <source>New: the kill icon d_%1</source>
+        <translation>Nowa: ikona zabójstwa d_%1</translation>
+    </message>
+    <message>
+        <source>Editing %1: its parts on the sheet change with the settings.</source>
+        <translation>Edycja %1: jej części na arkuszu zmieniają się wraz z ustawieniami.</translation>
+    </message>
+    <message>
+        <source>The parts do not fit even at %1 x %1; nothing was moved.</source>
+        <translation>Części nie mieszczą się nawet w %1 x %1; nic nie przesunięto.</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2. %3 parts of the sheet moved: saving writes copies of their .txt files with the new places.</source>
+        <translation>Upakowano w %1 x %2. Przesunięto części arkusza: %3. Zapis tworzy kopie ich plików .txt z nowymi miejscami.</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2.</source>
+        <translation>Upakowano w %1 x %2.</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Zapisano: %1</translation>
+    </message>
+    <message>
+        <source>, the kill icons&apos; lines in hud_additions.txt</source>
+        <translation>, linie ikon zabójstw w hud_additions.txt</translation>
+    </message>
+    <message>
+        <source> and in a copy of hud.txt</source>
+        <translation> oraz w kopii hud.txt</translation>
+    </message>
+    <message>
+        <source>, and %1 with the moved parts&apos; places</source>
+        <translation>, oraz %1 z nowymi miejscami przesuniętych części</translation>
+    </message>
+    <message>
+        <source>. The sheet is %1 x %2</source>
+        <translation>. Arkusz ma %1 x %2</translation>
+    </message>
+    <message>
+        <source>. Not written: %1</source>
+        <translation>. Nie zapisano: %1</translation>
+    </message>
+    <message>
+        <source>. Copy them into sprites/ of the game.</source>
+        <translation>. Skopiuj je do folderu sprites/ gry.</translation>
+    </message>
+    <message>
+        <source>%1 kill icons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>Ikony zabójstw dodane do arkusza: %1. Rozmieść je, potem Zapisz sprite.</translation>
+    </message>
+    <message>
+        <source>%1 weapons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>Bronie na arkuszu: %1. Ułóż je, potem Zapisz sprite.</translation>
+    </message>
+    <message>
+        <source>Not put on: %1</source>
+        <translation>Nie dodano: %1</translation>
     </message>
     <message>
         <source>Into sheet:</source>
         <translation>Do arkusza:</translation>
-    </message>
-    <message>
-        <source>The sheet&apos;s cells the weapon takes: as it looks, and as it looks selected under it</source>
-        <translation>Komórki arkusza zajmowane przez broń: zwykły wygląd i pod nim wygląd po zaznaczeniu</translation>
-    </message>
-    <message>
-        <source>Cells:</source>
-        <translation>Komórki:</translation>
     </message>
     <message>
         <source>The sprite&apos;s name, in sprites/ of the game</source>
@@ -538,6 +813,10 @@ Pomyślnie: %1 z %2</translation>
         <translation>Otwórz folder</translation>
     </message>
     <message>
+        <source>Add a folder of models...</source>
+        <translation>Dodaj folder modeli...</translation>
+    </message>
+    <message>
         <source>Save sprite</source>
         <translation>Zapisz sprite</translation>
     </message>
@@ -558,8 +837,8 @@ Pomyślnie: %1 z %2</translation>
         <translation>Zaznaczona:</translation>
     </message>
     <message>
-        <source>The sheet as it will be written</source>
-        <translation>Arkusz w postaci, w jakiej zostanie zapisany</translation>
+        <source>Drag parts; drop one onto another to trade places; arrow keys move the one picked, Shift by 8; right-click for more; double-click a new weapon to edit it.</source>
+        <translation>Przeciągaj części; upuść jedną na drugą, aby zamienić je miejscami; strzałki przesuwają wybraną, z Shift o 8; prawy przycisk po więcej; dwuklik na nowej broni, aby ją edytować.</translation>
     </message>
     <message>
         <source>Select the model</source>
@@ -568,6 +847,14 @@ Pomyślnie: %1 z %2</translation>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
         <translation>Modele Studio (*.mdl);;Wszystkie pliki (*.*)</translation>
+    </message>
+    <message>
+        <source>Select the kill icon picture</source>
+        <translation>Wybierz obraz ikony zabójstwa</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.bmp *.tga *.jpg *.jpeg);;All files (*.*)</source>
+        <translation>Obrazy (*.png *.bmp *.tga *.jpg *.jpeg);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
         <source>Select the output folder</source>
@@ -582,24 +869,52 @@ Pomyślnie: %1 z %2</translation>
         <translation>Sprite&apos;y (*.spr);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
+        <source>Select the game&apos;s hud.txt</source>
+        <translation>Wybierz hud.txt gry</translation>
+    </message>
+    <message>
+        <source>hud.txt (hud.txt);;Text files (*.txt)</source>
+        <translation>hud.txt (hud.txt);;Pliki tekstowe (*.txt)</translation>
+    </message>
+    <message>
+        <source>%1 is on the sheet; open the next model.</source>
+        <translation>%1 jest na arkuszu; otwórz następny model.</translation>
+    </message>
+    <message>
+        <source>Select a folder of weapon models</source>
+        <translation>Wybierz folder modeli broni</translation>
+    </message>
+    <message>
         <source>Could not open %1</source>
         <translation>Nie można otworzyć %1</translation>
+    </message>
+    <message>
+        <source>Nothing is drawn in %1: black or clear is empty.</source>
+        <translation>W %1 nic nie jest narysowane: czarne lub przezroczyste jest puste.</translation>
     </message>
     <message>
         <source>Nothing of the model is in sight; turn it.</source>
         <translation>Nic z modelu nie widać; obróć go.</translation>
     </message>
     <message>
-        <source>%1 has no room for two cells of the weapon list</source>
-        <translation>%1 nie ma miejsca na dwie komórki listy broni</translation>
+        <source>%1 x %2, %3 parts, %4 new weapons, %5 new kill icons, %6% used</source>
+        <translation>%1 x %2, części: %3, nowe bronie: %4, nowe ikony zabójstw: %5, zajęte %6%</translation>
     </message>
     <message>
-        <source>%1 and %2, free</source>
-        <translation>%1 i %2, wolne</translation>
+        <source>Takes the place of d_%1 in this sheet.</source>
+        <translation>Zajmuje miejsce d_%1 w tym arkuszu.</translation>
     </message>
     <message>
-        <source>%1 and %2, over what is there</source>
-        <translation>%1 i %2, na tym, co tam jest</translation>
+        <source>Replaces the game&apos;s d_%1, now in %2 at %3, %4, %5 x %6: its hud.txt line will name this sheet.</source>
+        <translation>Zastępuje d_%1 z gry, teraz w %2 w %3, %4, %5 x %6: jej linia w hud.txt wskaże ten arkusz.</translation>
+    </message>
+    <message>
+        <source>d_%1 is new to hud.txt.</source>
+        <translation>d_%1 jest nowy w hud.txt.</translation>
+    </message>
+    <message>
+        <source>Give the game&apos;s hud.txt to see whether d_%1 is the game&apos;s.</source>
+        <translation>Podaj hud.txt gry, aby sprawdzić, czy d_%1 należy do gry.</translation>
     </message>
     <message>
         <source>Open a model first.</source>
@@ -608,14 +923,6 @@ Pomyślnie: %1 z %2</translation>
     <message>
         <source>Could not write %1</source>
         <translation>Nie można zapisać %1</translation>
-    </message>
-    <message>
-        <source>Written: %1 and %2.txt. Copy both into sprites/ of the game.</source>
-        <translation>Zapisano: %1 i %2.txt. Skopiuj oba do sprites/ gry.</translation>
-    </message>
-    <message>
-        <source>Written: %1, the weapon in its cells %2 and %3, and %4.txt. Copy both into sprites/ of the game.</source>
-        <translation>Zapisano: %1, z bronią w komórkach %2 i %3, oraz %4.txt. Skopiuj oba do sprites/ gry.</translation>
     </message>
 </context>
 <context>
@@ -864,10 +1171,6 @@ Folder wyjściowy: %2</translation>
         <translation>Narzędzia</translation>
     </message>
     <message>
-        <source>Convert WAV for Goldsrc...</source>
-        <translation>Konwertuj WAV dla GoldSrc...</translation>
-    </message>
-    <message>
         <source>League of Legends Models...</source>
         <translation>Modele League of Legends...</translation>
     </message>
@@ -946,18 +1249,6 @@ listę</translation>
         <translation>Zatrzymaj po bieżącym pliku</translation>
     </message>
     <message>
-        <source>Write
-QC</source>
-        <translation>Zapisz
-QC</translation>
-    </message>
-    <message>
-        <source>Compile
-model</source>
-        <translation>Kompiluj
-model</translation>
-    </message>
-    <message>
         <source>Run studiomdl on the QC to produce the .mdl. Set the location of studiomdl in Settings.</source>
         <translation>Uruchom studiomdl na QC, aby utworzyć .mdl. Ustaw lokalizację studiomdl w Ustawieniach.</translation>
     </message>
@@ -988,10 +1279,6 @@ archive</source>
 archiwum</translation>
     </message>
     <message>
-        <source>Open REZ, PAK, XFS, VPK or GMA archives</source>
-        <translation>Otwórz archiwa REZ, PAK, XFS, VPK lub GMA</translation>
-    </message>
-    <message>
         <source>Close
 archive</source>
         <translation>Zamknij
@@ -1003,33 +1290,15 @@ archiwum</translation>
     </message>
     <message>
         <source>Extract
-selected</source>
-        <translation>Wypakuj
-zaznaczone</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder</source>
-        <translation>Wypakuj zaznaczone pliki do folderu wyjściowego</translation>
-    </message>
-    <message>
-        <source>Extract
 all</source>
         <translation>Wypakuj
 wszystko</translation>
-    </message>
-    <message>
-        <source>Extract every file of the archive to the output folder</source>
-        <translation>Wypakuj wszystkie pliki archiwum do folderu wyjściowego</translation>
     </message>
     <message>
         <source>Send to
 Convert</source>
         <translation>Wyślij do
 Konwertuj</translation>
-    </message>
-    <message>
-        <source>Extract the selected files and add them to the Convert list</source>
-        <translation>Wypakuj zaznaczone pliki i dodaj je do listy Konwertuj</translation>
     </message>
     <message>
         <source>Open
@@ -1128,12 +1397,6 @@ from images</source>
 z obrazów</translation>
     </message>
     <message>
-        <source>Fix
-V3 to V2</source>
-        <translation>Napraw
-V3 na V2</translation>
-    </message>
-    <message>
         <source>New
 WAD</source>
         <translation>Nowy
@@ -1208,24 +1471,8 @@ do WAD</translation>
         <translation>Dodaj zaznaczone tekstury do WAD otwartego w karcie WAD</translation>
     </message>
     <message>
-        <source>Convert
-WAV</source>
-        <translation>Konwertuj
-WAV</translation>
-    </message>
-    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>Retargetuj ruchy na szkielet modelu GoldSrc...</translation>
-    </message>
-    <message>
-        <source>Look through GoldSrc models: sequences, parts, textures, skeleton...</source>
-        <translation>Przeglądaj modele GoldSrc: sekwencje, części, tekstury, szkielet...</translation>
-    </message>
-    <message>
-        <source>Model
-viewer</source>
-        <translation>Przeglądarka
-modeli</translation>
     </message>
     <message>
         <source>Animation Retargeting</source>
@@ -1322,10 +1569,6 @@ MSE</translation>
         <translation>WAD</translation>
     </message>
     <message>
-        <source>P Model</source>
-        <translation>Model P</translation>
-    </message>
-    <message>
         <source>Placement</source>
         <translation>Położenie</translation>
     </message>
@@ -1412,10 +1655,6 @@ MSE</translation>
     <message>
         <source>Cancelled</source>
         <translation>Anulowano</translation>
-    </message>
-    <message>
-        <source>Extracting...</source>
-        <translation>Wypakowywanie...</translation>
     </message>
     <message>
         <source>Done</source>
@@ -1526,6 +1765,10 @@ MSE</translation>
 animation</source>
         <translation>Retarget
 animacji</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Inne</translation>
     </message>
     <message>
         <source>Counter-Strike</source>
@@ -1668,14 +1911,6 @@ animacji</translation>
         <translation>Błąd</translation>
     </message>
     <message>
-        <source>Extract multiple file to separate folders</source>
-        <translation>Wypakuj wiele plików do osobnych folderów</translation>
-    </message>
-    <message>
-        <source>When extracting REZ/PAK/XFS files, create a separate folder for each file</source>
-        <translation>Podczas wypakowywania plików REZ/PAK/XFS utwórz osobny folder dla każdego pliku</translation>
-    </message>
-    <message>
         <source>Convert textures to BMP (8-bit)</source>
         <translation>Konwertuj tekstury do BMP (8-bit)</translation>
     </message>
@@ -1722,14 +1957,6 @@ Przeciągnij i upuść pliki animacji tutaj lub użyj przycisku przeglądania.</
         <translation>Pliki animacji (%1);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
-        <source>Drop files or folders here
-
-The operation is picked from the file type.</source>
-        <translation>Upuść tu pliki lub foldery
-
-Operacja jest wybierana według typu pliku.</translation>
-    </message>
-    <message>
         <source>This model could not be previewed.</source>
         <translation>Nie udało się wyświetlić podglądu tego modelu.</translation>
     </message>
@@ -1752,22 +1979,6 @@ Operacja jest wybierana według typu pliku.</translation>
     <message>
         <source>DTX to BMP</source>
         <translation>DTX do BMP</translation>
-    </message>
-    <message>
-        <source>Extract REZ</source>
-        <translation>Wypakuj REZ</translation>
-    </message>
-    <message>
-        <source>Extract PAK (CSO)</source>
-        <translation>Wypakuj PAK (CSO)</translation>
-    </message>
-    <message>
-        <source>Extract XFS</source>
-        <translation>Wypakuj XFS</translation>
-    </message>
-    <message>
-        <source>Extract VPK / GMA</source>
-        <translation>Wypakuj VPK / GMA</translation>
     </message>
     <message>
         <source>Extract Unity assets</source>
@@ -1816,26 +2027,6 @@ Operacja jest wybierana według typu pliku.</translation>
     <message>
         <source>%1 x %2</source>
         <translation>%1 x %2</translation>
-    </message>
-    <message>
-        <source>REZ archive. Convert extracts it to the output folder.</source>
-        <translation>Archiwum REZ. Konwersja wypakuje je do folderu wyjściowego.</translation>
-    </message>
-    <message>
-        <source>Browse in Archives</source>
-        <translation>Przeglądaj w Archiwach</translation>
-    </message>
-    <message>
-        <source>Counter-Strike Online PAK archive. Convert extracts it to the output folder.</source>
-        <translation>Archiwum PAK z Counter-Strike Online. Konwersja wypakuje je do folderu wyjściowego.</translation>
-    </message>
-    <message>
-        <source>XFS archive. Convert extracts it to the output folder.</source>
-        <translation>Archiwum XFS. Konwersja wypakuje je do folderu wyjściowego.</translation>
-    </message>
-    <message>
-        <source>Source engine archive. Convert extracts it to the output folder.</source>
-        <translation>Archiwum silnika Source. Konwersja wypakuje je do folderu wyjściowego.</translation>
     </message>
     <message>
         <source>GoldSrc view model. Convert makes the p_ and w_ models from it.</source>
@@ -1926,42 +2117,6 @@ Operacja jest wybierana według typu pliku.</translation>
 %2</translation>
     </message>
     <message>
-        <source>REZ %1/%2: %p%</source>
-        <translation>REZ %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Invalid file type</source>
-        <translation>Nieprawidłowy typ pliku</translation>
-    </message>
-    <message>
-        <source>Extraction failed</source>
-        <translation>Wypakowywanie nie powiodło się</translation>
-    </message>
-    <message>
-        <source>PAK %1/%2: %p%</source>
-        <translation>PAK %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Pak extraction failed or was incomplete</source>
-        <translation>Wypakowywanie PAK nie powiodło się lub było niekompletne</translation>
-    </message>
-    <message>
-        <source>XFS %1/%2: %p%</source>
-        <translation>XFS %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Extracting XFS %1/%2: %3</source>
-        <translation>Wypakowywanie XFS %1/%2: %3</translation>
-    </message>
-    <message>
-        <source>%1 %2/%3: %p%</source>
-        <translation>%1 %2/%3: %p%</translation>
-    </message>
-    <message>
-        <source>%1 extraction failed or was incomplete</source>
-        <translation>Wypakowywanie %1 nie powiodło się lub było niekompletne</translation>
-    </message>
-    <message>
         <source>%p%</source>
         <translation>%p%</translation>
     </message>
@@ -2030,20 +2185,6 @@ sprite CSO</translation>
 to WAV</source>
         <translation>Dźwięk
 na WAV</translation>
-    </message>
-    <message>
-        <source>Open
-model</source>
-        <translation>Otwórz
-model</translation>
-    </message>
-    <message>
-        <source>Open GoldSrc models in the viewer: sequences, parts, textures, skeleton...</source>
-        <translation>Otwórz modele GoldSrc w przeglądarce: sekwencje, części, tekstury, szkielet...</translation>
-    </message>
-    <message>
-        <source>Open Models</source>
-        <translation>Otwórz modele</translation>
     </message>
     <message>
         <source>P Model on Player</source>
@@ -2209,6 +2350,10 @@ model</translation>
         <translation>Kontrolery kości</translation>
     </message>
     <message>
+        <source>Rig</source>
+        <translation>Rig</translation>
+    </message>
+    <message>
         <source>FPS:</source>
         <translation>FPS:</translation>
     </message>
@@ -2259,6 +2404,10 @@ model</translation>
     <message>
         <source>Load...</source>
         <translation>Wczytaj...</translation>
+    </message>
+    <message>
+        <source>A reference Rigged SMD for v_ models</source>
+        <translation>Referencyjny SMD z rigiem dla modeli v_</translation>
     </message>
     <message>
         <source>Close All</source>
@@ -2949,10 +3098,6 @@ model</translation>
         <translation>Zmniejsz liczbę wielokątów</translation>
     </message>
     <message>
-        <source>%1 → %2 triangles</source>
-        <translation>%1 → %2 trójkątów</translation>
-    </message>
-    <message>
         <source>Eye Position</source>
         <translation>Pozycja oczu</translation>
     </message>
@@ -3081,6 +3226,78 @@ model</translation>
         <translation>Maksimum</translation>
     </message>
     <message>
+        <source>Colour</source>
+        <translation>Kolor</translation>
+    </message>
+    <message>
+        <source>Selected Bone</source>
+        <translation>Wybrana kość</translation>
+    </message>
+    <message>
+        <source>All Bones</source>
+        <translation>Wszystkie kości</translation>
+    </message>
+    <message>
+        <source>Stray Vertices</source>
+        <translation>Zabłąkane wierzchołki</translation>
+    </message>
+    <message>
+        <source>Stretch in Sequence</source>
+        <translation>Rozciąganie w sekwencji</translation>
+    </message>
+    <message>
+        <source>Pick on Model</source>
+        <translation>Wybierz na modelu</translation>
+    </message>
+    <message>
+        <source>Click the model to choose the bone of the vertex nearest the click; dragging still turns the view</source>
+        <translation>Kliknij model, aby wybrać kość wierzchołka najbliższego kliknięciu; przeciąganie nadal obraca widok</translation>
+    </message>
+    <message>
+        <source>Show Skeleton</source>
+        <translation>Pokaż szkielet</translation>
+    </message>
+    <message>
+        <source>The chosen bone red, the bones under it green, the rest blue</source>
+        <translation>Wybrana kość na czerwono, kości pod nią na zielono, reszta na niebiesko</translation>
+    </message>
+    <message>
+        <source>%1 - %2 vertices</source>
+        <translation>%1 - wierzchołki: %2</translation>
+    </message>
+    <message>
+        <source>Choose a colouring to see which bone moves each vertex.</source>
+        <translation>Wybierz kolorowanie, aby zobaczyć, która kość porusza każdy wierzchołek.</translation>
+    </message>
+    <message>
+        <source>%1 moves %2 vertices, shown red.</source>
+        <translation>%1 porusza wierzchołki (%2), pokazane na czerwono.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 bones move vertices, each in a colour of its own.</source>
+        <translation>%1 z %2 kości porusza wierzchołki, każda we własnym kolorze.</translation>
+    </message>
+    <message>
+        <source>No stray vertices: every bone&apos;s vertices are one piece in each submodel.</source>
+        <translation>Brak zabłąkanych wierzchołków: wierzchołki każdej kości tworzą jeden kawałek w każdym podmodelu.</translation>
+    </message>
+    <message>
+        <source>%1 stray vertices, shown yellow: cut off from the rest of their bone and lying on other bones. Most on: %2</source>
+        <translation>Zabłąkane wierzchołki: %1, pokazane na żółto: oderwane od reszty swojej kości i leżące na innych kościach. Najwięcej na: %2</translation>
+    </message>
+    <message>
+        <source>The model has no sequence to measure.</source>
+        <translation>Model nie ma sekwencji do zmierzenia.</translation>
+    </message>
+    <message>
+        <source>Nothing stretches much in %1.</source>
+        <translation>W %1 nic się mocno nie rozciąga.</translation>
+    </message>
+    <message>
+        <source>Most stretched in %1: an edge by %2% of its length, at %3. Blue changes by a sixth of an edge, red by a whole edge or more.</source>
+        <translation>Najbardziej rozciągnięte w %1: krawędź o %2% długości, w %3. Niebieski zmienia się o szóstą część krawędzi, czerwony o całą krawędź lub więcej.</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Wyczyść</translation>
     </message>
@@ -3099,6 +3316,10 @@ model</translation>
     <message>
         <source>Move</source>
         <translation>Przesuń</translation>
+    </message>
+    <message>
+        <source>%1 -&gt; %2 triangles</source>
+        <translation>%1 -&gt; trójkąty: %2</translation>
     </message>
     <message>
         <source>Values</source>
@@ -3231,6 +3452,10 @@ model</translation>
     <message>
         <source>Submodel %1</source>
         <translation>Podmodel %1</translation>
+    </message>
+    <message>
+        <source>%1 is a CSO model of version %2 and is saved as a GoldSrc model of version 10. Replace the file?</source>
+        <translation>%1 to model CSO w wersji %2 i zostanie zapisany jako model GoldSrc w wersji 10. Zastąpić plik?</translation>
     </message>
     <message>
         <source>None (-1)</source>
@@ -3431,10 +3656,6 @@ model</translation>
     <message>
         <source>SMD files (*.smd)</source>
         <translation>Pliki SMD (*.smd)</translation>
-    </message>
-    <message>
-        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
-        <translation>Referencyjny SMD staje się częścią ciała pokazanego modelu SMD lub QC, a SMD animacji sekwencją</translation>
     </message>
     <message>
         <source>Compile</source>
@@ -3766,6 +3987,13 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Split and Save</source>
+        <translation>Podziel i zapisz</translation>
+    </message>
+</context>
+<context>
     <name>QcPreview</name>
     <message>
         <source>A player model to wear a reference model&apos;s sequences; none for a model of its own</source>
@@ -3835,10 +4063,6 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Retargeting animacji</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
-        <translation>Odtwarza ruchy na szkielecie modelu referencyjnego: każdy ruch staje się plikiem SMD obok QC modelu i sekwencją w nim. Kości zachowują długości modelu, a chód jest skalowany według nóg. Źródłem może być .fbx, .glb, .smd, .mdl lub model odczytywany przez wtyczkę.</translation>
-    </message>
-    <message>
         <source>Source</source>
         <translation>Źródło</translation>
     </message>
@@ -3855,12 +4079,16 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Postać:</translation>
     </message>
     <message>
-        <source>Left empty, the character&apos;s own animations are used</source>
-        <translation>Gdy pusta, używane są animacje samej postaci</translation>
-    </message>
-    <message>
         <source>Add...</source>
         <translation>Dodaj...</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>Dodaj folder...</translation>
+    </message>
+    <message>
+        <source>Every motion file in a folder and its subfolders, such as a motion capture archive</source>
+        <translation>Każdy plik ruchu w folderze i jego podfolderach, np. archiwum motion capture</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3869,6 +4097,14 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     <message>
         <source>Motions:</source>
         <translation>Ruchy:</translation>
+    </message>
+    <message>
+        <source>Words of the file names to show, e.g. throw or 02_</source>
+        <translation>Słowa z nazw plików do pokazania, np. throw lub 02_</translation>
+    </message>
+    <message>
+        <source>Filter:</source>
+        <translation>Filtr:</translation>
     </message>
     <message>
         <source>Reference model</source>
@@ -3907,6 +4143,14 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Usuwa przemieszczenie ruchu; gra sama porusza graczem. Wyłącz dla śmierci z upadkiem w bok</translation>
     </message>
     <message>
+        <source>Split into several models past %1 sequences</source>
+        <translation>Podziel na kilka modeli powyżej %1 sekwencji</translation>
+    </message>
+    <message>
+        <source>The game can only play the first %1 sequences of a player. The motions past them go to copies of the model, named after it with _2, _3...</source>
+        <translation>Gra odtwarza tylko pierwsze %1 sekwencji gracza. Dalsze ruchy trafiają do kopii modelu, nazwanych od niego z _2, _3...</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>Skompiluj model</translation>
     </message>
@@ -3939,16 +4183,44 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Ruchy (%1);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
+        <source>Select a folder of motions</source>
+        <translation>Wybierz folder ruchów</translation>
+    </message>
+    <message>
+        <source>%1 motions added; the folder has more, add its subfolders one by one.</source>
+        <translation>Dodano ruchy: %1; folder ma ich więcej, dodawaj podfoldery po kolei.</translation>
+    </message>
+    <message>
+        <source>%1 motions added.</source>
+        <translation>Dodano ruchy: %1.</translation>
+    </message>
+    <message>
         <source>Give the character and the QC of the reference model.</source>
         <translation>Podaj postać i QC modelu referencyjnego.</translation>
+    </message>
+    <message>
+        <source>The QC would have %1 sequences and a model can have %2. Split it into several models, or filter the list to the motions you need.</source>
+        <translation>QC miałby %1 sekwencji, a model może mieć %2. Podziel go na kilka modeli lub przefiltruj listę do potrzebnych ruchów.</translation>
     </message>
     <message>
         <source>Retargeting the motions of %1 files...</source>
         <translation>Retargetowanie ruchów z %1 plików...</translation>
     </message>
     <message>
+        <source>%1 motions retargeted.</source>
+        <translation>Zretargetowano ruchy: %1.</translation>
+    </message>
+    <message>
         <source>Select the motions</source>
         <translation>Wybierz ruchy</translation>
+    </message>
+    <message>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .bvh, .fbx, .glb, .smd, .mdl or a model a plugin reads. A .bvh capture (CMU and other motion capture archives) carries its own skeleton, so motions that are all .bvh need no character.</source>
+        <translation>Odtwarza ruchy na szkielecie modelu referencyjnego: każdy ruch staje się plikiem SMD obok QC modelu i sekwencją w nim. Kości zachowują długości modelu, a krok jest dopasowany do nóg. Źródłami mogą być .bvh, .fbx, .glb, .smd, .mdl lub model czytany przez plugin. Nagranie .bvh (CMU i inne archiwa motion capture) ma własny szkielet, więc ruchy wyłącznie .bvh nie potrzebują postaci.</translation>
+    </message>
+    <message>
+        <source>Left empty, the character&apos;s own animations are used. Only the motions the filter shows are retargeted.</source>
+        <translation>Pozostawione puste: używane są własne animacje postaci. Retargetowane są tylko ruchy pokazane przez filtr.</translation>
     </message>
     <message>
         <source>Select the QC</source>
@@ -3975,12 +4247,20 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>QC nie ma pliku SMD body, z którego można wziąć szkielet.</translation>
     </message>
     <message>
+        <source>The QC will have %1 sequences; the game can only play the first %2 on a player.</source>
+        <translation>QC będzie mieć %1 sekwencji; gra odtworzy na graczu tylko pierwsze %2.</translation>
+    </message>
+    <message>
         <source>%1: %2 frames at %3 fps</source>
         <translation>%1: %2 klatek przy %3 fps</translation>
     </message>
     <message>
         <source>, kept at rest: %1</source>
         <translation>, w pozie spoczynkowej: %1</translation>
+    </message>
+    <message>
+        <source>Split: %1 models to build, each with the model&apos;s own sequences.</source>
+        <translation>Podział: modele do zbudowania: %1, każdy z własnymi sekwencjami modelu.</translation>
     </message>
     <message>
         <source>Compiling %1...</source>
@@ -3993,10 +4273,6 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     <message>
         <source>studiomdl failed: %1</source>
         <translation>studiomdl nie powiódł się: %1</translation>
-    </message>
-    <message>
-        <source>%1 sequences in the QC.</source>
-        <translation>Sekwencje w QC: %1.</translation>
     </message>
 </context>
 <context>
@@ -4012,14 +4288,6 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     <message>
         <source>Settings</source>
         <translation>Ustawienia</translation>
-    </message>
-    <message>
-        <source>Model Viewer (.mdl):</source>
-        <translation>Przeglądarka modeli (.mdl):</translation>
-    </message>
-    <message>
-        <source>Path your Half-Life Model Viewer...</source>
-        <translation>Ścieżka do Half-Life Model Viewer...</translation>
     </message>
     <message>
         <source>Model Compiler:</source>
@@ -4080,6 +4348,42 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     <message>
         <source>Select studiomdl Executable</source>
         <translation>Wybierz plik wykonywalny studiomdl</translation>
+    </message>
+    <message>
+        <source>No plugins installed. A plugin goes in its own folder: plugins/&amp;lt;name&amp;gt;/&amp;lt;name&amp;gt;.dll</source>
+        <translation>Brak zainstalowanych pluginów. Plugin trafia do własnego folderu: plugins/&amp;lt;nazwa&amp;gt;/&amp;lt;nazwa&amp;gt;.dll</translation>
+    </message>
+    <message>
+        <source>Loaded:</source>
+        <translation>Załadowane:</translation>
+    </message>
+    <message>
+        <source>Not loaded:</source>
+        <translation>Niezaładowane:</translation>
+    </message>
+    <message>
+        <source>Model Compiler (Half-Life)</source>
+        <translation>Kompilator modeli (Half-Life)</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation>Pluginy</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>Folder: %1</translation>
+    </message>
+    <message>
+        <source>Open Folder</source>
+        <translation>Otwórz folder</translation>
+    </message>
+    <message>
+        <source>Register MDL Thumbnailer</source>
+        <translation>Zarejestruj generator miniatur MDL</translation>
+    </message>
+    <message>
+        <source>Unregister MDL Thumbnailer</source>
+        <translation>Wyrejestruj generator miniatur MDL</translation>
     </message>
     <message>
         <source>Select Default Extract Directory</source>
@@ -4146,6 +4450,22 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Generator miniatur VTF został pomyślnie wyrejestrowany.</translation>
     </message>
     <message>
+        <source>MDL Thumbnailer Status: Active</source>
+        <translation>Status miniatur MDL: Aktywny</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer Status: Inactive</source>
+        <translation>Status miniatur MDL: Nieaktywny</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully registered.</source>
+        <translation>Generator miniatur MDL został zarejestrowany.</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully unregistered.</source>
+        <translation>Generator miniatur MDL został wyrejestrowany.</translation>
+    </message>
+    <message>
         <source>Context Menu Status: Active</source>
         <translation>Stan menu kontekstowego: aktywne</translation>
     </message>
@@ -4170,10 +4490,6 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
         <translation>Przeglądaj...</translation>
     </message>
     <message>
-        <source>Model Viewers (Half-Life)</source>
-        <translation>Przeglądarki modeli (Half-Life)</translation>
-    </message>
-    <message>
         <source>Shells</source>
         <translation>Powłoki</translation>
     </message>
@@ -4192,10 +4508,6 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     <message>
         <source>Unregister VTF Thumbnailer</source>
         <translation>Wyrejestruj generator miniatur VTF</translation>
-    </message>
-    <message>
-        <source>Select Model Viewer Executable</source>
-        <translation>Wybierz plik wykonywalny przeglądarki modeli</translation>
     </message>
 </context>
 <context>
@@ -4278,6 +4590,17 @@ rozmiar), więc efekt zwykle mieści się w jednym .mdl.</translation>
     <message>
         <source>Loading...</source>
         <translation>Ładowanie...</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>Zapisz</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>Nie udało się zapisać %1.</translation>
     </message>
 </context>
 <context>
@@ -5422,8 +5745,8 @@ Błąd: %1</translation>
         <translation>Nie udało się zdekodować tej tekstury.</translation>
     </message>
     <message>
-        <source>Open textures from the ribbon, or drop them here.</source>
-        <translation>Otwórz tekstury ze wstążki albo upuść je tutaj.</translation>
+        <source>Open a texture or drop it here (%1)</source>
+        <translation>Otwórz teksturę lub upuść ją tutaj (%1)</translation>
     </message>
     <message>
         <source>No texture selected.</source>
@@ -6117,17 +6440,6 @@ Tekstury: %1</translation>
     <message>
         <source>Save error</source>
         <translation>Błąd zapisu</translation>
-    </message>
-</context>
-<context>
-    <name>SourceLineDialog</name>
-    <message>
-        <source>Save</source>
-        <translation>Zapisz</translation>
-    </message>
-    <message>
-        <source>%1 could not be saved.</source>
-        <translation>Nie udało się zapisać %1.</translation>
     </message>
 </context>
 </TS>

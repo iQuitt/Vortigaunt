@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="sc_CN">
+<TS version="2.1" language="zh_CN">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -158,20 +158,20 @@
         <translation>大小</translation>
     </message>
     <message>
+        <source>Extract each archive to its own folder</source>
+        <translation>将每个压缩包提取到各自的文件夹</translation>
+    </message>
+    <message>
+        <source>When unchecked, extract files directly into the output folder.</source>
+        <translation>取消勾选时，文件直接提取到输出文件夹。</translation>
+    </message>
+    <message>
         <source>Open in viewer</source>
         <translation>在查看器中打开</translation>
     </message>
     <message>
-        <source>Extract selected</source>
-        <translation>提取所选</translation>
-    </message>
-    <message>
         <source>Send to Convert list</source>
         <translation>发送到转换列表</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder and add them to the Convert list</source>
-        <translation>将所选文件提取到输出文件夹并添加到转换列表</translation>
     </message>
     <message>
         <source>Send to WAD</source>
@@ -194,10 +194,6 @@
         <translation>压缩包 (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;所有文件 (*.*)</translation>
     </message>
     <message>
-        <source>Open an archive from the ribbon, or drop one here.</source>
-        <translation>从功能区打开压缩包，或将压缩包拖放到此处。</translation>
-    </message>
-    <message>
         <source>%1 of %2 files</source>
         <translation>%1 / %2 个文件</translation>
     </message>
@@ -214,6 +210,10 @@
         <translation>在查看器中打开精灵图以查看其帧。</translation>
     </message>
     <message>
+        <source>Open the model in the viewer to see it.</source>
+        <translation>在查看器中打开模型以查看。</translation>
+    </message>
+    <message>
         <source>No preview for this type.</source>
         <translation>此类型没有预览。</translation>
     </message>
@@ -226,12 +226,32 @@
         <translation>无法解码此纹理。</translation>
     </message>
     <message>
+        <source>Extract %1 files</source>
+        <translation>提取 %1 个文件</translation>
+    </message>
+    <message>
+        <source>Extract</source>
+        <translation>提取</translation>
+    </message>
+    <message>
+        <source>Extract the whole archive</source>
+        <translation>提取整个压缩包</translation>
+    </message>
+    <message>
         <source>Extracted %1 file(s) to %2</source>
         <translation>已将 %1 个文件提取到 %2</translation>
     </message>
     <message>
         <source>... and %1 more.</source>
         <translation>……以及另外 %1 个。</translation>
+    </message>
+    <message>
+        <source>Extract the selected files the Convert list takes and add them to it</source>
+        <translation>提取转换列表可接受的所选文件并加入该列表</translation>
+    </message>
+    <message>
+        <source>Open an archive or drop one here.</source>
+        <translation>打开压缩包，或将其拖放到这里。</translation>
     </message>
     <message>
         <source>Extracted %1 archive(s) to %2</source>
@@ -372,6 +392,77 @@ Successful: %1 of %2</source>
     </message>
 </context>
 <context>
+    <name>HudSheetBoard</name>
+    <message>
+        <source>Drawn, but no .txt here names it: it stays where it is unless you unlock it</source>
+        <translation>已绘制，但这里没有 .txt 引用它：除非解锁，否则它保持原位</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>已锁定</translation>
+    </message>
+    <message>
+        <source>This part is locked; right-click it to unlock it.</source>
+        <translation>此部分已锁定；右键单击以解锁。</translation>
+    </message>
+    <message>
+        <source>Mouse: %1, %2</source>
+        <translation>鼠标：%1, %2</translation>
+    </message>
+    <message>
+        <source>   Dragged to: %1, %2</source>
+        <translation>   拖动到：%1, %2</translation>
+    </message>
+    <message>
+        <source>   Trades places with the part at %1, %2</source>
+        <translation>   与位于 %1, %2 的部分交换位置</translation>
+    </message>
+    <message>
+        <source>drawn, unnamed</source>
+        <translation>已绘制，未命名</translation>
+    </message>
+    <message>
+        <source>   %1 at %2, %3, %4 x %5</source>
+        <translation>   %1 位于 %2, %3，%4 x %5</translation>
+    </message>
+    <message>
+        <source>Traded places: %1, %2 and %3, %4.</source>
+        <translation>已交换位置：%1, %2 和 %3, %4。</translation>
+    </message>
+    <message>
+        <source>It would cover another part, so it went back. Drop it onto a part to trade places with it.</source>
+        <translation>它会覆盖另一部分，因此已退回原位。将其拖放到某个部分上即可交换位置。</translation>
+    </message>
+    <message>
+        <source>There is no room there.</source>
+        <translation>那里没有空间。</translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation>解锁</translation>
+    </message>
+    <message>
+        <source>Lock in place</source>
+        <translation>锁定位置</translation>
+    </message>
+    <message>
+        <source>Edit this weapon</source>
+        <translation>编辑此武器</translation>
+    </message>
+    <message>
+        <source>Remove this weapon</source>
+        <translation>移除此武器</translation>
+    </message>
+    <message>
+        <source>Clear its place (its .txt lines then show nothing)</source>
+        <translation>清空其位置（其 .txt 行之后将不显示任何内容）</translation>
+    </message>
+    <message>
+        <source>Free (%1, %2)</source>
+        <translation>空闲 (%1, %2)</translation>
+    </message>
+</context>
+<context>
     <name>HudSpriteDialog</name>
     <message>
         <source>Side</source>
@@ -412,6 +503,18 @@ Successful: %1 of %2</source>
     <message>
         <source>Leaves a v_ model&apos;s hands out of the icon</source>
         <translation>在图标中不显示 v_ 模型的手部</translation>
+    </message>
+    <message>
+        <source>Optional: made from the model</source>
+        <translation>可选：由模型生成</translation>
+    </message>
+    <message>
+        <source>A drawn kill icon used instead of the model&apos;s: black or clear is empty; it is made grey and fitted in the box as it is drawn, made smaller only when it is larger</source>
+        <translation>使用手绘的击杀图标代替模型生成的：黑色或透明部分为空；会转为灰度并按原样放入方框，仅在过大时缩小</translation>
+    </message>
+    <message>
+        <source>Kill icon picture:</source>
+        <translation>击杀图标图片：</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -494,24 +597,196 @@ Successful: %1 of %2</source>
         <translation>输出</translation>
     </message>
     <message>
+        <source>Weapon list cells and kill icon</source>
+        <translation>武器列表格子和击杀图标</translation>
+    </message>
+    <message>
+        <source>Only kill icons</source>
+        <translation>仅击杀图标</translation>
+    </message>
+    <message>
+        <source>Only kill icons: no weapon .txt files, only the sprite and hud.txt&apos;s d_ lines; a sheet of its own starts one icon tall and grows as they are added</source>
+        <translation>仅击杀图标：不写武器 .txt 文件，只写精灵和 hud.txt 的 d_ 行；独立图集从一个图标高开始，随添加增大</translation>
+    </message>
+    <message>
+        <source>Make:</source>
+        <translation>生成：</translation>
+    </message>
+    <message>
         <source>A sheet of its own</source>
         <translation>单独的图集</translation>
     </message>
     <message>
-        <source>An existing 640hud sheet to put the weapon in, in two of its cells; empty for a sheet of its own</source>
-        <translation>将武器放入现有 640hud 图集的两个单元格中；留空则使用单独的图集</translation>
+        <source>An existing 640hud sheet to put the weapon in; the .txt files beside it tell which parts are taken. Empty for a sheet of its own</source>
+        <translation>放入武器的现有 640hud 图集；旁边的 .txt 文件说明哪些部分已被占用。留空则使用单独的图集</translation>
+    </message>
+    <message>
+        <source>Where the weapon list cells go: room nothing uses, or the cells of a weapon of the sheet, which then loses its icon</source>
+        <translation>武器列表格子的位置：无人使用的空间，或图集中某把武器的格子（该武器将失去图标）</translation>
+    </message>
+    <message>
+        <source>Place:</source>
+        <translation>位置：</translation>
+    </message>
+    <message>
+        <source>512 x 512, not tried in the game</source>
+        <translation>512 x 512，未在游戏中测试</translation>
+    </message>
+    <message>
+        <source>When the sheet is full it is made larger, down then across, up to this; the parts already in it keep their places</source>
+        <translation>图集满时会先向下再向右扩大，最大到此尺寸；已有部分保持原位</translation>
+    </message>
+    <message>
+        <source>Largest sheet:</source>
+        <translation>最大图集：</translation>
+    </message>
+    <message>
+        <source>Kill icon</source>
+        <translation>击杀图标</translation>
+    </message>
+    <message>
+        <source>The weapon&apos;s icon in the kill list, as the game&apos;s d_ icons, put in the same sheet</source>
+        <translation>武器在击杀列表中的图标，与游戏的 d_ 图标相同，放在同一图集中</translation>
+    </message>
+    <message>
+        <source>The name the game sends when the weapon kills; hud.txt gets d_ and this name. For a plugin&apos;s weapon, the name it gives the kill</source>
+        <translation>武器击杀时游戏发送的名称；hud.txt 中写入 d_ 加此名称。插件武器则为插件给击杀的名称</translation>
+    </message>
+    <message>
+        <source>The game&apos;s are 48 x 16 for long weapons and 32 x 16 for pistols; on opening, the size of the game&apos;s icon of the name, else picked by the weapon&apos;s length. A picture fills a box 16 tall and as wide as its shape asks.</source>
+        <translation>游戏中长武器为 48 x 16，手枪为 32 x 16；打开时采用游戏中同名图标的尺寸，否则按武器长度选择。图片会填满一个高 16、宽度随其形状而定的框。</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>可选</translation>
+    </message>
+    <message>
+        <source>The game&apos;s sprites/hud.txt: it is read, not changed; a copy with the kill icons&apos; lines is written beside the sprite. Without it only hud_additions.txt holds them</source>
+        <translation>游戏的 sprites/hud.txt：只读取不修改；在精灵图旁写入一份包含击杀图标行的副本。不提供时这些行只在 hud_additions.txt 中</translation>
+    </message>
+    <message>
+        <source>Game&apos;s hud.txt:</source>
+        <translation>游戏的 hud.txt：</translation>
+    </message>
+    <message>
+        <source>Every weapon of a folder onto the sheet, from its w_ model, else its p_ or v_; each gets its .txt and kill icon named after it; with Only kill icons, its pictures too, d_ak47.png as d_ak47. Arrange them, then Save sprite</source>
+        <translation>将文件夹中的每把武器放到图集上，优先用 w_ 模型，否则用 p_ 或 v_；每把武器得到以其命名的 .txt 和击杀图标；选“仅击杀图标”时也包括文件夹中的图片，d_ak47.png 作为 d_ak47。排好后点“保存精灵”</translation>
+    </message>
+    <message>
+        <source>Kill icon:</source>
+        <translation>击杀图标：</translation>
+    </message>
+    <message>
+        <source>Add to sheet</source>
+        <translation>加入图集</translation>
+    </message>
+    <message>
+        <source>Keep the open weapon on the sheet; the next model opened is put on beside it</source>
+        <translation>将当前武器保留在图集上；下一个打开的模型会放在它旁边</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>紧凑排列</translation>
+    </message>
+    <message>
+        <source>Put the parts that are not locked as tightly as they go, in the smallest sheet that holds them. Parts of the sheet that move get their .txt lines rewritten in copies when saved</source>
+        <translation>将未锁定的部分尽可能紧密地排列到能容纳它们的最小图集中。图集中被移动的部分会在保存时于副本中重写其 .txt 行</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>撤销</translation>
+    </message>
+    <message>
+        <source>Ctrl+Z on the sheet</source>
+        <translation>在图集上按 Ctrl+Z</translation>
+    </message>
+    <message>
+        <source>In free room</source>
+        <translation>放在空闲位置</translation>
+    </message>
+    <message>
+        <source>Over the cells of %1</source>
+        <translation>覆盖 %1 的格子</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the weapon list cells, even at %1 x %1. Choose a larger sheet, Pack it, clear a part, or leave Into sheet empty for a sheet of its own.</source>
+        <translation>即使在 %1 x %1 下，图集中也没有武器列表格子的空间。请选择更大的图集、紧凑排列、清空某个部分，或将“放入图集”留空以使用单独的图集。</translation>
+    </message>
+    <message>
+        <source>New: %1, its list cells</source>
+        <translation>新：%1，列表格子</translation>
+    </message>
+    <message>
+        <source>Give the kill icon&apos;s name: the one the game sends when the weapon kills.</source>
+        <translation>请填写击杀图标名称：即武器击杀时游戏发送的名称。</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the kill icon, even at %1 x %1. Choose a larger sheet, Pack it, or clear a part.</source>
+        <translation>即使在 %1 x %1 下，图集中也没有击杀图标的空间。请选择更大的图集、紧凑排列或清空某个部分。</translation>
+    </message>
+    <message>
+        <source>New: the kill icon d_%1</source>
+        <translation>新：击杀图标 d_%1</translation>
+    </message>
+    <message>
+        <source>Editing %1: its parts on the sheet change with the settings.</source>
+        <translation>正在编辑 %1：其在图集上的部分会随设置变化。</translation>
+    </message>
+    <message>
+        <source>The parts do not fit even at %1 x %1; nothing was moved.</source>
+        <translation>即使在 %1 x %1 下也放不下这些部分；未移动任何内容。</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2. %3 parts of the sheet moved: saving writes copies of their .txt files with the new places.</source>
+        <translation>已紧凑排列为 %1 x %2。图集中有 %3 个部分被移动：保存时会写入包含新位置的 .txt 副本。</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2.</source>
+        <translation>已紧凑排列为 %1 x %2。</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>已写入：%1</translation>
+    </message>
+    <message>
+        <source>, the kill icons&apos; lines in hud_additions.txt</source>
+        <translation>，击杀图标的行写入 hud_additions.txt</translation>
+    </message>
+    <message>
+        <source> and in a copy of hud.txt</source>
+        <translation>以及 hud.txt 的副本中</translation>
+    </message>
+    <message>
+        <source>, and %1 with the moved parts&apos; places</source>
+        <translation>，以及记录了移动部分新位置的 %1</translation>
+    </message>
+    <message>
+        <source>. The sheet is %1 x %2</source>
+        <translation>。图集尺寸为 %1 x %2</translation>
+    </message>
+    <message>
+        <source>. Not written: %1</source>
+        <translation>。未写入：%1</translation>
+    </message>
+    <message>
+        <source>. Copy them into sprites/ of the game.</source>
+        <translation>。请将它们复制到游戏的 sprites/ 文件夹。</translation>
+    </message>
+    <message>
+        <source>%1 kill icons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>已将 %1 个击杀图标放到图集上：排好后点“保存精灵”。</translation>
+    </message>
+    <message>
+        <source>%1 weapons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>已将 %1 把武器放入图集：排列好后点击保存精灵图。</translation>
+    </message>
+    <message>
+        <source>Not put on: %1</source>
+        <translation>未放入：%1</translation>
     </message>
     <message>
         <source>Into sheet:</source>
         <translation>放入图集：</translation>
-    </message>
-    <message>
-        <source>The sheet&apos;s cells the weapon takes: as it looks, and as it looks selected under it</source>
-        <translation>武器占用的图集单元格：正常外观，以及被选中时的外观</translation>
-    </message>
-    <message>
-        <source>Cells:</source>
-        <translation>单元格：</translation>
     </message>
     <message>
         <source>The sprite&apos;s name, in sprites/ of the game</source>
@@ -538,6 +813,10 @@ Successful: %1 of %2</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
+        <source>Add a folder of models...</source>
+        <translation>添加模型文件夹...</translation>
+    </message>
+    <message>
         <source>Save sprite</source>
         <translation>保存精灵图</translation>
     </message>
@@ -558,8 +837,8 @@ Successful: %1 of %2</source>
         <translation>选中时：</translation>
     </message>
     <message>
-        <source>The sheet as it will be written</source>
-        <translation>即将写入的图集</translation>
+        <source>Drag parts; drop one onto another to trade places; arrow keys move the one picked, Shift by 8; right-click for more; double-click a new weapon to edit it.</source>
+        <translation>拖动各部分；将一个拖放到另一个上即可交换位置；方向键移动选中的部分，按住 Shift 每次 8 像素；右键查看更多；双击新武器以编辑。</translation>
     </message>
     <message>
         <source>Select the model</source>
@@ -568,6 +847,14 @@ Successful: %1 of %2</source>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
         <translation>Studio 模型 (*.mdl);;所有文件 (*.*)</translation>
+    </message>
+    <message>
+        <source>Select the kill icon picture</source>
+        <translation>选择击杀图标图片</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.bmp *.tga *.jpg *.jpeg);;All files (*.*)</source>
+        <translation>图片 (*.png *.bmp *.tga *.jpg *.jpeg);;所有文件 (*.*)</translation>
     </message>
     <message>
         <source>Select the output folder</source>
@@ -582,24 +869,52 @@ Successful: %1 of %2</source>
         <translation>精灵图 (*.spr);;所有文件 (*.*)</translation>
     </message>
     <message>
+        <source>Select the game&apos;s hud.txt</source>
+        <translation>选择游戏的 hud.txt</translation>
+    </message>
+    <message>
+        <source>hud.txt (hud.txt);;Text files (*.txt)</source>
+        <translation>hud.txt (hud.txt);;文本文件 (*.txt)</translation>
+    </message>
+    <message>
+        <source>%1 is on the sheet; open the next model.</source>
+        <translation>%1 已放入图集；请打开下一个模型。</translation>
+    </message>
+    <message>
+        <source>Select a folder of weapon models</source>
+        <translation>选择武器模型文件夹</translation>
+    </message>
+    <message>
         <source>Could not open %1</source>
         <translation>无法打开 %1</translation>
+    </message>
+    <message>
+        <source>Nothing is drawn in %1: black or clear is empty.</source>
+        <translation>%1 中没有绘制任何内容：黑色或透明部分为空。</translation>
     </message>
     <message>
         <source>Nothing of the model is in sight; turn it.</source>
         <translation>视野中看不到模型的任何部分；请旋转它。</translation>
     </message>
     <message>
-        <source>%1 has no room for two cells of the weapon list</source>
-        <translation>%1 没有空间容纳武器列表的两个单元格</translation>
+        <source>%1 x %2, %3 parts, %4 new weapons, %5 new kill icons, %6% used</source>
+        <translation>%1 x %2，%3 个部分，%4 把新武器，%5 个新击杀图标，已用 %6%</translation>
     </message>
     <message>
-        <source>%1 and %2, free</source>
-        <translation>%1 和 %2，空闲</translation>
+        <source>Takes the place of d_%1 in this sheet.</source>
+        <translation>占用此图集中 d_%1 的位置。</translation>
     </message>
     <message>
-        <source>%1 and %2, over what is there</source>
-        <translation>%1 和 %2，覆盖已有内容</translation>
+        <source>Replaces the game&apos;s d_%1, now in %2 at %3, %4, %5 x %6: its hud.txt line will name this sheet.</source>
+        <translation>替换游戏的 d_%1（当前在 %2 的 %3, %4，%5 x %6）：其 hud.txt 行将指向此图集。</translation>
+    </message>
+    <message>
+        <source>d_%1 is new to hud.txt.</source>
+        <translation>d_%1 是 hud.txt 中新增的。</translation>
+    </message>
+    <message>
+        <source>Give the game&apos;s hud.txt to see whether d_%1 is the game&apos;s.</source>
+        <translation>请指定游戏的 hud.txt，以查看 d_%1 是否为游戏自带。</translation>
     </message>
     <message>
         <source>Open a model first.</source>
@@ -608,14 +923,6 @@ Successful: %1 of %2</source>
     <message>
         <source>Could not write %1</source>
         <translation>无法写入 %1</translation>
-    </message>
-    <message>
-        <source>Written: %1 and %2.txt. Copy both into sprites/ of the game.</source>
-        <translation>已写入：%1 和 %2.txt。将两者都复制到游戏的 sprites/ 目录中。</translation>
-    </message>
-    <message>
-        <source>Written: %1, the weapon in its cells %2 and %3, and %4.txt. Copy both into sprites/ of the game.</source>
-        <translation>已写入：%1，武器位于单元格 %2 和 %3，以及 %4.txt。将两者都复制到游戏的 sprites/ 目录中。</translation>
     </message>
 </context>
 <context>
@@ -864,10 +1171,6 @@ Output folder: %2</source>
         <translation>工具</translation>
     </message>
     <message>
-        <source>Convert WAV for Goldsrc...</source>
-        <translation>为 GoldSrc 转换 WAV……</translation>
-    </message>
-    <message>
         <source>League of Legends Models...</source>
         <translation>英雄联盟模型……</translation>
     </message>
@@ -946,18 +1249,6 @@ list</source>
         <translation>在当前文件转换完成后停止</translation>
     </message>
     <message>
-        <source>Write
-QC</source>
-        <translation>写入
-QC</translation>
-    </message>
-    <message>
-        <source>Compile
-model</source>
-        <translation>编译
-模型</translation>
-    </message>
-    <message>
         <source>Run studiomdl on the QC to produce the .mdl. Set the location of studiomdl in Settings.</source>
         <translation>对 QC 运行 studiomdl 以生成 .mdl。请在设置中设置 studiomdl 的位置。</translation>
     </message>
@@ -988,10 +1279,6 @@ archive</source>
 压缩包</translation>
     </message>
     <message>
-        <source>Open REZ, PAK, XFS, VPK or GMA archives</source>
-        <translation>打开 REZ、PAK、XFS、VPK 或 GMA 压缩包</translation>
-    </message>
-    <message>
         <source>Close
 archive</source>
         <translation>关闭
@@ -1003,33 +1290,15 @@ archive</source>
     </message>
     <message>
         <source>Extract
-selected</source>
-        <translation>提取
-所选</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder</source>
-        <translation>将所选文件提取到输出文件夹</translation>
-    </message>
-    <message>
-        <source>Extract
 all</source>
         <translation>提取
 全部</translation>
-    </message>
-    <message>
-        <source>Extract every file of the archive to the output folder</source>
-        <translation>将压缩包中的所有文件提取到输出文件夹</translation>
     </message>
     <message>
         <source>Send to
 Convert</source>
         <translation>发送到
 转换</translation>
-    </message>
-    <message>
-        <source>Extract the selected files and add them to the Convert list</source>
-        <translation>提取所选文件并添加到转换列表</translation>
     </message>
     <message>
         <source>Open
@@ -1128,12 +1397,6 @@ from images</source>
 创建</translation>
     </message>
     <message>
-        <source>Fix
-V3 to V2</source>
-        <translation>修复
-V3 到 V2</translation>
-    </message>
-    <message>
         <source>New
 WAD</source>
         <translation>新建
@@ -1208,24 +1471,8 @@ WAD</translation>
         <translation>将所选纹理添加到 WAD 标签页中打开的 WAD</translation>
     </message>
     <message>
-        <source>Convert
-WAV</source>
-        <translation>转换
-WAV</translation>
-    </message>
-    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>将动作重定向到 GoldSrc 模型的骨架上……</translation>
-    </message>
-    <message>
-        <source>Look through GoldSrc models: sequences, parts, textures, skeleton...</source>
-        <translation>查看 GoldSrc 模型：序列、部件、纹理、骨架……</translation>
-    </message>
-    <message>
-        <source>Model
-viewer</source>
-        <translation>模型
-查看器</translation>
     </message>
     <message>
         <source>Animation Retargeting</source>
@@ -1322,10 +1569,6 @@ viewer</source>
         <translation>WAD</translation>
     </message>
     <message>
-        <source>P Model</source>
-        <translation>P 模型</translation>
-    </message>
-    <message>
         <source>Placement</source>
         <translation>放置</translation>
     </message>
@@ -1412,10 +1655,6 @@ viewer</source>
     <message>
         <source>Cancelled</source>
         <translation>已取消</translation>
-    </message>
-    <message>
-        <source>Extracting...</source>
-        <translation>正在提取……</translation>
     </message>
     <message>
         <source>Done</source>
@@ -1526,6 +1765,10 @@ viewer</source>
 animation</source>
         <translation>重定向
 动画</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>其他</translation>
     </message>
     <message>
         <source>Counter-Strike</source>
@@ -1668,14 +1911,6 @@ animation</source>
         <translation>错误</translation>
     </message>
     <message>
-        <source>Extract multiple file to separate folders</source>
-        <translation>将多个文件提取到单独的文件夹</translation>
-    </message>
-    <message>
-        <source>When extracting REZ/PAK/XFS files, create a separate folder for each file</source>
-        <translation>提取 REZ/PAK/XFS 文件时，为每个文件创建单独的文件夹</translation>
-    </message>
-    <message>
         <source>Convert textures to BMP (8-bit)</source>
         <translation>将纹理转换为 BMP (8 位)</translation>
     </message>
@@ -1722,14 +1957,6 @@ Drag and drop animation files here or use the browse button.</source>
         <translation>动画文件 (%1);;所有文件 (*.*)</translation>
     </message>
     <message>
-        <source>Drop files or folders here
-
-The operation is picked from the file type.</source>
-        <translation>将文件或文件夹拖放到此处
-
-操作根据文件类型自动选取。</translation>
-    </message>
-    <message>
         <source>This model could not be previewed.</source>
         <translation>无法预览此模型。</translation>
     </message>
@@ -1752,22 +1979,6 @@ The operation is picked from the file type.</source>
     <message>
         <source>DTX to BMP</source>
         <translation>DTX 转 BMP</translation>
-    </message>
-    <message>
-        <source>Extract REZ</source>
-        <translation>提取 REZ</translation>
-    </message>
-    <message>
-        <source>Extract PAK (CSO)</source>
-        <translation>提取 PAK (CSO)</translation>
-    </message>
-    <message>
-        <source>Extract XFS</source>
-        <translation>提取 XFS</translation>
-    </message>
-    <message>
-        <source>Extract VPK / GMA</source>
-        <translation>提取 VPK / GMA</translation>
     </message>
     <message>
         <source>Extract Unity assets</source>
@@ -1814,26 +2025,6 @@ The operation is picked from the file type.</source>
     <message>
         <source>%1 x %2</source>
         <translation>%1 x %2</translation>
-    </message>
-    <message>
-        <source>REZ archive. Convert extracts it to the output folder.</source>
-        <translation>REZ 压缩包。转换会将其提取到输出文件夹。</translation>
-    </message>
-    <message>
-        <source>Browse in Archives</source>
-        <translation>在压缩包中浏览</translation>
-    </message>
-    <message>
-        <source>Counter-Strike Online PAK archive. Convert extracts it to the output folder.</source>
-        <translation>Counter-Strike Online PAK 压缩包。转换会将其提取到输出文件夹。</translation>
-    </message>
-    <message>
-        <source>XFS archive. Convert extracts it to the output folder.</source>
-        <translation>XFS 压缩包。转换会将其提取到输出文件夹。</translation>
-    </message>
-    <message>
-        <source>Source engine archive. Convert extracts it to the output folder.</source>
-        <translation>Source 引擎压缩包。转换会将其提取到输出文件夹。</translation>
     </message>
     <message>
         <source>GoldSrc view model. Convert makes the p_ and w_ models from it.</source>
@@ -1924,42 +2115,6 @@ The operation is picked from the file type.</source>
 %2</translation>
     </message>
     <message>
-        <source>REZ %1/%2: %p%</source>
-        <translation>REZ %1/%2：%p%</translation>
-    </message>
-    <message>
-        <source>Invalid file type</source>
-        <translation>无效的文件类型</translation>
-    </message>
-    <message>
-        <source>Extraction failed</source>
-        <translation>提取失败</translation>
-    </message>
-    <message>
-        <source>PAK %1/%2: %p%</source>
-        <translation>PAK %1/%2：%p%</translation>
-    </message>
-    <message>
-        <source>Pak extraction failed or was incomplete</source>
-        <translation>PAK 提取失败或不完整</translation>
-    </message>
-    <message>
-        <source>XFS %1/%2: %p%</source>
-        <translation>XFS %1/%2：%p%</translation>
-    </message>
-    <message>
-        <source>Extracting XFS %1/%2: %3</source>
-        <translation>正在提取 XFS %1/%2：%3</translation>
-    </message>
-    <message>
-        <source>%1 %2/%3: %p%</source>
-        <translation>%1 %2/%3：%p%</translation>
-    </message>
-    <message>
-        <source>%1 extraction failed or was incomplete</source>
-        <translation>%1 提取失败或不完整</translation>
-    </message>
-    <message>
         <source>%p%</source>
         <translation>%p%</translation>
     </message>
@@ -2028,20 +2183,6 @@ sprite fix</source>
 to WAV</source>
         <translation>音频
 转 WAV</translation>
-    </message>
-    <message>
-        <source>Open
-model</source>
-        <translation>打开
-模型</translation>
-    </message>
-    <message>
-        <source>Open GoldSrc models in the viewer: sequences, parts, textures, skeleton...</source>
-        <translation>在查看器中打开 GoldSrc 模型：序列、部件、纹理、骨架……</translation>
-    </message>
-    <message>
-        <source>Open Models</source>
-        <translation>打开模型</translation>
     </message>
     <message>
         <source>P Model on Player</source>
@@ -2207,6 +2348,10 @@ model</source>
         <translation>骨骼控制器</translation>
     </message>
     <message>
+        <source>Rig</source>
+        <translation>绑定</translation>
+    </message>
+    <message>
         <source>FPS:</source>
         <translation>帧率：</translation>
     </message>
@@ -2257,6 +2402,10 @@ model</source>
     <message>
         <source>Load...</source>
         <translation>加载……</translation>
+    </message>
+    <message>
+        <source>A reference Rigged SMD for v_ models</source>
+        <translation>用于 v_ 模型的带绑定参考 SMD</translation>
     </message>
     <message>
         <source>Close All</source>
@@ -2943,10 +3092,6 @@ model</source>
         <translation>减少多边形</translation>
     </message>
     <message>
-        <source>%1 → %2 triangles</source>
-        <translation>%1 → %2 个三角形</translation>
-    </message>
-    <message>
         <source>Eye Position</source>
         <translation>眼睛位置</translation>
     </message>
@@ -3075,6 +3220,78 @@ model</source>
         <translation>最大值</translation>
     </message>
     <message>
+        <source>Colour</source>
+        <translation>颜色</translation>
+    </message>
+    <message>
+        <source>Selected Bone</source>
+        <translation>选中的骨骼</translation>
+    </message>
+    <message>
+        <source>All Bones</source>
+        <translation>所有骨骼</translation>
+    </message>
+    <message>
+        <source>Stray Vertices</source>
+        <translation>游离顶点</translation>
+    </message>
+    <message>
+        <source>Stretch in Sequence</source>
+        <translation>序列中的拉伸</translation>
+    </message>
+    <message>
+        <source>Pick on Model</source>
+        <translation>在模型上拾取</translation>
+    </message>
+    <message>
+        <source>Click the model to choose the bone of the vertex nearest the click; dragging still turns the view</source>
+        <translation>单击模型以选择离点击处最近顶点的骨骼；拖动仍会旋转视图</translation>
+    </message>
+    <message>
+        <source>Show Skeleton</source>
+        <translation>显示骨架</translation>
+    </message>
+    <message>
+        <source>The chosen bone red, the bones under it green, the rest blue</source>
+        <translation>选中的骨骼为红色，其下属骨骼为绿色，其余为蓝色</translation>
+    </message>
+    <message>
+        <source>%1 - %2 vertices</source>
+        <translation>%1 - %2 个顶点</translation>
+    </message>
+    <message>
+        <source>Choose a colouring to see which bone moves each vertex.</source>
+        <translation>选择一种着色方式以查看每个顶点由哪个骨骼移动。</translation>
+    </message>
+    <message>
+        <source>%1 moves %2 vertices, shown red.</source>
+        <translation>%1 移动 %2 个顶点，以红色显示。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 bones move vertices, each in a colour of its own.</source>
+        <translation>%2 个骨骼中有 %1 个移动顶点，各自用不同颜色显示。</translation>
+    </message>
+    <message>
+        <source>No stray vertices: every bone&apos;s vertices are one piece in each submodel.</source>
+        <translation>没有游离顶点：每个骨骼的顶点在每个子模型中都是一个整体。</translation>
+    </message>
+    <message>
+        <source>%1 stray vertices, shown yellow: cut off from the rest of their bone and lying on other bones. Most on: %2</source>
+        <translation>%1 个游离顶点，以黄色显示：与其骨骼的其余部分分离，位于其他骨骼上。最多的在：%2</translation>
+    </message>
+    <message>
+        <source>The model has no sequence to measure.</source>
+        <translation>该模型没有可测量的序列。</translation>
+    </message>
+    <message>
+        <source>Nothing stretches much in %1.</source>
+        <translation>%1 中没有明显拉伸。</translation>
+    </message>
+    <message>
+        <source>Most stretched in %1: an edge by %2% of its length, at %3. Blue changes by a sixth of an edge, red by a whole edge or more.</source>
+        <translation>%1 中拉伸最大：一条边拉伸了其长度的 %2%，位于 %3。蓝色表示变化六分之一条边，红色表示一整条边或更多。</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
@@ -3097,6 +3314,10 @@ model</source>
     <message>
         <source>Nothing selected: edits move everything</source>
         <translation>未选择任何内容：编辑会移动全部</translation>
+    </message>
+    <message>
+        <source>%1 -&gt; %2 triangles</source>
+        <translation>%1 -&gt; %2 个三角形</translation>
     </message>
     <message>
         <source>Values</source>
@@ -3229,6 +3450,10 @@ model</source>
     <message>
         <source>Submodel %1</source>
         <translation>子模型 %1</translation>
+    </message>
+    <message>
+        <source>%1 is a CSO model of version %2 and is saved as a GoldSrc model of version 10. Replace the file?</source>
+        <translation>%1 是版本 %2 的 CSO 模型，将另存为版本 10 的 GoldSrc 模型。替换该文件吗？</translation>
     </message>
     <message>
         <source>None (-1)</source>
@@ -3429,10 +3654,6 @@ model</source>
     <message>
         <source>SMD files (*.smd)</source>
         <translation>SMD 文件 (*.smd)</translation>
-    </message>
-    <message>
-        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
-        <translation>参考 SMD 会成为所显示 SMD 或 QC 模型的一个身体部件，动画 SMD 则成为一个序列</translation>
     </message>
     <message>
         <source>Compile</source>
@@ -3764,6 +3985,13 @@ size) so the effect usually fits one .mdl.</source>
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Split and Save</source>
+        <translation>拆分并保存</translation>
+    </message>
+</context>
+<context>
     <name>QcPreview</name>
     <message>
         <source>A player model to wear a reference model&apos;s sequences; none for a model of its own</source>
@@ -3789,7 +4017,7 @@ size) so the effect usually fits one .mdl.</source>
         <source>Compiles the QC to a model of its own and plays it</source>
         <translation>将 QC 编译为独立模型并播放</translation>
     </message>
-<message>
+    <message>
         <source>Preview the QC to see its sequences.</source>
         <translation>预览 QC 以查看其序列。</translation>
     </message>
@@ -3833,10 +4061,6 @@ size) so the effect usually fits one .mdl.</source>
         <translation>动画重定向</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
-        <translation>在参考模型的骨架上播放动作：每个动作会变为模型 QC 旁的一个 SMD，并在其中成为一个序列。骨骼保持模型的长度，行走根据腿部确定大小。来源可以是 .fbx、.glb、.smd、.mdl 或插件可读取的模型。</translation>
-    </message>
-    <message>
         <source>Source</source>
         <translation>来源</translation>
     </message>
@@ -3853,12 +4077,16 @@ size) so the effect usually fits one .mdl.</source>
         <translation>角色：</translation>
     </message>
     <message>
-        <source>Left empty, the character&apos;s own animations are used</source>
-        <translation>留空则使用角色自身的动画</translation>
-    </message>
-    <message>
         <source>Add...</source>
         <translation>添加……</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>添加文件夹...</translation>
+    </message>
+    <message>
+        <source>Every motion file in a folder and its subfolders, such as a motion capture archive</source>
+        <translation>文件夹及其子文件夹中的所有动作文件，例如动作捕捉档案</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3867,6 +4095,14 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Motions:</source>
         <translation>动作：</translation>
+    </message>
+    <message>
+        <source>Words of the file names to show, e.g. throw or 02_</source>
+        <translation>要显示的文件名关键词，例如 throw 或 02_</translation>
+    </message>
+    <message>
+        <source>Filter:</source>
+        <translation>筛选：</translation>
     </message>
     <message>
         <source>Reference model</source>
@@ -3895,6 +4131,22 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Sequences loop</source>
         <translation>序列循环</translation>
+    </message>
+    <message>
+        <source>Keep the motion in place</source>
+        <translation>保持动作原地</translation>
+    </message>
+    <message>
+        <source>Takes out how far the motion travels; the game moves the player itself. Turn it off for a death that falls away</source>
+        <translation>去除动作的位移；由游戏自己移动玩家。对于向远处倒下的死亡动作请关闭</translation>
+    </message>
+    <message>
+        <source>Split into several models past %1 sequences</source>
+        <translation>超过 %1 个序列时拆分为多个模型</translation>
+    </message>
+    <message>
+        <source>The game can only play the first %1 sequences of a player. The motions past them go to copies of the model, named after it with _2, _3...</source>
+        <translation>游戏只能播放玩家的前 %1 个序列。之后的动作会放入模型的副本中，以其名称加 _2、_3... 命名。</translation>
     </message>
     <message>
         <source>Compile the model</source>
@@ -3929,16 +4181,44 @@ size) so the effect usually fits one .mdl.</source>
         <translation>动作 (%1);;所有文件 (*.*)</translation>
     </message>
     <message>
+        <source>Select a folder of motions</source>
+        <translation>选择动作文件夹</translation>
+    </message>
+    <message>
+        <source>%1 motions added; the folder has more, add its subfolders one by one.</source>
+        <translation>已添加 %1 个动作；文件夹中还有更多，请逐个添加其子文件夹。</translation>
+    </message>
+    <message>
+        <source>%1 motions added.</source>
+        <translation>已添加 %1 个动作。</translation>
+    </message>
+    <message>
         <source>Give the character and the QC of the reference model.</source>
         <translation>请提供角色和参考模型的 QC。</translation>
+    </message>
+    <message>
+        <source>The QC would have %1 sequences and a model can have %2. Split it into several models, or filter the list to the motions you need.</source>
+        <translation>QC 将有 %1 个序列，而一个模型最多 %2 个。请拆分为多个模型，或将列表筛选为所需的动作。</translation>
     </message>
     <message>
         <source>Retargeting the motions of %1 files...</source>
         <translation>正在重定向 %1 个文件的动作……</translation>
     </message>
     <message>
+        <source>%1 motions retargeted.</source>
+        <translation>已重定向 %1 个动作。</translation>
+    </message>
+    <message>
         <source>Select the motions</source>
         <translation>选择动作</translation>
+    </message>
+    <message>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .bvh, .fbx, .glb, .smd, .mdl or a model a plugin reads. A .bvh capture (CMU and other motion capture archives) carries its own skeleton, so motions that are all .bvh need no character.</source>
+        <translation>在参考模型的骨架上播放动作：每个动作都会成为模型 QC 旁的一个 SMD，以及 QC 中的一个序列。骨骼保持模型的长度，步幅按腿长缩放。来源可以是 .bvh、.fbx、.glb、.smd、.mdl 或插件可读取的模型。.bvh 捕捉（CMU 及其他动作捕捉档案）自带骨架，因此全部为 .bvh 的动作不需要角色。</translation>
+    </message>
+    <message>
+        <source>Left empty, the character&apos;s own animations are used. Only the motions the filter shows are retargeted.</source>
+        <translation>留空则使用角色自己的动画。只重定向筛选显示的动作。</translation>
     </message>
     <message>
         <source>Select the QC</source>
@@ -3965,12 +4245,20 @@ size) so the effect usually fits one .mdl.</source>
         <translation>QC 没有可用于获取骨架的身体 SMD。</translation>
     </message>
     <message>
+        <source>The QC will have %1 sequences; the game can only play the first %2 on a player.</source>
+        <translation>QC 将有 %1 个序列；游戏在玩家身上只能播放前 %2 个。</translation>
+    </message>
+    <message>
         <source>%1: %2 frames at %3 fps</source>
         <translation>%1：%2 帧 @ %3 fps</translation>
     </message>
     <message>
         <source>, kept at rest: %1</source>
         <translation>，保持静止：%1</translation>
+    </message>
+    <message>
+        <source>Split: %1 models to build, each with the model&apos;s own sequences.</source>
+        <translation>拆分：需编译 %1 个模型，每个都带有模型自身的序列。</translation>
     </message>
     <message>
         <source>Compiling %1...</source>
@@ -3983,10 +4271,6 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>studiomdl failed: %1</source>
         <translation>studiomdl 失败：%1</translation>
-    </message>
-    <message>
-        <source>%1 sequences in the QC.</source>
-        <translation>QC 中有 %1 个序列。</translation>
     </message>
 </context>
 <context>
@@ -4002,14 +4286,6 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Settings</source>
         <translation>设置</translation>
-    </message>
-    <message>
-        <source>Model Viewer (.mdl):</source>
-        <translation>模型查看器 (.mdl)：</translation>
-    </message>
-    <message>
-        <source>Path your Half-Life Model Viewer...</source>
-        <translation>Half-Life 模型查看器的路径……</translation>
     </message>
     <message>
         <source>Model Compiler:</source>
@@ -4070,6 +4346,42 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Select studiomdl Executable</source>
         <translation>选择 studiomdl 可执行文件</translation>
+    </message>
+    <message>
+        <source>No plugins installed. A plugin goes in its own folder: plugins/&amp;lt;name&amp;gt;/&amp;lt;name&amp;gt;.dll</source>
+        <translation>未安装插件。每个插件放在自己的文件夹中：plugins/&amp;lt;名称&amp;gt;/&amp;lt;名称&amp;gt;.dll</translation>
+    </message>
+    <message>
+        <source>Loaded:</source>
+        <translation>已加载：</translation>
+    </message>
+    <message>
+        <source>Not loaded:</source>
+        <translation>未加载：</translation>
+    </message>
+    <message>
+        <source>Model Compiler (Half-Life)</source>
+        <translation>模型编译器 (Half-Life)</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation>插件</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <translation>文件夹：%1</translation>
+    </message>
+    <message>
+        <source>Open Folder</source>
+        <translation>打开文件夹</translation>
+    </message>
+    <message>
+        <source>Register MDL Thumbnailer</source>
+        <translation>注册 MDL 缩略图生成器</translation>
+    </message>
+    <message>
+        <source>Unregister MDL Thumbnailer</source>
+        <translation>注销 MDL 缩略图生成器</translation>
     </message>
     <message>
         <source>Select Default Extract Directory</source>
@@ -4136,6 +4448,22 @@ size) so the effect usually fits one .mdl.</source>
         <translation>VTF 缩略图生成器已成功注销。</translation>
     </message>
     <message>
+        <source>MDL Thumbnailer Status: Active</source>
+        <translation>MDL 缩略图生成器状态：活动</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer Status: Inactive</source>
+        <translation>MDL 缩略图生成器状态：未激活</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully registered.</source>
+        <translation>MDL 缩略图生成器已成功注册。</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully unregistered.</source>
+        <translation>MDL 缩略图生成器已成功注销。</translation>
+    </message>
+    <message>
         <source>Context Menu Status: Active</source>
         <translation>上下文菜单状态：活动</translation>
     </message>
@@ -4160,10 +4488,6 @@ size) so the effect usually fits one .mdl.</source>
         <translation>浏览……</translation>
     </message>
     <message>
-        <source>Model Viewers (Half-Life)</source>
-        <translation>模型查看器 (Half-Life)</translation>
-    </message>
-    <message>
         <source>Shells</source>
         <translation>Shell 扩展</translation>
     </message>
@@ -4182,10 +4506,6 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Unregister VTF Thumbnailer</source>
         <translation>注销 VTF 缩略图生成器</translation>
-    </message>
-    <message>
-        <source>Select Model Viewer Executable</source>
-        <translation>选择模型查看器可执行文件</translation>
     </message>
 </context>
 <context>
@@ -4268,6 +4588,17 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Loading...</source>
         <translation>加载中……</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>%1 无法保存。</translation>
     </message>
 </context>
 <context>
@@ -5410,8 +5741,8 @@ Error: %1</source>
         <translation>无法解码此纹理。</translation>
     </message>
     <message>
-        <source>Open textures from the ribbon, or drop them here.</source>
-        <translation>从功能区打开纹理，或将纹理拖放到此处。</translation>
+        <source>Open a texture or drop it here (%1)</source>
+        <translation>打开纹理，或将其拖放到这里 (%1)</translation>
     </message>
     <message>
         <source>No texture selected.</source>
@@ -6101,17 +6432,6 @@ Textures: %1</source>
     <message>
         <source>Save error</source>
         <translation>保存错误</translation>
-    </message>
-</context>
-<context>
-    <name>SourceLineDialog</name>
-    <message>
-        <source>Save</source>
-        <translation>保存</translation>
-    </message>
-    <message>
-        <source>%1 could not be saved.</source>
-        <translation>%1 无法保存。</translation>
     </message>
 </context>
 </TS>

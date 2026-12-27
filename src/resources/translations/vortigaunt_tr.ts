@@ -158,20 +158,20 @@
         <translation>Boyut</translation>
     </message>
     <message>
+        <source>Extract each archive to its own folder</source>
+        <translation>Her arşivi kendi klasörüne çıkar</translation>
+    </message>
+    <message>
+        <source>When unchecked, extract files directly into the output folder.</source>
+        <translation>İşaretli değilken dosyalar doğrudan çıktı klasörüne çıkarılır.</translation>
+    </message>
+    <message>
         <source>Open in viewer</source>
         <translation>Görüntüleyicide aç</translation>
     </message>
     <message>
-        <source>Extract selected</source>
-        <translation>Seçileni çıkar</translation>
-    </message>
-    <message>
         <source>Send to Convert list</source>
         <translation>Dönüştür listesine gönder</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder and add them to the Convert list</source>
-        <translation>Seçili dosyaları çıktı klasörüne çıkar ve Dönüştür listesine ekle</translation>
     </message>
     <message>
         <source>Send to WAD</source>
@@ -192,10 +192,6 @@
     <message>
         <source>Archives (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;All files (*.*)</source>
         <translation>Arşivler (*.rez *.pak *.nar *.xfs *.vpk *.gma *.img);;Tüm dosyalar (*.*)</translation>
-    </message>
-    <message>
-        <source>Open an archive from the ribbon, or drop one here.</source>
-        <translation>Şeritten bir arşiv açın ya da buraya bırakın.</translation>
     </message>
     <message>
         <source>%1 of %2 files</source>
@@ -396,6 +392,77 @@ Başarılı: %1 / %2</translation>
     </message>
 </context>
 <context>
+    <name>HudSheetBoard</name>
+    <message>
+        <source>Drawn, but no .txt here names it: it stays where it is unless you unlock it</source>
+        <translation>Çizili ama buradaki hiçbir .txt onu adlandırmıyor: kilidini açmadıkça yerinde kalır</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>Kilitli</translation>
+    </message>
+    <message>
+        <source>This part is locked; right-click it to unlock it.</source>
+        <translation>Bu parça kilitli; kilidini açmak için sağ tıkla.</translation>
+    </message>
+    <message>
+        <source>Mouse: %1, %2</source>
+        <translation>Fare: %1, %2</translation>
+    </message>
+    <message>
+        <source>   Dragged to: %1, %2</source>
+        <translation>   Sürüklenen yer: %1, %2</translation>
+    </message>
+    <message>
+        <source>   Trades places with the part at %1, %2</source>
+        <translation>   %1, %2 konumundaki parçayla yer değiştirir</translation>
+    </message>
+    <message>
+        <source>drawn, unnamed</source>
+        <translation>çizili, adsız</translation>
+    </message>
+    <message>
+        <source>   %1 at %2, %3, %4 x %5</source>
+        <translation>   %1: %2, %3, %4 x %5</translation>
+    </message>
+    <message>
+        <source>Traded places: %1, %2 and %3, %4.</source>
+        <translation>Yer değiştirildi: %1, %2 ve %3, %4.</translation>
+    </message>
+    <message>
+        <source>It would cover another part, so it went back. Drop it onto a part to trade places with it.</source>
+        <translation>Başka bir parçanın üstüne gelirdi, bu yüzden geri döndü. Yer değiştirmek için bir parçanın tam üstüne bırak.</translation>
+    </message>
+    <message>
+        <source>There is no room there.</source>
+        <translation>Orada yer yok.</translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation>Kilidi aç</translation>
+    </message>
+    <message>
+        <source>Lock in place</source>
+        <translation>Yerine kilitle</translation>
+    </message>
+    <message>
+        <source>Edit this weapon</source>
+        <translation>Bu silahı düzenle</translation>
+    </message>
+    <message>
+        <source>Remove this weapon</source>
+        <translation>Bu silahı kaldır</translation>
+    </message>
+    <message>
+        <source>Clear its place (its .txt lines then show nothing)</source>
+        <translation>Yerini boşalt (.txt satırları artık bir şey göstermez)</translation>
+    </message>
+    <message>
+        <source>Free (%1, %2)</source>
+        <translation>Boş (%1, %2)</translation>
+    </message>
+</context>
+<context>
     <name>HudSpriteDialog</name>
     <message>
         <source>Side</source>
@@ -436,6 +503,18 @@ Başarılı: %1 / %2</translation>
     <message>
         <source>Leaves a v_ model&apos;s hands out of the icon</source>
         <translation>v_ modelin ellerini ikona katmaz</translation>
+    </message>
+    <message>
+        <source>Optional: made from the model</source>
+        <translation>İsteğe bağlı: modelden yapılır</translation>
+    </message>
+    <message>
+        <source>A drawn kill icon used instead of the model&apos;s: black or clear is empty; it is made grey and fitted in the box as it is drawn, made smaller only when it is larger</source>
+        <translation>Modelinki yerine kullanılan çizilmiş bir öldürme ikonu: siyah ya da saydam kısımlar boş sayılır; griye çevrilir ve çizildiği gibi kutuya oturtulur, yalnızca büyükse küçültülür</translation>
+    </message>
+    <message>
+        <source>Kill icon picture:</source>
+        <translation>Öldürme ikonu resmi:</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -518,24 +597,196 @@ Başarılı: %1 / %2</translation>
         <translation>Çıktı</translation>
     </message>
     <message>
+        <source>Weapon list cells and kill icon</source>
+        <translation>Silah listesi hücreleri ve öldürme ikonu</translation>
+    </message>
+    <message>
+        <source>Only kill icons</source>
+        <translation>Sadece öldürme ikonları</translation>
+    </message>
+    <message>
+        <source>Only kill icons: no weapon .txt files, only the sprite and hud.txt&apos;s d_ lines; a sheet of its own starts one icon tall and grows as they are added</source>
+        <translation>Sadece öldürme ikonları: silah .txt dosyaları yazılmaz, yalnızca sprite ve hud.txt&apos;deki d_ satırları; ayrı bir sheet bir ikon yüksekliğinde başlar ve ikonlar eklendikçe büyür</translation>
+    </message>
+    <message>
+        <source>Make:</source>
+        <translation>Yapılacak:</translation>
+    </message>
+    <message>
         <source>A sheet of its own</source>
         <translation>Kendine ait bir sheet</translation>
     </message>
     <message>
-        <source>An existing 640hud sheet to put the weapon in, in two of its cells; empty for a sheet of its own</source>
-        <translation>Silahın iki hücresine yerleştirileceği mevcut bir 640hud sheet&apos;i; boş bırakılırsa kendine ait bir sheet yazılır</translation>
+        <source>An existing 640hud sheet to put the weapon in; the .txt files beside it tell which parts are taken. Empty for a sheet of its own</source>
+        <translation>Silahın konacağı mevcut bir 640hud sheet&apos;i; yanındaki .txt dosyaları hangi parçaların dolu olduğunu söyler. Kendine ait bir sheet için boş bırak</translation>
+    </message>
+    <message>
+        <source>Where the weapon list cells go: room nothing uses, or the cells of a weapon of the sheet, which then loses its icon</source>
+        <translation>Silah listesi hücrelerinin gideceği yer: hiçbir şeyin kullanmadığı boş alan ya da sheet&apos;teki bir silahın hücreleri (o silah ikonunu kaybeder)</translation>
+    </message>
+    <message>
+        <source>Place:</source>
+        <translation>Yer:</translation>
+    </message>
+    <message>
+        <source>512 x 512, not tried in the game</source>
+        <translation>512 x 512, oyunda denenmedi</translation>
+    </message>
+    <message>
+        <source>When the sheet is full it is made larger, down then across, up to this; the parts already in it keep their places</source>
+        <translation>Sheet dolunca önce aşağı, sonra yana doğru buna kadar büyütülür; içindeki parçalar yerlerini korur</translation>
+    </message>
+    <message>
+        <source>Largest sheet:</source>
+        <translation>En büyük sheet:</translation>
+    </message>
+    <message>
+        <source>Kill icon</source>
+        <translation>Öldürme ikonu</translation>
+    </message>
+    <message>
+        <source>The weapon&apos;s icon in the kill list, as the game&apos;s d_ icons, put in the same sheet</source>
+        <translation>Silahın öldürme listesindeki ikonu, oyunun d_ ikonları gibi, aynı sheet&apos;e konur</translation>
+    </message>
+    <message>
+        <source>The name the game sends when the weapon kills; hud.txt gets d_ and this name. For a plugin&apos;s weapon, the name it gives the kill</source>
+        <translation>Silah öldürdüğünde oyunun gönderdiği ad; hud.txt&apos;ye d_ ve bu ad yazılır. Bir eklentinin silahı için eklentinin öldürmeye verdiği ad</translation>
+    </message>
+    <message>
+        <source>The game&apos;s are 48 x 16 for long weapons and 32 x 16 for pistols; on opening, the size of the game&apos;s icon of the name, else picked by the weapon&apos;s length. A picture fills a box 16 tall and as wide as its shape asks.</source>
+        <translation>Oyununkiler uzun silahlar için 48 x 16, tabancalar için 32 x 16; açılınca oyunda bu adla bir ikon varsa onun boyutu, yoksa silahın uzunluğuna göre seçilir. Resim 16 yüksekliğinde, şeklinin istediği genişlikte bir kutuyu doldurur.</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>İsteğe bağlı</translation>
+    </message>
+    <message>
+        <source>The game&apos;s sprites/hud.txt: it is read, not changed; a copy with the kill icons&apos; lines is written beside the sprite. Without it only hud_additions.txt holds them</source>
+        <translation>Oyunun sprites/hud.txt dosyası: okunur, değiştirilmez; öldürme ikonu satırlarını içeren bir kopyası sprite&apos;ın yanına yazılır. Verilmezse bu satırlar yalnızca hud_additions.txt&apos;de olur</translation>
+    </message>
+    <message>
+        <source>Game&apos;s hud.txt:</source>
+        <translation>Oyunun hud.txt&apos;si:</translation>
+    </message>
+    <message>
+        <source>Every weapon of a folder onto the sheet, from its w_ model, else its p_ or v_; each gets its .txt and kill icon named after it; with Only kill icons, its pictures too, d_ak47.png as d_ak47. Arrange them, then Save sprite</source>
+        <translation>Bir klasördeki her silah sheet&apos;e konur; w_ modelinden, yoksa p_ ya da v_ modelinden. Her biri kendi adıyla .txt ve öldürme ikonu alır; Sadece öldürme ikonları seçiliyse klasördeki resimler de, d_ak47.png d_ak47 olarak. Yerleştir, sonra Sprite&apos;ı kaydet</translation>
+    </message>
+    <message>
+        <source>Kill icon:</source>
+        <translation>Öldürme ikonu:</translation>
+    </message>
+    <message>
+        <source>Add to sheet</source>
+        <translation>Sheet&apos;e ekle</translation>
+    </message>
+    <message>
+        <source>Keep the open weapon on the sheet; the next model opened is put on beside it</source>
+        <translation>Açık silahı sheet&apos;te tut; açılan sıradaki model yanına konur</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>Sıkıştır</translation>
+    </message>
+    <message>
+        <source>Put the parts that are not locked as tightly as they go, in the smallest sheet that holds them. Parts of the sheet that move get their .txt lines rewritten in copies when saved</source>
+        <translation>Kilitli olmayan parçaları olabildiğince sıkı, onları alan en küçük sheet&apos;e dizer. Sheet&apos;in taşınan parçalarının .txt satırları kaydedince kopyalarda yeniden yazılır</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Geri al</translation>
+    </message>
+    <message>
+        <source>Ctrl+Z on the sheet</source>
+        <translation>Sheet üzerinde Ctrl+Z</translation>
+    </message>
+    <message>
+        <source>In free room</source>
+        <translation>Boş yerde</translation>
+    </message>
+    <message>
+        <source>Over the cells of %1</source>
+        <translation>%1 hücrelerinin üstüne</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the weapon list cells, even at %1 x %1. Choose a larger sheet, Pack it, clear a part, or leave Into sheet empty for a sheet of its own.</source>
+        <translation>Sheet&apos;te %1 x %1 boyutunda bile silah listesi hücreleri için yer kalmadı. Daha büyük bir sheet seç, Sıkıştır, bir parçayı boşalt ya da kendine ait bir sheet için Sheet&apos;e ekle alanını boş bırak.</translation>
+    </message>
+    <message>
+        <source>New: %1, its list cells</source>
+        <translation>Yeni: %1, liste hücreleri</translation>
+    </message>
+    <message>
+        <source>Give the kill icon&apos;s name: the one the game sends when the weapon kills.</source>
+        <translation>Öldürme ikonunun adını yaz: silah öldürdüğünde oyunun gönderdiği ad.</translation>
+    </message>
+    <message>
+        <source>The sheet has no room left for the kill icon, even at %1 x %1. Choose a larger sheet, Pack it, or clear a part.</source>
+        <translation>Sheet&apos;te %1 x %1 boyutunda bile öldürme ikonu için yer kalmadı. Daha büyük bir sheet seç, Sıkıştır ya da bir parçayı boşalt.</translation>
+    </message>
+    <message>
+        <source>New: the kill icon d_%1</source>
+        <translation>Yeni: öldürme ikonu d_%1</translation>
+    </message>
+    <message>
+        <source>Editing %1: its parts on the sheet change with the settings.</source>
+        <translation>%1 düzenleniyor: sheet&apos;teki parçaları ayarlarla birlikte değişir.</translation>
+    </message>
+    <message>
+        <source>The parts do not fit even at %1 x %1; nothing was moved.</source>
+        <translation>Parçalar %1 x %1 boyutunda bile sığmıyor; hiçbir şey taşınmadı.</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2. %3 parts of the sheet moved: saving writes copies of their .txt files with the new places.</source>
+        <translation>%1 x %2 içine sıkıştırıldı. Sheet&apos;in %3 parçası taşındı: kaydedince .txt dosyalarının yeni yerleri içeren kopyaları yazılır.</translation>
+    </message>
+    <message>
+        <source>Packed into %1 x %2.</source>
+        <translation>%1 x %2 içine sıkıştırıldı.</translation>
+    </message>
+    <message>
+        <source>Written: %1</source>
+        <translation>Yazıldı: %1</translation>
+    </message>
+    <message>
+        <source>, the kill icons&apos; lines in hud_additions.txt</source>
+        <translation>, öldürme ikonlarının satırları hud_additions.txt içinde</translation>
+    </message>
+    <message>
+        <source> and in a copy of hud.txt</source>
+        <translation> ve hud.txt&apos;nin bir kopyasında</translation>
+    </message>
+    <message>
+        <source>, and %1 with the moved parts&apos; places</source>
+        <translation>, ve taşınan parçaların yeni yerleriyle %1</translation>
+    </message>
+    <message>
+        <source>. The sheet is %1 x %2</source>
+        <translation>. Sheet %1 x %2 boyutunda</translation>
+    </message>
+    <message>
+        <source>. Not written: %1</source>
+        <translation>. Yazılamadı: %1</translation>
+    </message>
+    <message>
+        <source>. Copy them into sprites/ of the game.</source>
+        <translation>. Bunları oyunun sprites/ klasörüne kopyala.</translation>
+    </message>
+    <message>
+        <source>%1 kill icons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>%1 öldürme ikonu sheet&apos;e kondu: yerleştir, sonra Sprite&apos;ı kaydet.</translation>
+    </message>
+    <message>
+        <source>%1 weapons put on the sheet: arrange them, then Save sprite.</source>
+        <translation>%1 silah sheet&apos;e kondu: yerleştir, sonra Sprite&apos;ı kaydet.</translation>
+    </message>
+    <message>
+        <source>Not put on: %1</source>
+        <translation>Konamayanlar: %1</translation>
     </message>
     <message>
         <source>Into sheet:</source>
         <translation>Sheet&apos;e ekle:</translation>
-    </message>
-    <message>
-        <source>The sheet&apos;s cells the weapon takes: as it looks, and as it looks selected under it</source>
-        <translation>Silahın kaplayacağı sheet hücreleri: normal hali ve altında seçili hali</translation>
-    </message>
-    <message>
-        <source>Cells:</source>
-        <translation>Hücreler:</translation>
     </message>
     <message>
         <source>The sprite&apos;s name, in sprites/ of the game</source>
@@ -562,6 +813,10 @@ Başarılı: %1 / %2</translation>
         <translation>Klasörü aç</translation>
     </message>
     <message>
+        <source>Add a folder of models...</source>
+        <translation>Bir model klasörü ekle...</translation>
+    </message>
+    <message>
         <source>Save sprite</source>
         <translation>Sprite&apos;ı kaydet</translation>
     </message>
@@ -582,8 +837,8 @@ Başarılı: %1 / %2</translation>
         <translation>Seçili:</translation>
     </message>
     <message>
-        <source>The sheet as it will be written</source>
-        <translation>Sheet&apos;in yazılacak hali</translation>
+        <source>Drag parts; drop one onto another to trade places; arrow keys move the one picked, Shift by 8; right-click for more; double-click a new weapon to edit it.</source>
+        <translation>Parçaları sürükle; yer değiştirmek için birini diğerinin üstüne bırak; ok tuşları seçileni kaydırır, Shift ile 8 piksel; fazlası için sağ tıkla; yeni bir silahı düzenlemek için çift tıkla.</translation>
     </message>
     <message>
         <source>Select the model</source>
@@ -592,6 +847,14 @@ Başarılı: %1 / %2</translation>
     <message>
         <source>Studio models (*.mdl);;All files (*.*)</source>
         <translation>Studio modelleri (*.mdl);;Tüm dosyalar (*.*)</translation>
+    </message>
+    <message>
+        <source>Select the kill icon picture</source>
+        <translation>Öldürme ikonu resmini seç</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.bmp *.tga *.jpg *.jpeg);;All files (*.*)</source>
+        <translation>Resimler (*.png *.bmp *.tga *.jpg *.jpeg);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
         <source>Select the output folder</source>
@@ -606,24 +869,52 @@ Başarılı: %1 / %2</translation>
         <translation>Sprite&apos;lar (*.spr);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
+        <source>Select the game&apos;s hud.txt</source>
+        <translation>Oyunun hud.txt&apos;sini seç</translation>
+    </message>
+    <message>
+        <source>hud.txt (hud.txt);;Text files (*.txt)</source>
+        <translation>hud.txt (hud.txt);;Metin dosyaları (*.txt)</translation>
+    </message>
+    <message>
+        <source>%1 is on the sheet; open the next model.</source>
+        <translation>%1 sheet&apos;te; sıradaki modeli aç.</translation>
+    </message>
+    <message>
+        <source>Select a folder of weapon models</source>
+        <translation>Bir silah modeli klasörü seç</translation>
+    </message>
+    <message>
         <source>Could not open %1</source>
         <translation>%1 açılamadı</translation>
+    </message>
+    <message>
+        <source>Nothing is drawn in %1: black or clear is empty.</source>
+        <translation>%1 içinde çizili bir şey yok: siyah ya da saydam kısımlar boş sayılır.</translation>
     </message>
     <message>
         <source>Nothing of the model is in sight; turn it.</source>
         <translation>Modelden hiçbir şey görünmüyor; döndür.</translation>
     </message>
     <message>
-        <source>%1 has no room for two cells of the weapon list</source>
-        <translation>%1 içinde silah listesinin iki hücresine yer yok</translation>
+        <source>%1 x %2, %3 parts, %4 new weapons, %5 new kill icons, %6% used</source>
+        <translation>%1 x %2, %3 parça, %4 yeni silah, %5 yeni öldürme ikonu, %%6 dolu</translation>
     </message>
     <message>
-        <source>%1 and %2, free</source>
-        <translation>%1 ve %2, boş</translation>
+        <source>Takes the place of d_%1 in this sheet.</source>
+        <translation>Bu sheet&apos;te d_%1 ikonunun yerini alır.</translation>
     </message>
     <message>
-        <source>%1 and %2, over what is there</source>
-        <translation>%1 ve %2, içindekinin üstüne</translation>
+        <source>Replaces the game&apos;s d_%1, now in %2 at %3, %4, %5 x %6: its hud.txt line will name this sheet.</source>
+        <translation>Oyunun d_%1 ikonunun yerine geçer (şu an %2 içinde %3, %4, %5 x %6): hud.txt satırı bu sheet&apos;i gösterecek.</translation>
+    </message>
+    <message>
+        <source>d_%1 is new to hud.txt.</source>
+        <translation>d_%1 hud.txt&apos;de yeni.</translation>
+    </message>
+    <message>
+        <source>Give the game&apos;s hud.txt to see whether d_%1 is the game&apos;s.</source>
+        <translation>d_%1 oyunun kendi ikonu mu görmek için oyunun hud.txt dosyasını ver.</translation>
     </message>
     <message>
         <source>Open a model first.</source>
@@ -632,14 +923,6 @@ Başarılı: %1 / %2</translation>
     <message>
         <source>Could not write %1</source>
         <translation>%1 yazılamadı</translation>
-    </message>
-    <message>
-        <source>Written: %1 and %2.txt. Copy both into sprites/ of the game.</source>
-        <translation>Yazıldı: %1 ve %2.txt. İkisini de oyunun sprites/ klasörüne kopyala.</translation>
-    </message>
-    <message>
-        <source>Written: %1, the weapon in its cells %2 and %3, and %4.txt. Copy both into sprites/ of the game.</source>
-        <translation>Yazıldı: %1 (silah %2. ve %3. hücrelerinde) ve %4.txt. İkisini de oyunun sprites/ klasörüne kopyala.</translation>
     </message>
 </context>
 <context>
@@ -888,10 +1171,6 @@ Output folder: %2</source>
         <translation>Araçlar</translation>
     </message>
     <message>
-        <source>Convert WAV for Goldsrc...</source>
-        <translation>Goldsrc için WAV Dönüştür...</translation>
-    </message>
-    <message>
         <source>League of Legends Models...</source>
         <translation>League of Legends Modelleri...</translation>
     </message>
@@ -970,18 +1249,6 @@ temizle</translation>
         <translation>Dönüştürülen dosyadan sonra dur</translation>
     </message>
     <message>
-        <source>Write
-QC</source>
-        <translation>QC
-yaz</translation>
-    </message>
-    <message>
-        <source>Compile
-model</source>
-        <translation>Modeli
-derle</translation>
-    </message>
-    <message>
         <source>Run studiomdl on the QC to produce the .mdl. Set the location of studiomdl in Settings.</source>
         <translation>.mdl üretmek için QC üzerinde studiomdl çalıştır. studiomdl&apos;nin yerini Ayarlar&apos;dan belirtin.</translation>
     </message>
@@ -1012,10 +1279,6 @@ archive</source>
 aç</translation>
     </message>
     <message>
-        <source>Open REZ, PAK, XFS, VPK or GMA archives</source>
-        <translation>REZ, PAK, XFS, VPK veya GMA arşivlerini aç</translation>
-    </message>
-    <message>
         <source>Close
 archive</source>
         <translation>Arşivi
@@ -1027,33 +1290,15 @@ kapat</translation>
     </message>
     <message>
         <source>Extract
-selected</source>
-        <translation>Seçileni
-çıkar</translation>
-    </message>
-    <message>
-        <source>Extract the selected files to the output folder</source>
-        <translation>Seçili dosyaları çıktı klasörüne çıkar</translation>
-    </message>
-    <message>
-        <source>Extract
 all</source>
         <translation>Tümünü
 çıkar</translation>
-    </message>
-    <message>
-        <source>Extract every file of the archive to the output folder</source>
-        <translation>Arşivdeki tüm dosyaları çıktı klasörüne çıkar</translation>
     </message>
     <message>
         <source>Send to
 Convert</source>
         <translation>Dönüştür&apos;e
 gönder</translation>
-    </message>
-    <message>
-        <source>Extract the selected files and add them to the Convert list</source>
-        <translation>Seçili dosyaları çıkar ve Dönüştür listesine ekle</translation>
     </message>
     <message>
         <source>Open
@@ -1152,12 +1397,6 @@ from images</source>
 oluştur</translation>
     </message>
     <message>
-        <source>Fix
-V3 to V2</source>
-        <translation>V3&apos;ü V2&apos;ye
-düzelt</translation>
-    </message>
-    <message>
         <source>New
 WAD</source>
         <translation>Yeni
@@ -1232,24 +1471,8 @@ gönder</translation>
         <translation>Seçili dokuları WAD sekmesinde açık olan WAD&apos;a ekle</translation>
     </message>
     <message>
-        <source>Convert
-WAV</source>
-        <translation>WAV
-dönüştür</translation>
-    </message>
-    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>Hareketleri bir GoldSrc modelinin iskeletine retarget et...</translation>
-    </message>
-    <message>
-        <source>Look through GoldSrc models: sequences, parts, textures, skeleton...</source>
-        <translation>GoldSrc modellerini incele: sequence&apos;lar, parçalar, dokular, iskelet...</translation>
-    </message>
-    <message>
-        <source>Model
-viewer</source>
-        <translation>Model
-görüntüleyici</translation>
     </message>
     <message>
         <source>Animation Retargeting</source>
@@ -1346,10 +1569,6 @@ görüntüleyici</translation>
         <translation>WAD</translation>
     </message>
     <message>
-        <source>P Model</source>
-        <translation>P Model</translation>
-    </message>
-    <message>
         <source>Placement</source>
         <translation>Yerleşim</translation>
     </message>
@@ -1436,10 +1655,6 @@ görüntüleyici</translation>
     <message>
         <source>Cancelled</source>
         <translation>İptal edildi</translation>
-    </message>
-    <message>
-        <source>Extracting...</source>
-        <translation>Çıkarılıyor...</translation>
     </message>
     <message>
         <source>Done</source>
@@ -1692,14 +1907,6 @@ retarget</translation>
         <translation>Meshleri yoksay</translation>
     </message>
     <message>
-        <source>Extract multiple file to separate folders</source>
-        <translation>Birden fazla dosyayı ayrı klasörlere çıkar</translation>
-    </message>
-    <message>
-        <source>When extracting REZ/PAK/XFS files, create a separate folder for each file</source>
-        <translation>REZ/PAK/XFS dosyalarını çıkarırken her dosya için ayrı bir klasör oluştur</translation>
-    </message>
-    <message>
         <source>Convert textures to BMP (8-bit)</source>
         <translation>Dokuları BMP&apos;ye dönüştür (8-bit)</translation>
     </message>
@@ -1746,14 +1953,6 @@ Animasyon dosyalarını buraya sürükleyip bırakın veya gözat düğmesini ku
         <translation>Animasyon dosyaları (%1);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
-        <source>Drop files or folders here
-
-The operation is picked from the file type.</source>
-        <translation>Dosya veya klasörleri buraya bırakın
-
-İşlem dosya türüne göre seçilir.</translation>
-    </message>
-    <message>
         <source>This model could not be previewed.</source>
         <translation>Bu model önizlenemedi.</translation>
     </message>
@@ -1776,22 +1975,6 @@ The operation is picked from the file type.</source>
     <message>
         <source>DTX to BMP</source>
         <translation>DTX&apos;ten BMP&apos;ye</translation>
-    </message>
-    <message>
-        <source>Extract REZ</source>
-        <translation>REZ çıkar</translation>
-    </message>
-    <message>
-        <source>Extract PAK (CSO)</source>
-        <translation>PAK çıkar (CSO)</translation>
-    </message>
-    <message>
-        <source>Extract XFS</source>
-        <translation>XFS çıkar</translation>
-    </message>
-    <message>
-        <source>Extract VPK / GMA</source>
-        <translation>VPK / GMA çıkar</translation>
     </message>
     <message>
         <source>Extract Unity assets</source>
@@ -1838,26 +2021,6 @@ The operation is picked from the file type.</source>
     <message>
         <source>%1 x %2</source>
         <translation>%1 x %2</translation>
-    </message>
-    <message>
-        <source>REZ archive. Convert extracts it to the output folder.</source>
-        <translation>REZ arşivi. Dönüştür, onu çıktı klasörüne çıkarır.</translation>
-    </message>
-    <message>
-        <source>Browse in Archives</source>
-        <translation>Arşivlerde göz at</translation>
-    </message>
-    <message>
-        <source>Counter-Strike Online PAK archive. Convert extracts it to the output folder.</source>
-        <translation>Counter-Strike Online PAK arşivi. Dönüştür, onu çıktı klasörüne çıkarır.</translation>
-    </message>
-    <message>
-        <source>XFS archive. Convert extracts it to the output folder.</source>
-        <translation>XFS arşivi. Dönüştür, onu çıktı klasörüne çıkarır.</translation>
-    </message>
-    <message>
-        <source>Source engine archive. Convert extracts it to the output folder.</source>
-        <translation>Source motoru arşivi. Dönüştür, onu çıktı klasörüne çıkarır.</translation>
     </message>
     <message>
         <source>GoldSrc view model. Convert makes the p_ and w_ models from it.</source>
@@ -1948,42 +2111,6 @@ The operation is picked from the file type.</source>
 %2</translation>
     </message>
     <message>
-        <source>REZ %1/%2: %p%</source>
-        <translation>REZ %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Invalid file type</source>
-        <translation>Geçersiz dosya türü</translation>
-    </message>
-    <message>
-        <source>Extraction failed</source>
-        <translation>Çıkarma başarısız</translation>
-    </message>
-    <message>
-        <source>PAK %1/%2: %p%</source>
-        <translation>PAK %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Pak extraction failed or was incomplete</source>
-        <translation>PAK çıkarma başarısız oldu veya tamamlanamadı</translation>
-    </message>
-    <message>
-        <source>XFS %1/%2: %p%</source>
-        <translation>XFS %1/%2: %p%</translation>
-    </message>
-    <message>
-        <source>Extracting XFS %1/%2: %3</source>
-        <translation>XFS çıkarılıyor %1/%2: %3</translation>
-    </message>
-    <message>
-        <source>%1 %2/%3: %p%</source>
-        <translation>%1 %2/%3: %p%</translation>
-    </message>
-    <message>
-        <source>%1 extraction failed or was incomplete</source>
-        <translation>%1 çıkarma başarısız oldu veya tamamlanamadı</translation>
-    </message>
-    <message>
         <source>%p%</source>
         <translation>%p%</translation>
     </message>
@@ -2052,20 +2179,6 @@ düzelt</translation>
 to WAV</source>
         <translation>Sesi WAV&apos;a
 dönüştür</translation>
-    </message>
-    <message>
-        <source>Open
-model</source>
-        <translation>Model
-aç</translation>
-    </message>
-    <message>
-        <source>Open GoldSrc models in the viewer: sequences, parts, textures, skeleton...</source>
-        <translation>GoldSrc modellerini görüntüleyicide aç: sequence&apos;lar, parçalar, dokular, iskelet...</translation>
-    </message>
-    <message>
-        <source>Open Models</source>
-        <translation>Model Aç</translation>
     </message>
     <message>
         <source>P Model on Player</source>
@@ -2235,6 +2348,10 @@ aç</translation>
         <translation>Kemik Kontrolcüleri</translation>
     </message>
     <message>
+        <source>Rig</source>
+        <translation>Rig</translation>
+    </message>
+    <message>
         <source>FPS:</source>
         <translation>FPS:</translation>
     </message>
@@ -2285,6 +2402,10 @@ aç</translation>
     <message>
         <source>Load...</source>
         <translation>Yükle...</translation>
+    </message>
+    <message>
+        <source>A reference Rigged SMD for v_ models</source>
+        <translation>v_ modelleri için rig&apos;li referans SMD</translation>
     </message>
     <message>
         <source>Close All</source>
@@ -2971,10 +3092,6 @@ aç</translation>
         <translation>Polygonları Azalt</translation>
     </message>
     <message>
-        <source>%1 → %2 triangles</source>
-        <translation>%1 → %2 üçgen</translation>
-    </message>
-    <message>
         <source>Eye Position</source>
         <translation>Göz Konumu</translation>
     </message>
@@ -3103,6 +3220,78 @@ aç</translation>
         <translation>En Büyük</translation>
     </message>
     <message>
+        <source>Colour</source>
+        <translation>Renk</translation>
+    </message>
+    <message>
+        <source>Selected Bone</source>
+        <translation>Seçili Bone</translation>
+    </message>
+    <message>
+        <source>All Bones</source>
+        <translation>Tüm Bone&apos;lar</translation>
+    </message>
+    <message>
+        <source>Stray Vertices</source>
+        <translation>Başıboş Vertex&apos;ler</translation>
+    </message>
+    <message>
+        <source>Stretch in Sequence</source>
+        <translation>Sequence&apos;taki Esneme</translation>
+    </message>
+    <message>
+        <source>Pick on Model</source>
+        <translation>Model Üzerinden Seç</translation>
+    </message>
+    <message>
+        <source>Click the model to choose the bone of the vertex nearest the click; dragging still turns the view</source>
+        <translation>Tıklanan yere en yakın vertex&apos;in bone&apos;unu seçmek için modele tıkla; sürüklemek görünümü yine döndürür</translation>
+    </message>
+    <message>
+        <source>Show Skeleton</source>
+        <translation>İskeleti Göster</translation>
+    </message>
+    <message>
+        <source>The chosen bone red, the bones under it green, the rest blue</source>
+        <translation>Seçilen bone kırmızı, altındaki bone&apos;lar yeşil, geri kalanı mavi</translation>
+    </message>
+    <message>
+        <source>%1 - %2 vertices</source>
+        <translation>%1 - %2 vertex</translation>
+    </message>
+    <message>
+        <source>Choose a colouring to see which bone moves each vertex.</source>
+        <translation>Her vertex&apos;i hangi bone&apos;un hareket ettirdiğini görmek için bir renklendirme seç.</translation>
+    </message>
+    <message>
+        <source>%1 moves %2 vertices, shown red.</source>
+        <translation>%1, kırmızıyla gösterilen %2 vertex&apos;i hareket ettiriyor.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 bones move vertices, each in a colour of its own.</source>
+        <translation>%2 bone&apos;dan %1 tanesi vertex hareket ettiriyor, her biri kendi renginde.</translation>
+    </message>
+    <message>
+        <source>No stray vertices: every bone&apos;s vertices are one piece in each submodel.</source>
+        <translation>Başıboş vertex yok: her bone&apos;un vertex&apos;leri her submodelde tek parça.</translation>
+    </message>
+    <message>
+        <source>%1 stray vertices, shown yellow: cut off from the rest of their bone and lying on other bones. Most on: %2</source>
+        <translation>%1 başıboş vertex, sarıyla gösteriliyor: bone&apos;larının geri kalanından kopuk ve başka bone&apos;ların üzerinde. En çok: %2</translation>
+    </message>
+    <message>
+        <source>The model has no sequence to measure.</source>
+        <translation>Modelde ölçülecek bir sequence yok.</translation>
+    </message>
+    <message>
+        <source>Nothing stretches much in %1.</source>
+        <translation>%1 içinde fazla esneyen bir şey yok.</translation>
+    </message>
+    <message>
+        <source>Most stretched in %1: an edge by %2% of its length, at %3. Blue changes by a sixth of an edge, red by a whole edge or more.</source>
+        <translation>%1 içinde en çok esneyen: bir kenar boyunun %%2&apos;si kadar, %3 noktasında. Mavi bir kenarın altıda biri, kırmızı bir kenar veya daha fazla değişir.</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Temizle</translation>
     </message>
@@ -3125,6 +3314,10 @@ aç</translation>
     <message>
         <source>Nothing selected: edits move everything</source>
         <translation>Seçim yok: düzenlemeler her şeyi taşır</translation>
+    </message>
+    <message>
+        <source>%1 -&gt; %2 triangles</source>
+        <translation>%1 -&gt; %2 üçgen</translation>
     </message>
     <message>
         <source>Values</source>
@@ -3257,6 +3450,10 @@ aç</translation>
     <message>
         <source>Submodel %1</source>
         <translation>Alt Model %1</translation>
+    </message>
+    <message>
+        <source>%1 is a CSO model of version %2 and is saved as a GoldSrc model of version 10. Replace the file?</source>
+        <translation>%1, %2 sürümlü bir CSO modeli ve 10 sürümlü bir GoldSrc modeli olarak kaydedilir. Dosya değiştirilsin mi?</translation>
     </message>
     <message>
         <source>None (-1)</source>
@@ -3457,10 +3654,6 @@ aç</translation>
     <message>
         <source>SMD files (*.smd)</source>
         <translation>SMD dosyaları (*.smd)</translation>
-    </message>
-    <message>
-        <source>A reference SMD becomes a body part of the shown SMD or QC model, an animation SMD a sequence</source>
-        <translation>Reference SMD, açık SMD veya QC modelinin bir body part&apos;ı olur, animasyon SMD&apos;si ise bir sequence</translation>
     </message>
     <message>
         <source>Compile</source>
@@ -3792,6 +3985,13 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     </message>
 </context>
 <context>
+    <name>QObject</name>
+    <message>
+        <source>Split and Save</source>
+        <translation>Böl ve Kaydet</translation>
+    </message>
+</context>
+<context>
     <name>QcPreview</name>
     <message>
         <source>A player model to wear a reference model&apos;s sequences; none for a model of its own</source>
@@ -3861,10 +4061,6 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Animasyon Retargeting</translation>
     </message>
     <message>
-        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .fbx, .glb, .smd, .mdl or a model a plugin reads.</source>
-        <translation>Hareketleri bir referans modelin iskeletinde oynatır: her hareket, modelin QC&apos;sinin yanında bir SMD ve QC&apos;de bir sequence olur. Kemikler modelin uzunluklarını korur ve yürüyüş bacak boyuna göre ölçeklenir. Kaynak .fbx, .glb, .smd, .mdl veya bir eklentinin okuduğu bir model olabilir.</translation>
-    </message>
-    <message>
         <source>Source</source>
         <translation>Kaynak</translation>
     </message>
@@ -3881,12 +4077,16 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Karakter:</translation>
     </message>
     <message>
-        <source>Left empty, the character&apos;s own animations are used</source>
-        <translation>Boş bırakılırsa karakterin kendi animasyonları kullanılır</translation>
-    </message>
-    <message>
         <source>Add...</source>
         <translation>Ekle...</translation>
+    </message>
+    <message>
+        <source>Add Folder...</source>
+        <translation>Klasör Ekle...</translation>
+    </message>
+    <message>
+        <source>Every motion file in a folder and its subfolders, such as a motion capture archive</source>
+        <translation>Bir klasördeki ve alt klasörlerindeki her hareket dosyası, örneğin bir motion capture arşivi</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3895,6 +4095,14 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Motions:</source>
         <translation>Hareketler:</translation>
+    </message>
+    <message>
+        <source>Words of the file names to show, e.g. throw or 02_</source>
+        <translation>Gösterilecek dosya adı kelimeleri, örn. throw ya da 02_</translation>
+    </message>
+    <message>
+        <source>Filter:</source>
+        <translation>Filtre:</translation>
     </message>
     <message>
         <source>Reference model</source>
@@ -3933,6 +4141,14 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Hareketin aldığı yolu çıkarır; oyuncuyu oyun kendisi yürütür. Savrularak düşülen ölümlerde kapatın</translation>
     </message>
     <message>
+        <source>Split into several models past %1 sequences</source>
+        <translation>%1 sequence&apos;tan sonrasını birkaç modele böl</translation>
+    </message>
+    <message>
+        <source>The game can only play the first %1 sequences of a player. The motions past them go to copies of the model, named after it with _2, _3...</source>
+        <translation>Oyun bir oyuncunun yalnızca ilk %1 sequence&apos;ını oynatabilir. Sonrasındaki hareketler, modelin adına _2, _3... eklenmiş kopyalarına gider.</translation>
+    </message>
+    <message>
         <source>Compile the model</source>
         <translation>Modeli derle</translation>
     </message>
@@ -3965,16 +4181,44 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Hareketler (%1);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
+        <source>Select a folder of motions</source>
+        <translation>Bir hareket klasörü seç</translation>
+    </message>
+    <message>
+        <source>%1 motions added; the folder has more, add its subfolders one by one.</source>
+        <translation>%1 hareket eklendi; klasörde daha fazlası var, alt klasörlerini tek tek ekle.</translation>
+    </message>
+    <message>
+        <source>%1 motions added.</source>
+        <translation>%1 hareket eklendi.</translation>
+    </message>
+    <message>
         <source>Give the character and the QC of the reference model.</source>
         <translation>Karakteri ve referans modelin QC&apos;sini verin.</translation>
+    </message>
+    <message>
+        <source>The QC would have %1 sequences and a model can have %2. Split it into several models, or filter the list to the motions you need.</source>
+        <translation>QC&apos;de %1 sequence olurdu, bir model ise en fazla %2 alabilir. Birkaç modele böl ya da listeyi ihtiyacın olan hareketlere göre filtrele.</translation>
     </message>
     <message>
         <source>Retargeting the motions of %1 files...</source>
         <translation>%1 dosyanın hareketleri retarget ediliyor...</translation>
     </message>
     <message>
+        <source>%1 motions retargeted.</source>
+        <translation>%1 hareket retarget edildi.</translation>
+    </message>
+    <message>
         <source>Select the motions</source>
         <translation>Hareketleri seç</translation>
+    </message>
+    <message>
+        <source>Plays motions on the skeleton of a reference model: each motion becomes an SMD beside the model&apos;s QC and a sequence in it. The bones keep the model&apos;s lengths and the walk is sized by the legs. Sources can be .bvh, .fbx, .glb, .smd, .mdl or a model a plugin reads. A .bvh capture (CMU and other motion capture archives) carries its own skeleton, so motions that are all .bvh need no character.</source>
+        <translation>Hareketleri bir referans modelin iskeletinde oynatır: her hareket, modelin QC&apos;sinin yanında bir SMD ve içinde bir sequence olur. Bone&apos;lar modelin uzunluklarını korur, yürüyüş bacaklara göre ölçeklenir. Kaynaklar .bvh, .fbx, .glb, .smd, .mdl ya da bir eklentinin okuduğu bir model olabilir. Bir .bvh kaydı (CMU ve diğer motion capture arşivleri) kendi iskeletini taşır, bu yüzden hepsi .bvh olan hareketler karakter gerektirmez.</translation>
+    </message>
+    <message>
+        <source>Left empty, the character&apos;s own animations are used. Only the motions the filter shows are retargeted.</source>
+        <translation>Boş bırakılırsa karakterin kendi animasyonları kullanılır. Yalnızca filtrenin gösterdiği hareketler retarget edilir.</translation>
     </message>
     <message>
         <source>Select the QC</source>
@@ -4001,12 +4245,20 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>QC&apos;de iskeletin alınacağı bir body SMD&apos;si yok.</translation>
     </message>
     <message>
+        <source>The QC will have %1 sequences; the game can only play the first %2 on a player.</source>
+        <translation>QC&apos;de %1 sequence olacak; oyun bir oyuncuda yalnızca ilk %2 tanesini oynatabilir.</translation>
+    </message>
+    <message>
         <source>%1: %2 frames at %3 fps</source>
         <translation>%1: %3 fps&apos;de %2 kare</translation>
     </message>
     <message>
         <source>, kept at rest: %1</source>
         <translation>, dinlenme pozunda kalanlar: %1</translation>
+    </message>
+    <message>
+        <source>Split: %1 models to build, each with the model&apos;s own sequences.</source>
+        <translation>Bölme: derlenecek %1 model, her biri modelin kendi sequence&apos;larıyla.</translation>
     </message>
     <message>
         <source>Compiling %1...</source>
@@ -4019,10 +4271,6 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>studiomdl failed: %1</source>
         <translation>studiomdl başarısız oldu: %1</translation>
-    </message>
-    <message>
-        <source>%1 sequences in the QC.</source>
-        <translation>QC&apos;de %1 sequence var.</translation>
     </message>
 </context>
 <context>
@@ -4062,14 +4310,6 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Settings</source>
         <translation>Ayarlar</translation>
-    </message>
-    <message>
-        <source>Model Viewer (.mdl):</source>
-        <translation>Model Görüntüleyici (.mdl):</translation>
-    </message>
-    <message>
-        <source>Path your Half-Life Model Viewer...</source>
-        <translation>Half-Life Model Görüntüleyici yolunu belirtin...</translation>
     </message>
     <message>
         <source>Model Compiler:</source>
@@ -4130,6 +4370,14 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Select studiomdl Executable</source>
         <translation>studiomdl Programını Seç</translation>
+    </message>
+    <message>
+        <source>Register MDL Thumbnailer</source>
+        <translation>MDL Küçük Resim Oluşturucuyu Kaydet</translation>
+    </message>
+    <message>
+        <source>Unregister MDL Thumbnailer</source>
+        <translation>MDL Küçük Resim Oluşturucu Kaydını Kaldır</translation>
     </message>
     <message>
         <source>Select Default Extract Directory</source>
@@ -4196,6 +4444,22 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>VTF Küçük Resim Oluşturucu kaydı başarıyla kaldırıldı.</translation>
     </message>
     <message>
+        <source>MDL Thumbnailer Status: Active</source>
+        <translation>MDL Küçük Resim Oluşturucu Durumu: Etkin</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer Status: Inactive</source>
+        <translation>MDL Küçük Resim Oluşturucu Durumu: Devre Dışı</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully registered.</source>
+        <translation>MDL Küçük Resim Oluşturucu başarıyla kaydedildi.</translation>
+    </message>
+    <message>
+        <source>MDL Thumbnailer has been successfully unregistered.</source>
+        <translation>MDL Küçük Resim Oluşturucu kaydı başarıyla kaldırıldı.</translation>
+    </message>
+    <message>
         <source>Context Menu Status: Active</source>
         <translation>Sağ Tık Menüsü Durumu: Etkin</translation>
     </message>
@@ -4220,10 +4484,6 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Gözat...</translation>
     </message>
     <message>
-        <source>Model Viewers (Half-Life)</source>
-        <translation>Model Görüntüleyiciler (Half-Life)</translation>
-    </message>
-    <message>
         <source>Shells</source>
         <translation>Kabuk Entegrasyonu</translation>
     </message>
@@ -4242,10 +4502,6 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Unregister VTF Thumbnailer</source>
         <translation>VTF Küçük Resim Oluşturucu Kaydını Kaldır</translation>
-    </message>
-    <message>
-        <source>Select Model Viewer Executable</source>
-        <translation>Model Görüntüleyici Uygulaması Seç</translation>
     </message>
     <message>
         <source>Model Compiler (Half-Life)</source>
@@ -4332,6 +4588,17 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Loading...</source>
         <translation>Yükleniyor...</translation>
+    </message>
+</context>
+<context>
+    <name>SourceLineDialog</name>
+    <message>
+        <source>Save</source>
+        <translation>Kaydet</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved.</source>
+        <translation>%1 kaydedilemedi.</translation>
     </message>
 </context>
 <context>
@@ -5474,10 +5741,6 @@ Hata: %1</translation>
         <translation>Bu doku çözülemedi.</translation>
     </message>
     <message>
-        <source>Open textures from the ribbon, or drop them here.</source>
-        <translation>Şeritten doku açın ya da buraya bırakın.</translation>
-    </message>
-    <message>
         <source>No texture selected.</source>
         <translation>Doku seçilmedi.</translation>
     </message>
@@ -6169,17 +6432,6 @@ Dokular: %1</translation>
     <message>
         <source>Save error</source>
         <translation>Kaydetme hatası</translation>
-    </message>
-</context>
-<context>
-    <name>SourceLineDialog</name>
-    <message>
-        <source>Save</source>
-        <translation>Kaydet</translation>
-    </message>
-    <message>
-        <source>%1 could not be saved.</source>
-        <translation>%1 kaydedilemedi.</translation>
     </message>
 </context>
 </TS>
