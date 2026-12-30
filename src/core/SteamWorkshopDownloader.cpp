@@ -17,16 +17,20 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QNetworkReply>
-#include <QSslError>
 #include <QEventLoop>
 #include <QTimer>
 #include <algorithm>
 
 #ifdef _WIN32
 #include <windows.h>
+#include <softpub.h>
+#include <wintrust.h>
+#pragma comment(lib, "wintrust.lib")
+#pragma comment(lib, "crypt32.lib")
 #endif
 
 static const char* kUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
@@ -47,7 +51,6 @@ static QByteArray httpReq(const QString& urlStr, const QByteArray& postData = QB
     }
 
     QNetworkReply* reply = postData.isEmpty() ? manager.get(request) : manager.post(request, postData);
-    QObject::connect(reply, &QNetworkReply::sslErrors, reply, qOverload<const QList<QSslError>&>(&QNetworkReply::ignoreSslErrors));
 
     QEventLoop loop;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
@@ -74,7 +77,6 @@ static bool downloadFileHttp(const QString& urlStr, const QString& destinationPa
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
 
     QNetworkReply* reply = manager.get(request);
-    QObject::connect(reply, &QNetworkReply::sslErrors, reply, qOverload<const QList<QSslError>&>(&QNetworkReply::ignoreSslErrors));
 
     qint64 bytesDownloaded = 0;
     QObject::connect(reply, &QNetworkReply::readyRead, [&]() {
@@ -107,6 +109,51 @@ static bool downloadFileHttp(const QString& urlStr, const QString& destinationPa
     bool success = (reply->error() == QNetworkReply::NoError) && bytesDownloaded > 0;
     reply->deleteLater();
     return success;
+}
+
+QString SteamWorkshopDownloader::steamCmdFolder()
+{
+    // beside a portable program; an installed one may not write to its own folder
+    const QDir programDir(QCoreApplication::applicationDirPath());
+    if (QTemporaryFile(programDir.filePath(QStringLiteral("steamcmd_XXXXXX"))).open())
+        return programDir.filePath(QStringLiteral("steamcmd"));
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("steamcmd"));
+}
+
+bool SteamWorkshopDownloader::isSignedByValve(const QString& exePath)
+{
+#ifdef _WIN32
+    const std::wstring path = QDir::toNativeSeparators(exePath).toStdWString();
+    WINTRUST_FILE_INFO file{};
+    file.cbStruct = sizeof(file);
+    file.pcwszFilePath = path.c_str();
+    WINTRUST_DATA trust{};
+    trust.cbStruct = sizeof(trust);
+    trust.dwUIChoice = WTD_UI_NONE;
+    trust.fdwRevocationChecks = WTD_REVOKE_NONE;
+    trust.dwUnionChoice = WTD_CHOICE_FILE;
+    trust.pFile = &file;
+    trust.dwStateAction = WTD_STATEACTION_VERIFY;
+    GUID action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
+    const HWND noWindow = static_cast<HWND>(INVALID_HANDLE_VALUE);
+    bool valve = false;
+    if (WinVerifyTrust(noWindow, &action, &trust) == ERROR_SUCCESS)
+    {
+        CRYPT_PROVIDER_DATA* provider = WTHelperProvDataFromStateData(trust.hWVTStateData);
+        CRYPT_PROVIDER_SGNR* signer = provider ? WTHelperGetProvSignerFromChain(provider, 0, FALSE, 0) : nullptr;
+        CRYPT_PROVIDER_CERT* cert = signer ? WTHelperGetProvCertFromChain(signer, 0) : nullptr;
+        wchar_t name[128] = {};
+        char organization[] = szOID_ORGANIZATION_NAME;
+        if (cert && CertGetNameStringW(cert->pCert, CERT_NAME_ATTR_TYPE, 0, organization, name, 128) > 1)
+            valve = wcscmp(name, L"Valve") == 0 || wcscmp(name, L"Valve Corp.") == 0;  // the installer's and the updated one's
+    }
+    trust.dwStateAction = WTD_STATEACTION_CLOSE;
+    WinVerifyTrust(noWindow, &action, &trust);
+    return valve;
+#else
+    Q_UNUSED(exePath);
+    return true;
+#endif
 }
 
 SteamWorkshopDownloader::SteamWorkshopDownloader(QObject* parent)
@@ -247,14 +294,13 @@ void SteamWorkshopDownloader::downloadFile(const QString& fileUrl, const QString
     }
 
     QThread* worker = QThread::create([this, appId, publishedFileId, destinationPath]() {
-        QString appDir = QCoreApplication::applicationDirPath();
-        QString steamCmdFolder = QDir(appDir).filePath(QStringLiteral("steamcmd"));
+        const QString steamCmdFolder = SteamWorkshopDownloader::steamCmdFolder();
         QString steamCmdExe = QDir(steamCmdFolder).filePath(QStringLiteral("steamcmd.exe"));
 
-        // If SteamCMD is missing in application directory, auto-download official steamcmd.zip
+        // If SteamCMD is missing, auto-download official steamcmd.zip
         if (!QFile::exists(steamCmdExe)) {
             QMetaObject::invokeMethod(this, [this]() {
-                emit downloadStatusMessage(QStringLiteral("SteamCMD not found in app directory. Auto-downloading SteamCMD..."));
+                emit downloadStatusMessage(QStringLiteral("SteamCMD not found. Auto-downloading SteamCMD..."));
             });
 
             QDir().mkpath(steamCmdFolder);
@@ -272,8 +318,8 @@ void SteamWorkshopDownloader::downloadFile(const QString& fileUrl, const QString
 
                 QProcess unzipProc;
                 QString cmd = QString(QStringLiteral("Expand-Archive -Path '%1' -DestinationPath '%2' -Force"))
-                    .arg(zipPath)
-                    .arg(steamCmdFolder);
+                    .arg(QString(zipPath).replace(QLatin1Char('\''), QStringLiteral("''")),
+                         QString(steamCmdFolder).replace(QLatin1Char('\''), QStringLiteral("''")));
 
                 unzipProc.start(QStringLiteral("powershell"), QStringList() << QStringLiteral("-NoProfile") << QStringLiteral("-Command") << cmd);
                 unzipProc.waitForFinished(30000);
@@ -286,6 +332,13 @@ void SteamWorkshopDownloader::downloadFile(const QString& fileUrl, const QString
         if (!QFile::exists(steamCmdExe)) {
             QMetaObject::invokeMethod(this, [this, destinationPath]() {
                 emit downloadFinished(false, destinationPath, QStringLiteral("SteamCMD could not be found."));
+            });
+            return;
+        }
+
+        if (!isSignedByValve(steamCmdExe)) {
+            QMetaObject::invokeMethod(this, [this, destinationPath, steamCmdExe]() {
+                emit downloadFinished(false, destinationPath, QStringLiteral("%1 is not signed by Valve and was not started. Delete it and try again.").arg(QDir::toNativeSeparators(steamCmdExe)));
             });
             return;
         }

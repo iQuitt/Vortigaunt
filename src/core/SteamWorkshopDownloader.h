@@ -32,6 +32,8 @@ public:
     ~SteamWorkshopDownloader() override = default;
 
     static uint64_t extractWorkshopId(const QString& inputStr);
+    static QString steamCmdFolder();
+    static bool isSignedByValve(const QString& exePath);
 
     void fetchItemDetails(uint64_t publishedFileId);
 
