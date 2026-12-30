@@ -329,22 +329,22 @@ bool ExtractPAK(const std::string& pakPath, const std::string& outDir)
         }
 
         fs::path outFilePath = outPath;
-        outFilePath /= fs::path(entry.FilePath);
+        outFilePath /= FileIO::safeRelativePath(String_UTF16toUTF8(entry.FilePath));
 
         fs::create_directories(outFilePath.parent_path());
 
         const bool writeRes =
-            WriteBufferToFile(vOutBuf, outFilePath.string());
+            WriteBufferToFile(vOutBuf, FileIO::fromPath(outFilePath));
 
         if (writeRes == false)
         {
             printf("  Failed to write unpacked file to %s\n",
-                        outFilePath.string().c_str());
+                        FileIO::fromPath(outFilePath).c_str());
             continue;
         }
 
         printf("  Wrote decrypted file to %s\n",
-                    outFilePath.string().c_str());
+                    FileIO::fromPath(outFilePath).c_str());
         ++okCount;
     }
 
