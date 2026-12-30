@@ -41,6 +41,7 @@
 
 #include "utils/Bmp.h"
 #include "utils/ImageUtils.h"
+#include "utils/FileIO.h"
 #include "ui/UiUtils.h"
 
 namespace {
@@ -1406,6 +1407,7 @@ void SpriteViewerWindow::onQuickSave()
     // Save directly to the current file path
     QApplication::setOverrideCursor(Qt::WaitCursor);
     
+    FileIO::keepOriginal(FileIO::toPath(m_currentSpritePath.toStdString()));
     if (!m_spriteLoader.saveFile(m_currentSpritePath.toStdString())) {
         QApplication::restoreOverrideCursor();
         QMessageBox::warning(this, tr("Error"), tr("Failed to save sprite."));
@@ -1430,6 +1432,7 @@ void SpriteViewerWindow::onSaveAsSprite()
     
     QApplication::setOverrideCursor(Qt::WaitCursor);
     
+    FileIO::keepOriginal(FileIO::toPath(outputPath.toStdString()));
     if (!m_spriteLoader.saveFile(outputPath.toStdString())) {
         QApplication::restoreOverrideCursor();
         QMessageBox::warning(this, tr("Error"), tr("Failed to save sprite."));

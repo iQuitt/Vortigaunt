@@ -18,6 +18,7 @@
 #endif
 
 #include <fstream>
+#include <sstream>
 #include <algorithm>
 #include <cstring>
 #include <cmath>
@@ -495,13 +496,7 @@ bool WadArchive::save(const std::string& outputPath)
     Vortigaunt_Printf("Saving WAD file: " + outputPath);
     Vortigaunt_Printf("  Textures: " + std::to_string(m_textures.size()));
     
-    std::ofstream file(FileIO::toPath(outputPath), std::ios::binary);
-    if (!file)
-    {
-        Vortigaunt_Printf("ERROR: Cannot create WAD file: " + outputPath);
-        return false;
-    }
-    
+    std::ostringstream file(std::ios::binary);
     WadHeader header;
     std::memcpy(header.signature, WadConstants::SIGNATURE, 4);
     header.numTextures = static_cast<uint32_t>(m_textures.size());
@@ -582,7 +577,11 @@ bool WadArchive::save(const std::string& outputPath)
     file.seekp(8);
     file.write(reinterpret_cast<char*>(&dirOffset), 4);
     
-    file.close();
+    if (!file.good() || !FileIO::replaceFile(outputPath, file.view()))
+    {
+        Vortigaunt_Printf("ERROR: Could not write WAD file: " + outputPath);
+        return false;
+    }
     
     m_currentWadPath = outputPath;
     Vortigaunt_Printf("^2WAD file saved successfully");

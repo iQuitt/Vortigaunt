@@ -6,6 +6,7 @@
 #include "ui/UiUtils.h"
 #include "ui/widgets/PaletteWidget.h"
 #include "ui/widgets/TextureView.h"
+#include "utils/FileIO.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -544,6 +545,7 @@ void WadMakerDialog::onSaveWad()
     }
 
 
+    FileIO::keepOriginal(FileIO::toPath(m_currentFilePath.toStdString()));
     if (m_wadMaker->save(m_currentFilePath.toStdString()))
     {
         setModified(false);
@@ -570,6 +572,7 @@ void WadMakerDialog::onSaveWadAs()
         path += ".wad";
 
 
+    FileIO::keepOriginal(FileIO::toPath(path.toStdString()));
     if (m_wadMaker->save(path.toStdString()))
     {
         m_currentFilePath = path;

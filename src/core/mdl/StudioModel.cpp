@@ -494,9 +494,7 @@ size_t appendRoom(std::vector<uint8_t>& file, size_t size)
 
 bool writeFile(const std::filesystem::path& path, const std::vector<uint8_t>& data)
 {
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    out.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
-    return out.good();
+    return FileIO::replaceFile(path, data.data(), data.size());
 }
 
 }  // namespace
@@ -1228,14 +1226,11 @@ bool StudioModel::TransformBoneVertices(const std::string& inputPath, const std:
     }
 
     const std::filesystem::path output = FileIO::toPath(outputPath);
-    std::ofstream out(output, std::ios::binary);
-    out.write(reinterpret_cast<const char*>(file.data()), static_cast<std::streamsize>(file.size()));
-    if (!out.good())
+    if (!writeFile(output, file))
     {
         error = "Could not write " + outputPath;
         return false;
     }
-    out.close();
 
     std::error_code ec;
     if (intAt(file, 180) == 0 && !std::filesystem::equivalent(input, output, ec))
@@ -1274,9 +1269,7 @@ bool StudioModel::AddTextureFlags(const std::string& path, int flags, std::strin
         const int32_t value = intAt(file, at) | flags;
         std::memcpy(file.data() + at, &value, 4);
     }
-    std::ofstream out(FileIO::toPath(path), std::ios::binary | std::ios::trunc);
-    out.write(reinterpret_cast<const char*>(file.data()), static_cast<std::streamsize>(file.size()));
-    if (!out.good())
+    if (!writeFile(FileIO::toPath(path), file))
     {
         error = "Could not write " + path;
         return false;

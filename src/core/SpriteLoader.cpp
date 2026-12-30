@@ -10,6 +10,7 @@
 #include "utils/Dds.h"
 
 #include <fstream>
+#include <sstream>
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
@@ -396,9 +397,7 @@ bool SpriteLoader::saveFile(const std::string& outputPath)
         return false;
     }
     
-    std::ofstream outFile(FileIO::toPath(outputPath), std::ios::binary);
-    if (!outFile.is_open())
-        return false;
+    std::ostringstream outFile(std::ios::binary);
     
     // GoldSrc rejects frames with an odd width or height, so grow them before writing.
     // (https://github.com/SanyaSho/BarsTech_goldsrc_compatible_public/blob/6f0585d4d6c6d84bbfad30c3a52c527177e99d2b/engine/gl_draw.cpp#L1600)
@@ -447,8 +446,7 @@ bool SpriteLoader::saveFile(const std::string& outputPath)
         outFile.write(reinterpret_cast<const char*>(frame.pixel_data.data()), frame.pixel_data.size());
     }
     
-    outFile.close();
-    return true;
+    return outFile.good() && FileIO::replaceFile(outputPath, outFile.view());
 }
 
 bool SpriteLoader::createSpriteV2(const std::string& outputPath,const std::vector<std::string>& framePaths,int32_t spriteType,int32_t textureFormat,const std::vector<uint8_t>& bgColor,float contrast)
@@ -513,9 +511,7 @@ bool SpriteLoader::createSpriteV2(const std::string& outputPath,const std::vecto
 	colorTable.append(qRgb(0, 0, 255));// blue is transparency key
     
     // Write sprite file
-    std::ofstream outFile(FileIO::toPath(outputPath), std::ios::binary);
-    if (!outFile)
-        return false;
+    std::ostringstream outFile(std::ios::binary);
     
     // Write IDSP header
     uint32_t idsp = 0x50534449; // "IDSP" in little-endian
@@ -615,8 +611,7 @@ bool SpriteLoader::createSpriteV2(const std::string& outputPath,const std::vecto
         outFile.write(reinterpret_cast<const char*>(pixelData.data()), width * height);
     }
     
-    outFile.close();
-    return true;
+    return outFile.good() && FileIO::replaceFile(outputPath, outFile.view());
 #else
     return false;
 #endif
@@ -682,9 +677,7 @@ bool SpriteLoader::createSpriteV3(const std::string& outputPath, const std::vect
     if (encodedFrames.empty())
         return false;
 
-    std::ofstream outFile(FileIO::toPath(outputPath), std::ios::binary);
-    if (!outFile)
-        return false;
+    std::ostringstream outFile(std::ios::binary);
 
     const uint32_t idsp = 0x50534449;  // "IDSP"
     const int32_t version = 3;
@@ -710,7 +703,7 @@ bool SpriteLoader::createSpriteV3(const std::string& outputPath, const std::vect
                       static_cast<std::streamsize>(dds.size()));
     }
 
-    return outFile.good();
+    return outFile.good() && FileIO::replaceFile(outputPath, outFile.view());
 #else
     (void)outputPath; (void)framePaths; (void)spriteType; (void)textureFormat; (void)synchType;
     return false;
@@ -783,9 +776,7 @@ bool SpriteLoader::convertV3ToV2(const std::string& inputPath, const std::string
     colorTable.append(qRgb(0, 0, 255));
     
     // Write V2 sprite file
-    std::ofstream outFile(FileIO::toPath(outputPath), std::ios::binary);
-    if (!outFile)
-        return false;
+    std::ostringstream outFile(std::ios::binary);
     
     // Write IDSP header
     uint32_t idsp = 0x50534449; // little-endian "IDSP"
@@ -889,8 +880,7 @@ bool SpriteLoader::convertV3ToV2(const std::string& inputPath, const std::string
         outFile.write(reinterpret_cast<const char*>(pixelData.data()), width * height);
     }
     
-    outFile.close();
-    return true;
+    return outFile.good() && FileIO::replaceFile(outputPath, outFile.view());
 #else
     return false;
 #endif

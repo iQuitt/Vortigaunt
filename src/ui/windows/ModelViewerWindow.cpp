@@ -13,6 +13,7 @@
 #include "core/mdl/StudioSimplify.h"
 #include "core/mdl/StudioSplit.h"
 #include "core/mdl/StudioRigCheck.h"
+#include "utils/FileIO.h"
 #include "ui/widgets/UvMapEditor.h"
 #ifdef ENABLE_AUTORIG
 #include "core/autorig/RigCompare.h"
@@ -3617,6 +3618,10 @@ bool ModelViewerWindow::saveAs(const QString& path)
         QMessageBox::question(this, tr("Save"), tr("%1 is a CSO model of version %2 and is saved as a GoldSrc model of version 10. Replace the file?").arg(QFileInfo(whole).fileName()).arg(fileVersion),
                               QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
         return false;
+    // the textures of nameT.mdl are written too
+    const std::filesystem::path target = FileIO::toPath(whole.toStdString());
+    FileIO::keepOriginal(target);
+    if (shown->model->externalTextures) FileIO::keepOriginal(target.parent_path() / (target.stem() += "T.mdl"));
     std::string error;
     if (!shown->model->Save(whole.toStdString(), error))
     {

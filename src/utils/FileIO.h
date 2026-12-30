@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <cstdio>
 
@@ -14,6 +15,9 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <io.h>
+#else
+#include <unistd.h>
 #endif
 
 namespace FileIO {
@@ -133,6 +137,56 @@ inline bool readText(const std::string& utf8Path, std::string& out)
         return false;
     out.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
     return true;
+}
+
+// Writes the whole file beside its target and only then puts it in the target's place: a full disk or a crash
+// leaves the old file as it was. A linked target keeps its link.
+inline bool replaceFile(const std::filesystem::path& path, const void* data, size_t size)
+{
+    std::error_code ec;
+    const std::filesystem::path target = std::filesystem::is_symlink(path, ec) ? std::filesystem::weakly_canonical(path, ec) : path;
+    if (target.empty()) return false;
+    std::filesystem::path written = target;
+    written += ".vortigaunt_tmp";
+    FILE* file = openFile(fromPath(written), "wb");
+    if (!file) return false;
+    bool done = fwrite(data, 1, size, file) == size && fflush(file) == 0;
+#ifdef _WIN32
+    done = done && _commit(_fileno(file)) == 0;
+#else
+    done = done && fsync(fileno(file)) == 0;
+#endif
+    done = fclose(file) == 0 && done;
+    if (done)
+    {
+        std::filesystem::rename(written, target, ec);
+#ifdef _WIN32
+        // a virus scanner can hold either file for a moment
+        for (int again = 0; ec && again < 5; again++)
+        {
+            Sleep(50);
+            std::filesystem::rename(written, target, ec);
+        }
+#endif
+        done = !ec;
+    }
+    if (!done) std::filesystem::remove(written, ec);
+    return done;
+}
+
+inline bool replaceFile(const std::string& utf8Path, std::string_view data)
+{
+    return replaceFile(toPath(utf8Path), data.data(), data.size());
+}
+
+// name.mdl.bak from name.mdl, made once: later saves keep the first copy
+inline void keepOriginal(const std::filesystem::path& path)
+{
+    std::filesystem::path copy = path;
+    copy += ".bak";
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(path, ec) || std::filesystem::exists(copy, ec)) return;
+    if (!std::filesystem::copy_file(path, copy, ec)) std::filesystem::remove(copy, ec);
 }
 
 // ".fbx" for "Model.FBX"
