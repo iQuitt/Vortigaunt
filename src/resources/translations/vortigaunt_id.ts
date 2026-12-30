@@ -2075,6 +2075,28 @@ model</translation>
         <source>Archives, sprites, WADs and other textures open in their own tabs.</source>
         <translation>Arsip, sprite, WAD, dan tekstur lain dibuka di tabnya masing-masing.</translation>
     </message>
+    <message>
+        <source>Decompile
+model</source>
+        <translation>Dekompilasi
+model</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>Dekompilasi file MDL menjadi SMD, BMP, dan QC, serta atur opsi yang dipakai menu Explorer</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>Kompilasi file QC dengan studiomdl, dan atur flag yang dipakai menu Explorer</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Dekompilasi</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Kompilasi</translation>
+    </message>
 </context>
 <context>
     <name>ModelViewerWindow</name>
@@ -4270,6 +4292,34 @@ tetap) sehingga efek biasanya muat dalam satu .mdl.</translation>
         <source>Compile and view</source>
         <translation>Kompilasi dan lihat</translation>
     </message>
+    <message>
+        <source>Add files...</source>
+        <translation>Tambah file...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Bersihkan</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Dekompilasi</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>Konversi</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Kompilasi</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opsi</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>Tambah file</translation>
+    </message>
 </context>
 <context>
     <name>SkinCardWidget</name>
@@ -6120,6 +6170,137 @@ Tekstur: %1</translation>
     <message>
         <source>%1 could not be saved.</source>
         <translation>%1 tidak dapat disimpan.</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>Disimpan saat diubah. Menu klik kanan Explorer dan Model Viewer juga memakainya saat mengompilasi.</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>Disimpan saat diubah. Menu klik kanan Explorer juga memakainya saat mendekompilasi.</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>Batalkan putaran 90 derajat dari studiomdl</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>studiomdl memutar setiap model 90 derajat, kebiasaan dari Quake. Jika aktif, file SMD menghadap seperti saat model dibuat (-Y, tampak depan Blender). QC tetap menghasilkan model yang sama.</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>Cerminkan model (kiri dan kanan ditukar)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>Mesh, animasi, attachment, dan hitbox menjadi bayangan cerminnya, sehingga model v_ kidal menjadi tangan kanan. Kompilasi QC untuk mendapatkan model yang dicerminkan. Nama tulang tetap, dan tulisan pada tekstur terbaca terbalik.</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>Tulis mesh referensi</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>Jika dimatikan, QC tetap menyebut file ini tetapi file tidak ditulis</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>Tulis animasi</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>Tulis tekstur</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>Folder output: di samping model</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>Telusur...</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>Folder output</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>Abaikan peringatan</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>Lanjutkan saat sebuah tulang punya induk berbeda di file SMD yang berbeda</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>Tekstur pangkat dua</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>Jadikan setiap sisi tekstur pangkat dua</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>Potong tekstur sesuai UV</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>Simpan hanya bagian tekstur yang dipakai model, seperti studiomdl pertama. Hanya dikenali studiomdl milik Vortigaunt</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>Balik semua segitiga</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>Membalik semua sisi, untuk mesh yang menampilkan bagian belakangnya</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>Tandai segitiga terbalik</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>Memberi segitiga terbalik tekstur ..\white.bmp agar mudah ditemukan</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>Tandai normal yang salah</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>Memberi segitiga dengan normal salah tekstur ..\white.bmp agar mudah ditemukan</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>Cetak hitbox</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>Menulis hitbox yang dibuat ke output kompilasi</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>Haluskan normal yang lebih dekat dari (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>Normal di satu titik dalam sudut ini disatukan. Nilai bawaan studiomdl adalah 2 derajat</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>Bagi animasi menjadi file berukuran (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>Animasi yang melebihi ukuran ini masuk ke model01.mdl, model02.mdl, dan seterusnya</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>Argumen studiomdl lain, misalnya %1</translation>
     </message>
 </context>
 </TS>

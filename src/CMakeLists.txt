@@ -85,6 +85,7 @@ set(VORTIGAUNT_GUI_HEADERS
     ui/dialogs/HudSpriteDialog.h
     ui/dialogs/RetargetDialog.h
     ui/dialogs/ShellActionDialog.h
+    ui/StudioOptions.h
     ui/widgets/QcPreview.h
     ui/HudIcon.h
 
@@ -209,6 +210,7 @@ set(VORTIGAUNT_GUI
     ui/dialogs/HudSpriteDialog.cpp
     ui/dialogs/RetargetDialog.cpp
     ui/dialogs/ShellActionDialog.cpp
+    ui/StudioOptions.cpp
     ui/widgets/QcPreview.cpp
     ui/HudIcon.cpp
 

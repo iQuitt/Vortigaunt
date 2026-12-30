@@ -4,6 +4,7 @@
 #include "ShellActionDialog.h"
 #include "SettingsDialog.h"
 #include "ui/InstanceChannel.h"
+#include "ui/StudioOptions.h"
 #include "core/QCFile.h"
 #include "core/converters/FbxGlbConverter.h"
 #include "core/mdl/StudioDecompiler.h"
@@ -13,14 +14,19 @@
 #include <QApplication>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDirIterator>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPlainTextEdit>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSplitter>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -84,15 +90,23 @@ int runViewer(const QStringList& files)
 }
 }
 
-ShellActionDialog::ShellActionDialog(const QString& action, QWidget* parent)
-    : QDialog(parent), m_action(action)
+ShellActionDialog::ShellActionDialog(const QString& action, QWidget* parent, bool panel)
+    : QDialog(parent), m_action(action), m_panel(panel)
 {
+    setAcceptDrops(true);
     if (action == QLatin1String("decompile")) setWindowTitle(tr("Decompile model"));
     else if (action == QLatin1String("convert")) setWindowTitle(tr("Convert to GoldSrc"));
     else setWindowTitle(tr("Compile model"));
     resize(640, 420);
 
     auto* layout = new QVBoxLayout(this);
+    StudioOptionsPanel* options = nullptr;
+    if (action != QLatin1String("convert"))
+    {
+        options = new StudioOptionsPanel(action != QLatin1String("decompile"));
+        options->setVisible(panel);
+        layout->addWidget(options);
+    }
     auto* splitter = new QSplitter(Qt::Vertical);
     m_list = new QListWidget();
     m_list->setObjectName(QStringLiteral("files"));
@@ -113,6 +127,23 @@ ShellActionDialog::ShellActionDialog(const QString& action, QWidget* parent)
     layout->addWidget(m_progress);
 
     auto* buttons = new QHBoxLayout();
+    m_addButton = new QPushButton(tr("Add files..."));
+    m_clearButton = new QPushButton(tr("Clear"));
+    m_runButton = new QPushButton(action == QLatin1String("decompile") ? tr("Decompile") : action == QLatin1String("convert") ? tr("Convert") : tr("Compile"));
+    m_runButton->setObjectName(QStringLiteral("run"));
+    m_runButton->setEnabled(false);
+    if (options && !panel)
+    {
+        // Explorer's window begins at once; other options are for running it again
+        auto* optionsButton = new QPushButton(tr("Options"));
+        optionsButton->setObjectName(QStringLiteral("options"));
+        optionsButton->setCheckable(true);
+        connect(optionsButton, &QPushButton::toggled, options, &QWidget::setVisible);
+        buttons->addWidget(optionsButton);
+    }
+    buttons->addWidget(m_addButton);
+    buttons->addWidget(m_clearButton);
+    buttons->addWidget(m_runButton);
     buttons->addStretch();
     m_openButton = new QPushButton(tr("Open folder"));
     m_viewButton = new QPushButton(tr("View model"));
@@ -122,7 +153,20 @@ ShellActionDialog::ShellActionDialog(const QString& action, QWidget* parent)
     buttons->addWidget(m_openButton);
     buttons->addWidget(m_viewButton);
     buttons->addWidget(closeButton);
+    closeButton->setVisible(!panel);
+    for (QPushButton* button : findChildren<QPushButton*>()) button->setAutoDefault(false);
     layout->addLayout(buttons);
+
+    connect(m_addButton, &QPushButton::clicked, this, [this]() {
+        const QStringList patterns = suffixes().replaceInStrings(QRegularExpression(QStringLiteral("^")), QStringLiteral("*."));
+        addFiles(QFileDialog::getOpenFileNames(this, tr("Add files"), QString(), patterns.join(QLatin1Char(' '))));
+    });
+    connect(m_clearButton, &QPushButton::clicked, this, [this]() {
+        m_list->clear();
+        m_runButton->setEnabled(false);
+        showItem();
+    });
+    connect(m_runButton, &QPushButton::clicked, this, &ShellActionDialog::start);
 
     connect(m_list, &QListWidget::currentItemChanged, this, &ShellActionDialog::showItem);
     connect(m_openButton, &QPushButton::clicked, this, [this]() {
@@ -135,6 +179,81 @@ ShellActionDialog::ShellActionDialog(const QString& action, QWidget* parent)
     connect(closeButton, &QPushButton::clicked, this, &ShellActionDialog::reject);
 }
 
+ShellActionDialog::~ShellActionDialog()
+{
+    m_cancel = true;
+    if (m_worker.joinable()) m_worker.join();
+}
+
+QStringList ShellActionDialog::suffixes() const
+{
+    if (m_action == QLatin1String("decompile")) return { QStringLiteral("mdl") };
+    if (m_action == QLatin1String("convert")) return { QStringLiteral("fbx"), QStringLiteral("glb"), QStringLiteral("gltf") };
+    return { QStringLiteral("qc") };
+}
+
+void ShellActionDialog::dragEnterEvent(QDragEnterEvent* event)
+{
+    for (const QUrl& url : event->mimeData()->urls())
+    {
+        const QFileInfo file(url.toLocalFile());
+        if (file.isDir() || suffixes().contains(file.suffix(), Qt::CaseInsensitive)) return event->acceptProposedAction();
+    }
+}
+
+void ShellActionDialog::dropEvent(QDropEvent* event)
+{
+    QStringList files;
+    for (const QUrl& url : event->mimeData()->urls())
+    {
+        const QFileInfo dropped(url.toLocalFile());
+        if (dropped.isDir())
+        {
+            QDirIterator inside(dropped.filePath(), QDir::Files, QDirIterator::Subdirectories);
+            while (inside.hasNext())
+                if (const QFileInfo file(inside.next()); suffixes().contains(file.suffix(), Qt::CaseInsensitive)) files << file.filePath();
+        }
+        else if (suffixes().contains(dropped.suffix(), Qt::CaseInsensitive))
+            files << dropped.filePath();
+    }
+    event->acceptProposedAction();
+    addFiles(files);
+}
+
+void ShellActionDialog::setBusy(bool busy)
+{
+    m_busy = busy;
+    setProperty("vortigauntBusy", busy);
+    m_progress->setVisible(busy);
+    m_clearButton->setEnabled(!busy);
+    m_runButton->setEnabled(!busy && m_list->count() > 0);
+}
+
+QListWidgetItem* ShellActionDialog::itemOf(const QString& path) const
+{
+    for (int i = 0; i < m_list->count(); ++i)
+        if (m_list->item(i)->data(PathRole).toString() == path) return m_list->item(i);
+    return nullptr;
+}
+
+void ShellActionDialog::enqueue(QListWidgetItem* item)
+{
+    const QString path = item->data(PathRole).toString();
+    if (m_queue.contains(path)) return;
+    item->setText(tr("%1: waiting").arg(QFileInfo(path).fileName()));
+    item->setData(Qt::ForegroundRole, QVariant());
+    item->setData(DetailsRole, QVariant());
+    m_queue << path;
+}
+
+void ShellActionDialog::start()
+{
+    if (m_busy) return;
+    m_overwrite = -1;
+    for (int i = 0; i < m_list->count(); ++i) enqueue(m_list->item(i));
+    processNext();
+}
+
 void ShellActionDialog::reject()
 {
     if (!m_busy) QDialog::reject();
@@ -145,33 +264,37 @@ void ShellActionDialog::addFiles(const QStringList& files)
     for (const QString& file : files)
     {
         const QString path = QDir::toNativeSeparators(QFileInfo(file).absoluteFilePath());
-        if (file.isEmpty() || m_queue.contains(path)) continue;
-        auto* item = new QListWidgetItem(tr("%1: waiting").arg(QFileInfo(path).fileName()), m_list);
-        item->setData(PathRole, path);
-        m_queue << path;
+        if (file.isEmpty()) continue;
+        QListWidgetItem* item = itemOf(path);
+        if (!item)
+        {
+            item = new QListWidgetItem(QFileInfo(path).fileName(), m_list);
+            item->setData(PathRole, path);
+            item->setToolTip(path);
+        }
+        if (!m_panel) enqueue(item);
     }
     if (!m_list->currentItem() && m_list->count()) m_list->setCurrentRow(0);
+    m_runButton->setEnabled(!m_busy && m_list->count() > 0);
     processNext();
 }
 
 void ShellActionDialog::processNext()
 {
-    if (m_busy || m_queue.isEmpty())
-    {
-        m_progress->setVisible(m_busy);
-        return;
-    }
+    if (m_busy) return;
+    if (m_queue.isEmpty()) return setBusy(false);
     const QString file = m_queue.takeFirst();
-    QListWidgetItem* item = nullptr;
-    for (int i = 0; i < m_list->count() && !item; ++i)
-        if (m_list->item(i)->data(PathRole).toString() == file && m_list->item(i)->data(DetailsRole).isNull()) item = m_list->item(i);
+    QListWidgetItem* item = itemOf(file);
     if (!item) return processNext();
+    m_decompile = StudioOptions::decompile();
+    m_decompileFolder = StudioOptions::decompileFolder();
+    m_flags = StudioOptions::compileFlags();
     const QString name = QFileInfo(file).fileName();
 
     // asked here, on the window's thread
     if (m_action == QLatin1String("decompile"))
     {
-        const QDir folder(QFileInfo(file).dir().filePath(QString::fromStdString(FileIO::sanitizePathComponent(QFileInfo(file).completeBaseName().toStdString()))));
+        const QDir folder(QDir(m_decompileFolder.isEmpty() ? QFileInfo(file).absolutePath() : m_decompileFolder).filePath(QString::fromStdString(FileIO::sanitizePathComponent(QFileInfo(file).completeBaseName().toStdString()))));
         if (folder.exists() && !folder.isEmpty())
         {
             if (m_overwrite < 0)
@@ -198,11 +321,11 @@ void ShellActionDialog::processNext()
         }
     }
 
-    m_busy = true;
-    m_progress->show();
+    setBusy(true);
     item->setText(tr("%1: working...").arg(name));
     m_list->setCurrentItem(item);
-    std::thread([this, file, studiomdl, item]() {
+    if (m_worker.joinable()) m_worker.join();
+    m_worker = std::thread([this, file, studiomdl, item]() {
         const Outcome outcome = work(file, studiomdl);
         QMetaObject::invokeMethod(this, [this, item, outcome]() {
             m_busy = false;
@@ -210,7 +333,7 @@ void ShellActionDialog::processNext()
             if (outcome.ok && m_action == QLatin1String("compileview") && !outcome.model.isEmpty()) openViewer(outcome.model);
             processNext();
         }, Qt::QueuedConnection);
-    }).detach();
+    });
 }
 
 ShellActionDialog::Outcome ShellActionDialog::work(const QString& file, const QString& studiomdl) const
@@ -220,7 +343,8 @@ ShellActionDialog::Outcome ShellActionDialog::work(const QString& file, const QS
     const QString folder = QFileInfo(file).absolutePath();
     if (m_action == QLatin1String("decompile"))
     {
-        const DecompileResult result = DecompileStudioModel(path, folder.toStdString());
+        const QString target = m_decompileFolder.isEmpty() ? folder : m_decompileFolder;
+        const DecompileResult result = DecompileStudioModel(path, target.toStdString(), nullptr, m_decompile);
         outcome.ok = result.ok;
         outcome.folder = QString::fromStdString(result.folder);
         outcome.model = file;
@@ -245,12 +369,15 @@ ShellActionDialog::Outcome ShellActionDialog::work(const QString& file, const QS
     }
     else
     {
-        const QCCompileResult result = QCFile::Compile(studiomdl.toStdString(), path);
+        const QCCompileResult result = QCFile::Compile(studiomdl.toStdString(), path, &m_cancel, m_flags);
         outcome.ok = result.Ok;
         outcome.model = result.Ok ? QString::fromStdString(result.ModelPath) : QString();
         outcome.folder = result.Ok ? QFileInfo(outcome.model).absolutePath() : folder;
         outcome.summary = result.Ok ? tr("written to %1").arg(QFileInfo(outcome.model).fileName()) : QString::fromStdString(result.Error);
-        outcome.details = QString::fromStdString(result.Output);
+        QStringList command{ QStringLiteral("studiomdl") };
+        for (const std::string& flag : m_flags) command << QString::fromStdString(flag);
+        command << QFileInfo(file).fileName();
+        outcome.details = command.join(QLatin1Char(' ')) + QStringLiteral("\n\n") + QString::fromStdString(result.Output);
     }
     return outcome;
 }

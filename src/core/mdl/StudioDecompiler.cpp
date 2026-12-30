@@ -25,6 +25,7 @@ namespace {
 // from studio.h
 constexpr int kLooping = 0x0001;
 constexpr int kLinearMotion = 0x0040 | 0x0080 | 0x0100;  // LX LY LZ
+constexpr int kYawBlend = 0x0020;  // ZR
 constexpr int kRotatingController = 0x8000;
 constexpr int kMouthController = 4;
 constexpr int kFlatShade = 0x0001;
@@ -132,9 +133,93 @@ bool writeText(const fs::path& path, const std::string& text)
     return out.good();
 }
 
+// 90 degrees back about Z, the opposite of studiomdl's turn
+aiVector3D turnedBack(const aiVector3D& v)
+{
+    return aiVector3D(v.y, -v.x, v.z);
+}
+
+// a skeleton turns with its root bones
+void turnRootsBack(const StudioModel& model, std::vector<std::array<float, 6>>& values)
+{
+    for (size_t i = 0; i < values.size(); ++i)
+    {
+        if (model.bones[i].parent >= 0) continue;
+        const aiVector3D p = turnedBack(aiVector3D(values[i][0], values[i][1], values[i][2]));
+        values[i][0] = p.x;
+        values[i][1] = p.y;
+        values[i][5] -= 1.57079633f;
+    }
+}
+
+// whether a controller has to run the other way in the mirrored model: the game's left stays left and its up stays up
+bool controllerTurns(const StudioModel& model, const StudioBoneController& controller)
+{
+    const StudioBone& bone = model.bones[controller.bone];
+    const int type = controller.type & ~kRotatingController;
+    const bool rotates = type >= 0x0008;
+    const int axis = type & 0x0009 ? 0 : type & 0x0012 ? 1 : 2;
+    // an animation's pose: the reference pose of Valve's own models faces 90 degrees aside
+    const int pose = model.sequences.empty() ? -1 : 0;
+    const std::vector<aiMatrix4x4> placed = model.BoneTransforms(pose, 0);
+    aiVector3D along(axis == 0 ? 1.0f : 0.0f, axis == 1 ? 1.0f : 0.0f, axis == 2 ? 1.0f : 0.0f);
+    if (rotates && axis == 0) along = aiMatrix3x3(placed[controller.bone]) * along;
+    else
+    {
+        aiMatrix4x4 about;
+        if (rotates) along = aiMatrix4x4::RotationZ(model.AnimationValues(pose, 0, 0)[controller.bone][5], about) * along;
+        if (bone.parent >= 0) along = aiMatrix3x3(placed[bone.parent]) * along;
+    }
+    const bool sideways = std::abs(along.y) > std::max(std::abs(along.x), std::abs(along.z));
+    return (axis != 1) == sideways;
+}
+
+// the mirror image in Y: every bone's own Y, X angle and Z angle change sign, and so do the steps its animations are kept in
+void mirrorModel(StudioModel& model)
+{
+    for (StudioBoneController& controller : model.controllers)
+        if (controllerTurns(model, controller))
+        {
+            controller.start = -controller.start;
+            controller.end = -controller.end;
+        }
+    for (StudioBone& bone : model.bones)
+        for (const int v : { 1, 3, 5 })
+        {
+            bone.value[v] = -bone.value[v];
+            bone.scale[v] = -bone.scale[v];
+        }
+    for (StudioBodyPart& part : model.bodyParts)
+        for (StudioSubModel& sub : part.models)
+        {
+            for (aiVector3D& vertex : sub.vertices) vertex.y = -vertex.y;
+            for (aiVector3D& normal : sub.normals) normal.y = -normal.y;
+        }
+    for (StudioAttachment& attachment : model.attachments) attachment.origin.y = -attachment.origin.y;
+    auto mirrorBox = [](aiVector3D& low, aiVector3D& high) {
+        const float y = low.y;
+        low.y = -high.y;
+        high.y = -y;
+    };
+    for (StudioHitbox& hitbox : model.hitboxes) mirrorBox(hitbox.min, hitbox.max);
+    mirrorBox(model.boundsMin, model.boundsMax);
+    mirrorBox(model.clipMin, model.clipMax);
+    model.eyePosition.y = -model.eyePosition.y;
+    for (StudioSequence& sequence : model.sequences) sequence.linearMovement.y = -sequence.linearMovement.y;
+}
+
+// the blend whose mirror image belongs at this place: looking left becomes looking right.
+// Counter-Strike's players have three rows of pitch by three of yaw
+int mirroredBlend(const StudioSequence& sequence, int blend)
+{
+    if (sequence.blends == 9) return blend / 3 * 3 + 2 - blend % 3;
+    return sequence.blendType == kYawBlend ? sequence.blends - 1 - blend : blend;
+}
+
 } // namespace
 
-DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::string& outputDir, const std::string* onlySequence)
+DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::string& outputDir, const std::string* onlySequence,
+                                     const DecompileOptions& options)
 {
     DecompileResult result;
     StudioModel model;
@@ -143,6 +228,8 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
         result.error = model.GetError();
         return result;
     }
+
+    if (options.mirror) mirrorModel(model);
 
     const fs::path input = FileIO::toPath(mdlPath);
     const std::string stem = FileIO::fromPath(input.stem());
@@ -177,6 +264,7 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
         std::string name = bmpName(texture.name);
         name = uniqueName(name.substr(0, name.size() - 4), takenTextures) + ".bmp";
         textureFiles[i] = name;
+        if (!options.textures) continue;
         if (texture.pixels.empty() || texture.palette.size() < 768 ||
             !BMP::writeIndexed8Rgb(FileIO::fromPath(folder / FileIO::toPath(name)), texture.width, texture.height,
                                    texture.palette.data(), texture.pixels.data()))
@@ -189,7 +277,9 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
 
     const std::vector<aiMatrix4x4> rest = model.BoneTransforms(-1, 0);
     const std::string nodes = nodesBlock(model);
-    const std::string restSkeleton = "skeleton\ntime 0\n" + boneLines(model.AnimationValues(-1, 0, 0)) + "end\n";
+    std::vector<std::array<float, 6>> restValues = model.AnimationValues(-1, 0, 0);
+    if (options.turnBack) turnRootsBack(model, restValues);
+    const std::string restSkeleton = "skeleton\ntime 0\n" + boneLines(restValues) + "end\n";
     std::set<std::string> takenFiles;
     std::vector<std::vector<std::string>>& bodyFiles = result.bodyFiles;
     bodyFiles.resize(model.bodyParts.size());
@@ -208,6 +298,11 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
             if (base.empty())
                 base = part.name + "_" + std::to_string(m);
             const std::string name = uniqueName(base, takenFiles);
+            if (!options.meshes)
+            {
+                bodyFiles[b].push_back(name);
+                continue;
+            }
             std::string text = nodes + restSkeleton + "triangles\n";
             for (const StudioMesh& mesh : sub.meshes)
             {
@@ -217,13 +312,18 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
                     text += texture + "\n";
                     for (size_t k = 0; k < 3; ++k)
                     {
-                        const StudioTriVertex& corner = mesh.triangles[t + 2 - k];
+                        const StudioTriVertex& corner = mesh.triangles[options.mirror ? t + k : t + 2 - k];
                         const int bone = sub.vertexBones[corner.vertex];
                         aiVector3D local = sub.vertices[corner.vertex];
                         for (ai_real* axis : { &local.x, &local.y, &local.z })
                             *axis += std::copysign(0.002f, *axis);
-                        const aiVector3D p = rest[bone] * local;
-                        const aiVector3D n = (aiMatrix3x3(rest[sub.normalBones[corner.normal]]) * sub.normals[corner.normal]).NormalizeSafe();
+                        aiVector3D p = rest[bone] * local;
+                        aiVector3D n = (aiMatrix3x3(rest[sub.normalBones[corner.normal]]) * sub.normals[corner.normal]).NormalizeSafe();
+                        if (options.turnBack)
+                        {
+                            p = turnedBack(p);
+                            n = turnedBack(n);
+                        }
                         text += format("%d %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n", bone, p.x, p.y, p.z, n.x, n.y, n.z,
                                        corner.u, 1.0f - corner.v);
                     }
@@ -250,11 +350,17 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
         for (int blend = 0; blend < sequence.blends; ++blend)
         {
             const std::string name = sequence.blends > 1 ? base + "_blend" + std::to_string(blend + 1) : base;
+            if (!options.animations)
+            {
+                animationFiles[s].push_back("anims/" + name);
+                continue;
+            }
             std::string text = nodes + "skeleton\n";
             const int frames = std::max(1, sequence.frames);
             for (int frame = 0; frame < frames; ++frame)
             {
-                std::vector<std::array<float, 6>> values = model.AnimationValues(static_cast<int>(s), blend, frame);
+                std::vector<std::array<float, 6>> values =
+                    model.AnimationValues(static_cast<int>(s), options.mirror ? mirroredBlend(sequence, blend) : blend, frame);
                 if (sequence.motionType & kLinearMotion)
                 {
                     const float along = frames > 1 ? static_cast<float>(frame) / static_cast<float>(frames - 1) : 0.0f;
@@ -267,6 +373,7 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
                         values[i][2] += sequence.linearMovement.z * along;
                     }
                 }
+                if (options.turnBack) turnRootsBack(model, values);
                 text += format("time %d\n", frame) + boneLines(values);
             }
             text += "end\n";
@@ -282,12 +389,14 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
 
     std::string qc = format("// decompiled by Vortigaunt from %s\n\n", FileIO::fromPath(input.filename()).c_str());
     qc += "$modelname " + inQuotes(stem + ".mdl") + "\n$cd \".\"\n$cdtexture \".\"\n$scale 1.0\n";
-    qc += "$origin 0 0 0 -90\n";
+    if (!options.turnBack) qc += "$origin 0 0 0 -90\n";
     if (model.flags != 0)
         qc += format("$flags %d\n", model.flags);
     if (model.externalTextures)
         qc += "$externaltextures\n";
-    qc += format("$eyeposition %.6f %.6f %.6f\n", model.eyePosition.x, model.eyePosition.y, model.eyePosition.z);
+    // studiomdl turns this one whatever $origin says
+    const aiVector3D eye = turnedBack(model.eyePosition);
+    qc += format("$eyeposition %.6f %.6f %.6f\n", eye.x, eye.y, eye.z);
     if (model.boundsMin != model.boundsMax)
         qc += format("$bbox %.6f %.6f %.6f %.6f %.6f %.6f\n", model.boundsMin.x, model.boundsMin.y, model.boundsMin.z,
                      model.boundsMax.x, model.boundsMax.y, model.boundsMax.z);
@@ -381,7 +490,11 @@ DecompileResult DecompileStudioModel(const std::string& mdlPath, const std::stri
         for (const std::string& file : animationFiles[s])
             qc += " " + inQuotes(file);
         if (sequence.blends > 1)
-            qc += " blend " + motionNames(sequence.blendType) + format(" %g %g", sequence.blendStart, sequence.blendEnd);
+        {
+            const bool turned = options.mirror && sequence.blends != 9 && sequence.blendType == kYawBlend;
+            qc += " blend " + motionNames(sequence.blendType) +
+                  format(" %g %g", turned ? -sequence.blendEnd : sequence.blendStart, turned ? -sequence.blendStart : sequence.blendEnd);
+        }
         qc += format(" fps %g", sequence.fps);
         if (sequence.flags & kLooping)
             qc += " loop";

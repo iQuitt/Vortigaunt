@@ -127,6 +127,7 @@ static QString pluginModelPatterns()
 #include "dialogs/HudSpriteDialog.h"
 #include "windows/ModelViewerWindow.h"
 #include "dialogs/RetargetDialog.h"
+#include "dialogs/ShellActionDialog.h"
 #ifdef ENABLE_MOTIONRECIPE
 #include "dialogs/MotionRecipeDialog.h"
 #endif
@@ -405,6 +406,14 @@ void MainWindow::setupRibbon()
     tool(m_mapPortAction, QStringLiteral("Room to\nmap"), kIconMap);
     connect(m_mapPortAction, &QAction::triggered, this, &MainWindow::onOpenMapPorter);
 #endif
+    QAction* decompileAction = command(tr("Decompile\nmodel"), tr("Decompile MDL files to SMD, BMP and QC, and set the options Explorer's menu uses"), kIconExtract);
+    QAction* compileAction = command(tr("Compile\nmodel"), tr("Compile QC files with studiomdl, and set the flags Explorer's menu uses"), kIconCompile);
+    connect(decompileAction, &QAction::triggered, this, [this]() {
+        openToolOnce("decompile", tr("Decompile"), []() { return new ShellActionDialog(QStringLiteral("decompile"), nullptr, true); });
+    });
+    connect(compileAction, &QAction::triggered, this, [this]() {
+        openToolOnce("compile", tr("Compile"), []() { return new ShellActionDialog(QStringLiteral("compile"), nullptr, true); });
+    });
     m_retargetAction = new QAction(tr("Retarget motions onto a GoldSrc model's skeleton..."), this);
     tool(m_retargetAction, tr("Retarget\nanimation"), kIconRig);
     connect(m_retargetAction, &QAction::triggered, this, &MainWindow::onOpenRetargetDialog);
@@ -532,6 +541,9 @@ void MainWindow::setupRibbon()
 
     const int toolsTab = m_ribbon->addTab(tr("Tools"));
     m_toolsRibbonTab = toolsTab;
+    QWidget* studioGroup = m_ribbon->addGroup(toolsTab, tr("Model"));
+    m_ribbon->addButton(studioGroup, decompileAction);
+    m_ribbon->addButton(studioGroup, compileAction);
     QWidget* soundGroup = m_ribbon->addGroup(toolsTab, tr("Sound"));
     m_ribbon->addButton(soundGroup, m_audioConvertAction);
 #ifdef ENABLE_MAPPORT

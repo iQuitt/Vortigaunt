@@ -1471,6 +1471,34 @@ WAD</translation>
         <translation>Add the selected textures to the WAD open in the WAD tab</translation>
     </message>
     <message>
+        <source>Decompile
+model</source>
+        <translation>Decompile
+model</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</translation>
+    </message>
+    <message>
+        <source>Compile
+model</source>
+        <translation>Compile
+model</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Decompile</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Compile</translation>
+    </message>
+    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>Retarget motions onto a GoldSrc model&apos;s skeleton...</translation>
     </message>
@@ -4528,6 +4556,30 @@ size) so the effect usually fits one .mdl.</translation>
         <translation>Details of the selected file show here</translation>
     </message>
     <message>
+        <source>Add files...</source>
+        <translation>Add files...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Decompile</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>Convert</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Compile</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Options</translation>
+    </message>
+    <message>
         <source>Open folder</source>
         <translation>Open folder</translation>
     </message>
@@ -4538,6 +4590,10 @@ size) so the effect usually fits one .mdl.</translation>
     <message>
         <source>Close</source>
         <translation>Close</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>Add files</translation>
     </message>
     <message>
         <source>%1: waiting</source>
@@ -5611,6 +5667,137 @@ Skipped (V2): %3</translation>
 Error: %1</source>
         <translation>Failed to download workshop item.
 Error: %1</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>Undo the 90 degree turn of studiomdl</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>Mirror the model (left and right swapped)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>Write the reference meshes</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>Turned off, the QC still names these files but they are not written</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>Write the animations</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>Write the textures</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>Output folder: next to the model</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>Browse...</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>Output folder</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>Ignore warnings</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>Go on when a bone has different parents in different SMD files</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>Power of two textures</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>Make each side of a texture a power of two</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>Cut textures to their UVs</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>Flip all triangles</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>Turn every face inside out, for a mesh that shows its back</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>Mark reversed triangles</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>Give reversed triangles the texture ..\white.bmp, to find them</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>Mark bad normals</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>Give triangles with bad normals the texture ..\white.bmp, to find them</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>Print hitboxes</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>Write the hitboxes made to the compile output</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>Smooth normals closer than (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>Split animations into files of (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>Animations over this size go to model01.mdl, model02.mdl and so on</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>Other studiomdl arguments, for example %1</translation>
     </message>
 </context>
 <context>

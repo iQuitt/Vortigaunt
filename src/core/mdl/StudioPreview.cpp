@@ -482,7 +482,8 @@ bool StudioModel::LoadQc(const std::string& path)
         }
         else if (String_EqualsNoCase(word, "$eyeposition") && i + 3 < words.size())
         {
-            eyePosition = aiVector3D(toFloat(words[i + 1]), toFloat(words[i + 2]), toFloat(words[i + 3]));
+            // turned as studiomdl does
+            eyePosition = aiVector3D(-toFloat(words[i + 2]), toFloat(words[i + 1]), toFloat(words[i + 3]));
             i += 3;
         }
         else if (String_EqualsNoCase(word, "$texrendermode") && i + 2 < words.size())

@@ -1471,6 +1471,34 @@ WAD</translation>
         <translation>将所选纹理添加到 WAD 标签页中打开的 WAD</translation>
     </message>
     <message>
+        <source>Decompile
+model</source>
+        <translation>反编译
+模型</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>将 MDL 文件反编译为 SMD、BMP 和 QC,并设置资源管理器菜单使用的选项</translation>
+    </message>
+    <message>
+        <source>Compile
+model</source>
+        <translation>编译
+模型</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>用 studiomdl 编译 QC 文件,并设置资源管理器菜单使用的参数</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>反编译</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>编译</translation>
+    </message>
+    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>将动作重定向到 GoldSrc 模型的骨架上……</translation>
     </message>
@@ -4527,6 +4555,30 @@ size) so the effect usually fits one .mdl.</source>
         <translation>所选文件的详细信息显示在此处</translation>
     </message>
     <message>
+        <source>Add files...</source>
+        <translation>添加文件……</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>清空</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>反编译</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>转换</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>编译</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>选项</translation>
+    </message>
+    <message>
         <source>Open folder</source>
         <translation>打开文件夹</translation>
     </message>
@@ -4537,6 +4589,10 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>添加文件</translation>
     </message>
     <message>
         <source>%1: waiting</source>
@@ -5610,6 +5666,137 @@ Skipped (V2): %3</source>
 Error: %1</source>
         <translation>下载创意工坊项目失败。
 错误：%1</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>更改后自动保存。资源管理器右键菜单和模型查看器编译时也会使用这些选项。</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>更改后自动保存。资源管理器右键菜单反编译时也会使用这些选项。</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>撤销 studiomdl 的 90 度旋转</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>studiomdl 会将每个模型旋转 90 度,这是 Quake 遗留的习惯。启用后,SMD 文件的朝向与模型制作时一致(-Y,即 Blender 的前视图)。无论是否启用,QC 编译出的模型都相同。</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>镜像模型(左右互换)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>网格、动画、附着点和命中框都会变为镜像,因此左手持的 v_ 模型会变为右手持。编译 QC 即可得到镜像后的模型。骨骼名称不变,纹理上的文字会反向显示。</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>写入参考网格</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>关闭后,QC 仍会引用这些文件,但不会写入它们</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>写入动画</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>写入纹理</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>输出文件夹:模型所在位置</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>浏览……</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>输出文件夹</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>忽略警告</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>当同一骨骼在不同 SMD 文件中的父骨骼不同时继续编译</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>2 的幂尺寸纹理</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>使纹理的每条边都为 2 的幂</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>按 UV 裁剪纹理</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>只保留模型用到的纹理部分,与最初的 studiomdl 相同。仅 Vortigaunt 的 studiomdl 支持</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>翻转所有三角形</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>将所有面内外翻转,用于显示背面的网格</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>标记反向三角形</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>为反向三角形使用纹理 ..\white.bmp,以便找到它们</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>标记错误法线</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>为法线错误的三角形使用纹理 ..\white.bmp,以便找到它们</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>输出命中框</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>将生成的命中框写入编译输出</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>平滑夹角小于此值的法线 (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>同一点上夹角在此范围内的法线会合并。studiomdl 默认为 2 度</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>将动画拆分为此大小的文件 (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>超过此大小的动画会写入 model01.mdl、model02.mdl 等文件</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>其他 studiomdl 参数,例如 %1</translation>
     </message>
 </context>
 <context>

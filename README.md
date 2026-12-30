@@ -40,6 +40,9 @@ and Convert runs in the background and can be stopped.
   - Errors show the file and line they come from, and how to fix them
   - The changes are listed in [tools/studiomdl/README.md](tools/studiomdl/README.md). Settings can switch to your own studiomdl.
 - **MDL Decompiler** - Decompile GoldSrc models to SMD, animation SMDs, BMP textures and a QC that compiles back
+- **Decompile and Compile panels** - Work through a list of models or QC files from the Tools tab. The options and studiomdl
+  flags are saved, and the context menu uses them too. The 90 degree turn studiomdl keeps from Quake can be undone in the SMDs,
+  and a model can be mirrored
 - **Explorer Context Menu** (Only Windows) - Compile, decompile and view models from the right-click menu of
   .mdl, .qc, .fbx and .glb files. Register it in Settings.
 

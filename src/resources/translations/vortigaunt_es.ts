@@ -1471,6 +1471,34 @@ al WAD</translation>
         <translation>Añadir las texturas seleccionadas al WAD abierto en la pestaña WAD</translation>
     </message>
     <message>
+        <source>Decompile
+model</source>
+        <translation>Descompilar
+modelo</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>Descompila archivos MDL a SMD, BMP y QC, y ajusta las opciones que usa el menú del Explorador</translation>
+    </message>
+    <message>
+        <source>Compile
+model</source>
+        <translation>Compilar
+modelo</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>Compila archivos QC con studiomdl y ajusta los parámetros que usa el menú del Explorador</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Descompilar</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Compilar</translation>
+    </message>
+    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>Hacer retargeting de movimientos al esqueleto de un modelo GoldSrc...</translation>
     </message>
@@ -4528,6 +4556,30 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
         <translation>Aquí se muestran los detalles del archivo seleccionado</translation>
     </message>
     <message>
+        <source>Add files...</source>
+        <translation>Añadir archivos...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Limpiar</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Descompilar</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>Convertir</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Compilar</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opciones</translation>
+    </message>
+    <message>
         <source>Open folder</source>
         <translation>Abrir carpeta</translation>
     </message>
@@ -4538,6 +4590,10 @@ fijo), así que el efecto suele caber en un .mdl.</translation>
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>Añadir archivos</translation>
     </message>
     <message>
         <source>%1: waiting</source>
@@ -5611,6 +5667,137 @@ Omitidos (V2): %3</translation>
 Error: %1</source>
         <translation>No se pudo descargar el elemento del Workshop.
 Error: %1</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>Se guardan al cambiarlas. El menú contextual del Explorador y el visor de modelos también compilan con ellas.</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>Se guardan al cambiarlas. El menú contextual del Explorador también descompila con ellas.</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>Deshacer el giro de 90 grados de studiomdl</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>studiomdl gira cada modelo 90 grados, una costumbre heredada de Quake. Con esto activado, los SMD miran hacia donde se creó el modelo (-Y, la vista frontal de Blender). El QC compila el mismo modelo en ambos casos.</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>Reflejar el modelo (izquierda y derecha intercambiadas)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>La malla, las animaciones, los attachments y los hitboxes pasan a ser su imagen especular, así un modelo v_ zurdo se vuelve diestro. Compila el QC para obtener el modelo reflejado. Los huesos conservan sus nombres y los textos de las texturas se leen al revés.</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>Escribir las mallas de referencia</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>Si se desactiva, el QC sigue nombrando estos archivos, pero no se escriben</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>Escribir las animaciones</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>Escribir las texturas</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>Carpeta de salida: junto al modelo</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>Examinar...</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>Carpeta de salida</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>Ignorar advertencias</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>Continuar cuando un hueso tiene padres distintos en distintos archivos SMD</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>Texturas en potencia de dos</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>Hace que cada lado de la textura sea potencia de dos</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>Recortar las texturas a sus UV</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>Conserva solo la parte de la textura que usa el modelo, como hacía el primer studiomdl. Solo lo reconoce el studiomdl de Vortigaunt</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>Invertir todos los triángulos</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>Invierte todas las caras, para una malla que muestra su reverso</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>Marcar triángulos invertidos</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>Da a los triángulos invertidos la textura ..\white.bmp para encontrarlos</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>Marcar normales incorrectas</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>Da a los triángulos con normales incorrectas la textura ..\white.bmp para encontrarlos</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>Mostrar hitboxes</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>Escribe en la salida de compilación los hitboxes creados</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>Suavizar normales a menos de (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>Las normales de un punto dentro de este ángulo se unen. El valor propio de studiomdl es 2 grados</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>Dividir animaciones en archivos de (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>Las animaciones que superan este tamaño van a model01.mdl, model02.mdl, etc.</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>Otros argumentos de studiomdl, por ejemplo %1</translation>
     </message>
 </context>
 <context>

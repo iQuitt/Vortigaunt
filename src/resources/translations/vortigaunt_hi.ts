@@ -1471,6 +1471,34 @@ WAD</source>
         <translation>चयनित टेक्सचर को WAD टैब में खुले WAD में जोड़ें</translation>
     </message>
     <message>
+        <source>Decompile
+model</source>
+        <translation>मॉडल
+डीकम्पाइल</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>MDL फ़ाइलों को SMD, BMP और QC में डीकम्पाइल करें, और Explorer मेनू के विकल्प सेट करें</translation>
+    </message>
+    <message>
+        <source>Compile
+model</source>
+        <translation>मॉडल
+कम्पाइल</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>studiomdl से QC फ़ाइलें कम्पाइल करें, और Explorer मेनू के फ़्लैग सेट करें</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>डीकम्पाइल करें</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>कम्पाइल करें</translation>
+    </message>
+    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>मूवमेंट को GoldSrc मॉडल के skeleton पर रीटार्गेट करें...</translation>
     </message>
@@ -4528,6 +4556,30 @@ size) so the effect usually fits one .mdl.</source>
         <translation>चयनित फ़ाइल का विवरण यहाँ दिखेगा</translation>
     </message>
     <message>
+        <source>Add files...</source>
+        <translation>फ़ाइलें जोड़ें...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>खाली करें</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>डीकम्पाइल करें</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>कन्वर्ट करें</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>कम्पाइल करें</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>विकल्प</translation>
+    </message>
+    <message>
         <source>Open folder</source>
         <translation>फ़ोल्डर खोलें</translation>
     </message>
@@ -4538,6 +4590,10 @@ size) so the effect usually fits one .mdl.</source>
     <message>
         <source>Close</source>
         <translation>बंद करें</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>फ़ाइलें जोड़ें</translation>
     </message>
     <message>
         <source>%1: waiting</source>
@@ -5611,6 +5667,137 @@ Skipped (V2): %3</source>
 Error: %1</source>
         <translation>Workshop आइटम डाउनलोड नहीं हो सका।
 त्रुटि: %1</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>बदलते ही सहेजे जाते हैं। Explorer का राइट-क्लिक मेनू और मॉडल व्यूअर भी इन्हीं से कम्पाइल करते हैं।</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>बदलते ही सहेजे जाते हैं। Explorer का राइट-क्लिक मेनू भी इन्हीं से डीकम्पाइल करता है।</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>studiomdl का 90 डिग्री घुमाव हटाएँ</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>studiomdl हर मॉडल को 90 डिग्री घुमाता है, यह Quake की पुरानी आदत है। इसे चालू करने पर SMD फ़ाइलें उसी दिशा में रहती हैं जिसमें मॉडल बनाया गया था (-Y, Blender का सामने का दृश्य)। दोनों स्थितियों में QC से वही मॉडल बनता है।</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>मॉडल को मिरर करें (बायाँ और दायाँ बदलें)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>मेश, एनिमेशन, अटैचमेंट और हिटबॉक्स अपनी दर्पण छवि बन जाते हैं, इसलिए बाएँ हाथ वाला v_ मॉडल दाएँ हाथ वाला हो जाता है। मिरर किया मॉडल पाने के लिए QC कम्पाइल करें। हड्डियों के नाम वही रहते हैं, और टेक्सचर पर लिखा पाठ उल्टा दिखता है।</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>रेफ़रेंस मेश लिखें</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>बंद होने पर QC में इन फ़ाइलों के नाम रहते हैं, पर फ़ाइलें नहीं लिखी जातीं</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>एनिमेशन लिखें</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>टेक्सचर लिखें</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>आउटपुट फ़ोल्डर: मॉडल के पास</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>ब्राउज़ करें...</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>आउटपुट फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>चेतावनियाँ अनदेखा करें</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>जब किसी हड्डी के पैरेंट अलग-अलग SMD फ़ाइलों में अलग हों तब भी जारी रखें</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>दो की घात वाले टेक्सचर</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>टेक्सचर की हर भुजा को दो की घात बनाएँ</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>टेक्सचर को उनके UV तक काटें</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>टेक्सचर का केवल वही भाग रखें जो मॉडल उपयोग करता है, जैसा पहला studiomdl करता था। इसे केवल Vortigaunt का studiomdl समझता है</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>सभी त्रिभुज पलटें</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>हर फलक को उलटें, उस मेश के लिए जिसका पिछला भाग दिखता है</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>उलटे त्रिभुज चिह्नित करें</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>उलटे त्रिभुजों को ढूँढने के लिए उन्हें ..\white.bmp टेक्सचर देता है</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>खराब नॉर्मल चिह्नित करें</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>खराब नॉर्मल वाले त्रिभुजों को ढूँढने के लिए उन्हें ..\white.bmp टेक्सचर देता है</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>हिटबॉक्स दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>बने हुए हिटबॉक्स कम्पाइल आउटपुट में लिखता है</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>इससे निकट के नॉर्मल चिकने करें (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>एक बिंदु पर इस कोण के भीतर के नॉर्मल एक हो जाते हैं। studiomdl का अपना मान 2 डिग्री है</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>एनिमेशन को इस आकार की फ़ाइलों में बाँटें (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>इस आकार से बड़े एनिमेशन model01.mdl, model02.mdl आदि में जाते हैं</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>अन्य studiomdl आर्ग्युमेंट, जैसे %1</translation>
     </message>
 </context>
 <context>

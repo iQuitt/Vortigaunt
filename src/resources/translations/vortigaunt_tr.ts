@@ -1471,6 +1471,34 @@ gönder</translation>
         <translation>Seçili dokuları WAD sekmesinde açık olan WAD&apos;a ekle</translation>
     </message>
     <message>
+        <source>Decompile
+model</source>
+        <translation>Modeli
+decompile et</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>MDL dosyalarını SMD, BMP ve QC&apos;ye decompile et, Explorer menüsünün kullandığı seçenekleri ayarla</translation>
+    </message>
+    <message>
+        <source>Compile
+model</source>
+        <translation>Modeli
+derle</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>QC dosyalarını studiomdl ile derle, Explorer menüsünün kullandığı flag&apos;leri ayarla</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Decompile et</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Derle</translation>
+    </message>
+    <message>
         <source>Retarget motions onto a GoldSrc model&apos;s skeleton...</source>
         <translation>Hareketleri bir GoldSrc modelinin iskeletine retarget et...</translation>
     </message>
@@ -4527,6 +4555,30 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
         <translation>Seçili dosyanın ayrıntıları burada görünür</translation>
     </message>
     <message>
+        <source>Add files...</source>
+        <translation>Dosya ekle...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Temizle</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>Decompile et</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>Dönüştür</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>Derle</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Seçenekler</translation>
+    </message>
+    <message>
         <source>Open folder</source>
         <translation>Klasörü aç</translation>
     </message>
@@ -4537,6 +4589,10 @@ boyutta kalır), böylece efekt genelde tek .mdl&apos;ye sığar.</translation>
     <message>
         <source>Close</source>
         <translation>Kapat</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>Dosya ekle</translation>
     </message>
     <message>
         <source>%1: waiting</source>
@@ -5610,6 +5666,137 @@ Atlandı (V2): %3</translation>
 Error: %1</source>
         <translation>Workshop öğesi indirilemedi.
 Hata: %1</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>Değiştirdikçe kaydedilir. Explorer sağ tık menüsü ve Model Viewer da bunlarla derler.</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>Değiştirdikçe kaydedilir. Explorer sağ tık menüsü de bunlarla decompile eder.</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>studiomdl&apos;in 90 derece çevirmesini geri al</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>studiomdl her modeli 90 derece çevirir, bu Quake&apos;ten kalma bir alışkanlıktır. Bu açıkken SMD dosyaları modelin yapıldığı yöne bakar (-Y, Blender&apos;ın ön görünümü). QC iki durumda da aynı modele derlenir.</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>Modeli aynala (sağ ve sol yer değiştirir)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>Mesh, animasyonlar, attachment&apos;lar ve hitbox&apos;lar ayna görüntüsüne çevrilir; solak bir v_ modeli sağ elli olur. Aynalanmış modeli almak için QC&apos;yi derle. Kemik adları değişmez, dokulardaki yazılar ters okunur.</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>Referans mesh&apos;leri yaz</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>Kapalıyken QC bu dosyaların adını yine içerir ama dosyalar yazılmaz</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>Animasyonları yaz</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>Dokuları yaz</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>Çıktı klasörü: modelin yanı</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>Gözat...</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>Çıktı klasörü</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>Uyarıları yok say</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>Bir kemiğin üst kemiği SMD dosyaları arasında farklıysa durmadan devam et</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>İkinin kuvveti boyutlu dokular</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>Dokunun her kenarını ikinin kuvveti yap</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>Dokuları UV&apos;lerine göre kırp</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>Dokunun sadece modelin kullandığı kısmını tut, ilk studiomdl&apos;in yaptığı gibi. Bunu sadece Vortigaunt&apos;un studiomdl&apos;i bilir</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>Bütün üçgenleri ters çevir</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>Arka yüzü görünen mesh&apos;ler için bütün yüzleri ters çevirir</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>Ters üçgenleri işaretle</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>Bulunabilsinler diye ters üçgenlere ..\white.bmp dokusunu verir</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>Bozuk normalleri işaretle</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>Bulunabilsinler diye normalleri bozuk üçgenlere ..\white.bmp dokusunu verir</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>Hitbox&apos;ları yazdır</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>Oluşturulan hitbox&apos;ları derleme çıktısına yazar</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>Şundan yakın normalleri yumuşat (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>Aynı noktadaki, arası bu açıdan küçük olan normaller birleşir. studiomdl&apos;in kendi değeri 2 derecedir</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>Animasyonları şu boyutta dosyalara böl (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>Bu boyutu aşan animasyonlar model01.mdl, model02.mdl gibi dosyalara gider</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>Diğer studiomdl parametreleri, örneğin %1</translation>
     </message>
 </context>
 <context>

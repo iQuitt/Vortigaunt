@@ -136,8 +136,9 @@ public:
 	*   @brief Compile a QC with studiomdl, run in the QC's own folder
 	*   Only the GUI build can do this; the command line build reports that it cannot.
     */
-    // `cancel` set while it runs stops studiomdl
-    static QCCompileResult Compile(const std::string& studiomdlPath, const std::string& qcPath, const std::atomic<bool>* cancel = nullptr);
+    // `cancel` set while it runs stops studiomdl; `flags` go before the QC on its command line
+    static QCCompileResult Compile(const std::string& studiomdlPath, const std::string& qcPath, const std::atomic<bool>* cancel = nullptr,
+                                   const std::vector<std::string>& flags = {});
 
     // the file(line) error and warning lines of a compiler's output
     static std::vector<QCMessage> ParseMessages(const std::string& output);

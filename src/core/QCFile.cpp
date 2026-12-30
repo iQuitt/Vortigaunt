@@ -197,7 +197,7 @@ QString ConvertSources(const QFileInfo& qc, std::vector<std::string>& converted,
 }  // namespace
 #endif
 
-QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::string& qcPath, const std::atomic<bool>* cancel)
+QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::string& qcPath, const std::atomic<bool>* cancel, const std::vector<std::string>& flags)
 {
     QCCompileResult result;
 #ifdef QT_CORE_LIB
@@ -250,7 +250,10 @@ QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::str
     QProcess process;
     process.setWorkingDirectory(qc.absolutePath());
     process.setProcessChannelMode(QProcess::MergedChannels);
-    process.start(compiler.absoluteFilePath(), { copy.isEmpty() ? qc.fileName() : QFileInfo(copy).fileName() });
+    QStringList arguments;
+    for (const std::string& flag : flags) arguments << QString::fromStdString(flag);
+    arguments << (copy.isEmpty() ? qc.fileName() : QFileInfo(copy).fileName());
+    process.start(compiler.absoluteFilePath(), arguments);
     if (!process.waitForStarted(10000))
     {
         result.Error = "studiomdl could not be started: " + process.errorString().toStdString();
@@ -329,6 +332,7 @@ QCCompileResult QCFile::Compile(const std::string& studiomdlPath, const std::str
 #else
     (void)studiomdlPath;
     (void)qcPath;
+    (void)flags;
     result.Error = "Compiling is only available in the GUI build.";
 #endif
     return result;

@@ -2080,6 +2080,28 @@ model</source>
         <source>Archives, sprites, WADs and other textures open in their own tabs.</source>
         <translation>الأرشيفات وملفات Sprite وWAD والخامات الأخرى تُفتح في تبويباتها الخاصة.</translation>
     </message>
+    <message>
+        <source>Decompile
+model</source>
+        <translation>فك تجميع
+النموذج</translation>
+    </message>
+    <message>
+        <source>Decompile MDL files to SMD, BMP and QC, and set the options Explorer&apos;s menu uses</source>
+        <translation>فك تجميع ملفات MDL إلى SMD وBMP وQC، وضبط الخيارات التي تستخدمها قائمة المستكشف</translation>
+    </message>
+    <message>
+        <source>Compile QC files with studiomdl, and set the flags Explorer&apos;s menu uses</source>
+        <translation>تجميع ملفات QC باستخدام studiomdl، وضبط الأعلام التي تستخدمها قائمة المستكشف</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>فك التجميع</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>تجميع</translation>
+    </message>
 </context>
 <context>
     <name>ModelViewerWindow</name>
@@ -4273,6 +4295,34 @@ size) so the effect usually fits one .mdl.</source>
         <source>Compile and view</source>
         <translation>تجميع وعرض</translation>
     </message>
+    <message>
+        <source>Add files...</source>
+        <translation>إضافة ملفات...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
+    </message>
+    <message>
+        <source>Decompile</source>
+        <translation>فك التجميع</translation>
+    </message>
+    <message>
+        <source>Convert</source>
+        <translation>تحويل</translation>
+    </message>
+    <message>
+        <source>Compile</source>
+        <translation>تجميع</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>الخيارات</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>إضافة ملفات</translation>
+    </message>
 </context>
 <context>
     <name>SkinCardWidget</name>
@@ -6138,6 +6188,137 @@ Textures: %1</source>
     <message>
         <source>%1 could not be saved.</source>
         <translation>تعذر حفظ %1.</translation>
+    </message>
+</context>
+<context>
+    <name>StudioOptionsPanel</name>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu and the Model Viewer compile with them too.</source>
+        <translation>تُحفظ عند تغييرها. قائمة النقر الأيمن في المستكشف وعارض النماذج يستخدمانها أيضًا عند التجميع.</translation>
+    </message>
+    <message>
+        <source>Saved as you change them. Explorer&apos;s right-click menu decompiles with them too.</source>
+        <translation>تُحفظ عند تغييرها. قائمة النقر الأيمن في المستكشف تستخدمها أيضًا عند فك التجميع.</translation>
+    </message>
+    <message>
+        <source>Undo the 90 degree turn of studiomdl</source>
+        <translation>إلغاء دوران studiomdl بمقدار 90 درجة</translation>
+    </message>
+    <message>
+        <source>studiomdl turns every model 90 degrees, a habit from Quake. With this on, the SMD files face the way the model was made (-Y, Blender&apos;s front view). The QC compiles to the same model either way.</source>
+        <translation>يدير studiomdl كل نموذج 90 درجة، وهي عادة موروثة من Quake. عند التفعيل تتجه ملفات SMD كما صُنع النموذج (-Y، المنظر الأمامي في Blender). وفي الحالتين ينتج QC النموذج نفسه.</translation>
+    </message>
+    <message>
+        <source>Mirror the model (left and right swapped)</source>
+        <translation>عكس النموذج كالمرآة (تبديل اليمين واليسار)</translation>
+    </message>
+    <message>
+        <source>Mesh, animations, attachments and hitboxes become their mirror image, so a left-handed v_ model becomes right-handed. Compile the QC to get the mirrored model. Bones keep their names, and writing on textures reads backwards.</source>
+        <translation>تصبح الشبكة والحركات ونقاط الربط ومربعات الإصابة صورة معكوسة، فيتحول نموذج v_ الأعسر إلى أيمن. جمّع ملف QC للحصول على النموذج المعكوس. تحتفظ العظام بأسمائها، وتظهر الكتابة على الخامات معكوسة.</translation>
+    </message>
+    <message>
+        <source>Write the reference meshes</source>
+        <translation>كتابة الشبكات المرجعية</translation>
+    </message>
+    <message>
+        <source>Turned off, the QC still names these files but they are not written</source>
+        <translation>عند الإيقاف يظل QC يذكر هذه الملفات لكنها لا تُكتب</translation>
+    </message>
+    <message>
+        <source>Write the animations</source>
+        <translation>كتابة الحركات</translation>
+    </message>
+    <message>
+        <source>Write the textures</source>
+        <translation>كتابة الخامات</translation>
+    </message>
+    <message>
+        <source>Output folder: next to the model</source>
+        <translation>مجلد الإخراج: بجانب النموذج</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>استعراض...</translation>
+    </message>
+    <message>
+        <source>Output folder</source>
+        <translation>مجلد الإخراج</translation>
+    </message>
+    <message>
+        <source>Ignore warnings</source>
+        <translation>تجاهل التحذيرات</translation>
+    </message>
+    <message>
+        <source>Go on when a bone has different parents in different SMD files</source>
+        <translation>المتابعة عندما يختلف أصل العظم بين ملفات SMD</translation>
+    </message>
+    <message>
+        <source>Power of two textures</source>
+        <translation>خامات بأبعاد قوى العدد اثنين</translation>
+    </message>
+    <message>
+        <source>Make each side of a texture a power of two</source>
+        <translation>جعل كل ضلع من الخامة قوة للعدد اثنين</translation>
+    </message>
+    <message>
+        <source>Cut textures to their UVs</source>
+        <translation>قص الخامات حسب إحداثيات UV</translation>
+    </message>
+    <message>
+        <source>Keep only the part of a texture the model uses, as the first studiomdl did. Only Vortigaunt&apos;s studiomdl knows it</source>
+        <translation>الاحتفاظ فقط بالجزء الذي يستخدمه النموذج من الخامة كما كان يفعل studiomdl الأول. لا يعرفه إلا studiomdl الخاص بـ Vortigaunt</translation>
+    </message>
+    <message>
+        <source>Flip all triangles</source>
+        <translation>قلب جميع المثلثات</translation>
+    </message>
+    <message>
+        <source>Turn every face inside out, for a mesh that shows its back</source>
+        <translation>قلب كل الأوجه، لشبكة يظهر جانبها الخلفي</translation>
+    </message>
+    <message>
+        <source>Mark reversed triangles</source>
+        <translation>تمييز المثلثات المعكوسة</translation>
+    </message>
+    <message>
+        <source>Give reversed triangles the texture ..\white.bmp, to find them</source>
+        <translation>إعطاء المثلثات المعكوسة الخامة ..\white.bmp للعثور عليها</translation>
+    </message>
+    <message>
+        <source>Mark bad normals</source>
+        <translation>تمييز المتجهات العمودية الخاطئة</translation>
+    </message>
+    <message>
+        <source>Give triangles with bad normals the texture ..\white.bmp, to find them</source>
+        <translation>إعطاء المثلثات ذات المتجهات الخاطئة الخامة ..\white.bmp للعثور عليها</translation>
+    </message>
+    <message>
+        <source>Print hitboxes</source>
+        <translation>طباعة مربعات الإصابة</translation>
+    </message>
+    <message>
+        <source>Write the hitboxes made to the compile output</source>
+        <translation>كتابة مربعات الإصابة الناتجة في مخرجات التجميع</translation>
+    </message>
+    <message>
+        <source>Smooth normals closer than (-a)</source>
+        <translation>تنعيم المتجهات الأقرب من (-a)</translation>
+    </message>
+    <message>
+        <source>Normals at one point within this angle become one. studiomdl&apos;s own is 2 degrees</source>
+        <translation>تُدمج المتجهات عند النقطة الواحدة ضمن هذه الزاوية. القيمة الأصلية في studiomdl هي درجتان</translation>
+    </message>
+    <message>
+        <source>Split animations into files of (-g)</source>
+        <translation>تقسيم الحركات إلى ملفات بحجم (-g)</translation>
+    </message>
+    <message>
+        <source>Animations over this size go to model01.mdl, model02.mdl and so on</source>
+        <translation>الحركات التي تتجاوز هذا الحجم تذهب إلى model01.mdl وmodel02.mdl وهكذا</translation>
+    </message>
+    <message>
+        <source>Other studiomdl arguments, for example %1</source>
+        <translation>معاملات studiomdl أخرى، مثل %1</translation>
     </message>
 </context>
 </TS>

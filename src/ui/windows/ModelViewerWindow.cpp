@@ -14,6 +14,7 @@
 #include "core/mdl/StudioSplit.h"
 #include "core/mdl/StudioRigCheck.h"
 #include "utils/FileIO.h"
+#include "ui/StudioOptions.h"
 #include "ui/widgets/UvMapEditor.h"
 #ifdef ENABLE_AUTORIG
 #include "core/autorig/RigCompare.h"
@@ -934,7 +935,9 @@ void ModelViewerWindow::compileQc(const QString& qc)
     m_compiling = true;
     m_compileAgain = false;
     auto result = std::make_shared<QCCompileResult>();
-    QThread* worker = QThread::create([result, studiomdl, qc]() { *result = QCFile::Compile(studiomdl.toStdString(), qc.toStdString()); });
+    QThread* worker = QThread::create([result, studiomdl, qc, flags = StudioOptions::compileFlags()]() {
+        *result = QCFile::Compile(studiomdl.toStdString(), qc.toStdString(), nullptr, flags);
+    });
     connect(worker, &QThread::finished, this, [this, worker, result, qc]() {
         worker->deleteLater();
         m_compiling = false;
